@@ -151,7 +151,7 @@ main{flex:999 1 560px;padding:clamp(16px,3vw,36px);padding-bottom:110px;max-widt
 .notes li{margin:6px 0}
 .fig3{position:relative;height:clamp(340px,52vh,560px);border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 40%,light-dark(#ffffff,#16285a),light-dark(#d9e4f3,#060d22));border:1px solid var(--line)}
 .fig3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.lbl{position:absolute;transform:translate(-50%,-120%);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(7,16,38,.78);color:#fff;pointer-events:none;white-space:nowrap}
+.lbl{position:absolute;transform:translate(-50%,-120%);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(7,16,38,.72);border:1px solid rgba(45,212,240,.35);color:#fff;pointer-events:none;white-space:nowrap;backdrop-filter:blur(4px)}
 .v3ctl{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .v3ctl>*{pointer-events:auto}
 .v3ctl button,.v3b button{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
@@ -875,7 +875,7 @@ function viewer(host,key,opt){opt=opt||{};
  scene.add(new THREE.HemisphereLight(0xdfefff,0x1a2140,.9));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,6,5);scene.add(dl);const rl=new THREE.DirectionalLight(0x8be9ff,.4);rl.position.set(-5,2,-4);scene.add(rl);
  const root=new THREE.Group();scene.add(root);
  const layers={},labels=[],pickables=[];let upd=null,statusEl=null,info=null;
- let rx=-.1,ry=.5,dist=11,home=11,auto=true,showL=true;
+ let rx=-.08,ry=.35,dist=11,home=11,auto=!!(opt&&opt.compact),showL=true,fitR=4,userZoom=false,tgtY=0;
  const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05,transparent:true,opacity:1},o));
  function reg(mesh,layer,name,infoTxt){mesh.userData={layer,name,info:infoTxt};(layers[layer]=layers[layer]||[]).push(mesh);pickables.push(mesh);return mesh}
  function label(text,obj,off){const d=document.createElement("div");d.className="lbl";d.textContent=text;host.appendChild(d);labels.push({d,obj,off:off||new THREE.Vector3()});return d}
@@ -889,21 +889,21 @@ function viewer(host,key,opt){opt=opt||{};
   range:(txt,min,max,val,on)=>{const l=document.createElement("label");l.innerHTML=esc(txt)+' <input type="range" min="'+min+'" max="'+max+'" value="'+val+'">';l.querySelector("input").oninput=e=>on(+e.target.value);bot.appendChild(l);on(val)},
   button:(txt,on)=>{const b=document.createElement("button");b.className="btn sm";b.textContent=txt;b.onclick=()=>on(b);bot.appendChild(b);return b},
   onUpdate:f=>upd=f};
- BUILD[key](api);if(opt.compact){host.classList.add("compact");showL=false}
+ BUILD[key](api);{root.updateMatrixWorld(true);const bx=new THREE.Box3();root.traverse(o=>{if(o.isMesh&&o.visible&&!(o.userData&&o.userData.layer==="Skin"&&false))bx.expandByObject(o)});if(!bx.isEmpty()){const c=bx.getCenter(new THREE.Vector3());root.position.sub(c);const sz=bx.getSize(new THREE.Vector3());fitR=Math.max(sz.x,sz.y,sz.z*.8)/2*1.05}}if(opt.compact){host.classList.add("compact");showL=false}
  const chips={};
  Object.keys(layers).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className="on";b.setAttribute("aria-pressed","true");b.onclick=()=>setLayer(n,!b.classList.contains("on"));ctl.appendChild(b);chips[n]=b});
  function setLayer(n,on){if(!chips[n])return;chips[n].classList.toggle("on",on);chips[n].setAttribute("aria-pressed",on);layers[n].forEach(m=>m.visible=on&&!(m.userData.layer==="Skin"&&m.userData.baseOp===0))}
  const lb=document.createElement("button");lb.textContent="Labels";lb.className="on";lb.onclick=()=>{showL=!showL;lb.classList.toggle("on",showL)};ctl.appendChild(lb);
- const ab=document.createElement("button");ab.textContent="Auto-rotate";ab.className="on";ab.onclick=()=>{auto=!auto;ab.classList.toggle("on",auto)};ctl.appendChild(ab);
- const rb=document.createElement("button");rb.textContent="Reset";ctl.appendChild(rb);rb.onclick=()=>{rx=-.1;ry=.5;dist=home;unisolate()};
+ const ab=document.createElement("button");ab.textContent="Auto-rotate";ab.className=auto?"on":"";ab.onclick=()=>{auto=!auto;ab.classList.toggle("on",auto)};ctl.appendChild(ab);
+ const rb=document.createElement("button");rb.textContent="Reset";ctl.appendChild(rb);rb.onclick=()=>{rx=-.08;ry=.35;userZoom=false;dist=home;unisolate()};
  let drag=null;const ptrs=new Map();
  cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={moved:0};auto=false;ab.classList.remove("on")});
  cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);
-  if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const[c,d]=[...ptrs.values()];const d1=Math.hypot(c.x-d.x,c.y-d.y)||1;dist=Math.min(30,Math.max(3,dist*d0/d1));if(drag)drag.moved=99;return}
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const[c,d]=[...ptrs.values()];const d1=Math.hypot(c.x-d.x,c.y-d.y)||1;dist=Math.min(40,Math.max(1.5,dist*d0/d1));userZoom=true;if(drag)drag.moved=99;return}
   const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;ry+=dx*.008;rx=Math.max(-1.3,Math.min(1.3,rx+dy*.008));if(drag)drag.moved+=Math.abs(dx)+Math.abs(dy)});
  cv.addEventListener("pointerup",e=>{ptrs.delete(e.pointerId);if(drag&&drag.moved<6&&ptrs.size===0)pick(e);drag=null});
  cv.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);drag=null});
- cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(30,Math.max(3,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+ cv.addEventListener("wheel",e=>{e.preventDefault();userZoom=true;dist=Math.min(40,Math.max(1.5,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
  const ray=new THREE.Raycaster();
  function pick(e){const r=cv.getBoundingClientRect();const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(m,cam);const hit=ray.intersectObjects(pickables.filter(p=>p.visible&&!p.userData.dead&&p.material.opacity>.05),false)[0];if(hit)isolate(hit.object);else unisolate()}
  const F=[["d","What it is"],["a","Function / action"],["n","Innervation"],["b","Blood supply"],["c","Clinical relevance"],["e","Examination"],["r","Rehab approach"]];
@@ -916,12 +916,13 @@ function viewer(host,key,opt){opt=opt||{};
   info.querySelector('[data-x="ask"]').onclick=()=>{pendingQ="Give me 3 quick MCQs (with answers at the end) on the "+nm.replace(/^(Left|Right) /,"")+": function, innervation, blood supply and clinical relevance.";location.hash="ai"}}
  function unisolate(){pickables.forEach(p=>{const b=p.userData.baseOp==null?1:p.userData.baseOp;p.material.opacity=b;p.material.depthWrite=b>=1});if(info){info.remove();info=null}}
  pickables.forEach(p=>{if(p.userData.baseOp==null)p.userData.baseOp=p.material.opacity});
- const ro=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(host);
+ const fit=()=>{const a=cam.aspect,fv=cam.fov*Math.PI/180,fh=2*Math.atan(Math.tan(fv/2)*a);const top=opt.compact?0:Math.min(.35,(ctl.offsetHeight+bot.offsetHeight+40)/Math.max(1,host.clientHeight));home=fitR/Math.tan(Math.min(fv*(1-top),fh)/2)*1.08;tgtY=opt.compact?0:-fitR*top*.25;if(!userZoom)dist=home};
+ const ro=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fit()});ro.observe(host);
  let raf;const t0=performance.now();const tmp=new THREE.Vector3();
  function loop(now){raf=requestAnimationFrame(loop);const t=Math.max(0,now-t0)/1000;if(auto)ry+=.003;
-  cam.position.set(dist*Math.cos(rx)*Math.sin(ry),dist*Math.sin(rx)+.3,dist*Math.cos(rx)*Math.cos(ry));cam.lookAt(0,.3,0);
-  if(upd)upd(t);R.render(scene,cam);const w=host.clientWidth,h=host.clientHeight;
-  labels.forEach(L=>{if(!showL||!L.obj.visible||(L.obj.parent&&!L.obj.parent.visible)||(L.obj.material&&L.obj.material.opacity<.5)){L.d.style.display="none";return}L.obj.getWorldPosition(tmp);tmp.add(L.off);tmp.project(cam);if(tmp.z>1){L.d.style.display="none";return}L.d.style.display="block";L.d.style.left=((tmp.x+1)/2*w)+"px";L.d.style.top=((1-tmp.y)/2*h)+"px"})}
+  cam.position.set(dist*Math.cos(rx)*Math.sin(ry),dist*Math.sin(rx)+tgtY,dist*Math.cos(rx)*Math.cos(ry));cam.lookAt(0,tgtY,0);
+  if(upd)upd(t);R.render(scene,cam);const w=host.clientWidth,h=host.clientHeight,placed=[],topB=ctl.offsetTop+ctl.offsetHeight+6,botB=h-(bot.offsetHeight?bot.offsetHeight+18:6);
+  labels.forEach(L=>{if(!showL||!L.obj.visible||(L.obj.parent&&!L.obj.parent.visible)||(L.obj.material&&L.obj.material.opacity<.5)){L.d.style.display="none";return}L.obj.getWorldPosition(tmp);tmp.add(L.off);tmp.project(cam);if(tmp.z>1){L.d.style.display="none";return}const lx=(tmp.x+1)/2*w,ly=(1-tmp.y)/2*h;L.d.style.display="block";if(!L.w){L.w=L.d.offsetWidth;L.h=L.d.offsetHeight}const r={x:lx-L.w/2-4,y:ly-L.h*1.2-3,w:L.w+8,h:L.h+6};if(r.y<topB||r.y+r.h>botB||r.x<0||r.x+r.w>w||placed.some(p=>r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y)){L.d.style.display="none";return}placed.push(r);L.d.style.left=lx+"px";L.d.style.top=ly+"px"})}
  raf=requestAnimationFrame(loop);
  const v={names:[...new Set(pickables.map(p=>p.userData.name))].filter(n=>n!=="Skin"),
   focus(n){const o=pickables.find(p=>p.userData.name===n&&!p.userData.dead);if(o){if(!o.visible)setLayer(o.userData.layer,true);isolate(o)}},
@@ -1018,7 +1019,7 @@ arm(a){const{V,root,reg,label,bone,tube,blob}=a;
  const tr=reg(blob(V(0,1.1,-.25),[.22,.9,.2],0xC0463F),"Muscles","Triceps brachii","Elbow extensor — radial nerve.");root.add(tr);
  const ff=reg(blob(V(.02,-1.5,.12),[.3,.95,.2],M),"Muscles","Forearm flexors","Mostly median nerve; FCU and medial FDP by ulnar nerve.");root.add(ff);
  const roots=[[-1.9,3.6],[-1.95,3.35],[-2,3.1],[-2.05,2.85],[-2.1,2.6]];const names=["C5","C6","C7","C8","T1"];
- roots.forEach(([x,y],i)=>{const t=reg(tube([V(x,y,-.1),V(-1.3,y-.15*(i-2)*.3-.15,0),V(-.7,2.35,-.02),V(-.25,2.05,0)],.035,N,0x7a5a00),"Nerves","Root "+names[i],"Ventral ramus of "+names[i]+".");root.add(t);label(names[i],t,V(x-.15,y+.08,-.1))});
+ roots.forEach(([x,y],i)=>{const t=reg(tube([V(x,y,-.1),V(-1.3,y-.15*(i-2)*.3-.15,0),V(-.7,2.35,-.02),V(-.25,2.05,0)],.035,N,0x7a5a00),"Nerves","Root "+names[i],"Ventral ramus of "+names[i]+".");root.add(t);if(i===0)label("Brachial plexus (C5–T1)",t,V(x-.2,y+.15,-.1))});
  const med=reg(tube([V(-.25,2.05,0),V(-.08,1,.12),V(0,-.4,.2),V(.05,-2,.18),V(.05,-3.5,.18)],.04,N,0x7a5a00),"Nerves","Median nerve","Lateral + medial cords (C5–T1). Carpal tunnel syndrome; 'ape hand' if high lesion.");root.add(med);label("Median",med,V(.12,-1.2,.25));
  const uln=reg(tube([V(-.25,2.05,0),V(-.25,1,-.05),V(-.3,-.45,-.15),V(-.2,-2,0),V(-.15,-3.5,.05)],.04,N,0x7a5a00),"Nerves","Ulnar nerve","Medial cord (C8–T1). Behind medial epicondyle — 'funny bone'. Claw hand when injured.");root.add(uln);label("Ulnar",uln,V(-.35,-.3,0));
  const rad=reg(tube([V(-.25,2.05,0),V(-.1,1.6,-.25),V(.2,1.0,-.2),V(.25,.2,.0),V(.35,-1.2,.05),V(.35,-3.3,.1)],.04,N,0x7a5a00),"Nerves","Radial nerve","Posterior cord (C5–T1). Spiral groove — wrist drop if injured in mid-shaft humerus fracture.");root.add(rad);label("Radial",rad,V(.35,.6,0));

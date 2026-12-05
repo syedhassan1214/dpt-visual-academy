@@ -499,7 +499,8 @@ function toast(t){const d=document.createElement("div");d.className="toast";d.te
 const blank={xp:0,streak:0,last:"",done:{},cards:{},mcq:{},mcqN:{c:0,t:0},mcqK:{c:0,t:0},conf:{g:0,t:0},subjAcc:{},seen3d:{},tutorAsks:0,lang:"pro",usedLang:{},badges:{},reviews:0,aiTopics:{},gen:{},pthub:{},cases:{},deck:[],refs:[],vids:{},vlinks:{},plan:"",day:{},wk:{},time:{},year:1,boss:0,missions:0,addedTopics:{},lastTopic:""};
 let S=Object.assign({},blank);
 try{const raw=localStorage.getItem("dva-state")||localStorage.getItem("pv-state");if(raw)S=Object.assign({},blank,JSON.parse(raw))}catch(e){}
-let db=null,uid=null,userCap=null,sample=null,tts=null,saveTimer=null,pendingQ="",qTimer=0,revTimer=0;
+let db=null,uid=null,userCap=null,sample=null,tts=null,saveTimer=null,pendingQ="",qTimer=0,revTimer=0,LESSONS_READY=false;
+const FEATURED=["brachial-plexus","sarcomere-and-muscle-contraction","cardiac-cycle","inflammation","acl-injury","stroke","lever-systems","cranial-nerves"];
 const IN_CLAUDE=!!(window.claude&&window.claude.use);
 const lsGet=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}},lsSet=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
 function save(){try{localStorage.setItem("dva-state",JSON.stringify(S))}catch(e){}
@@ -627,8 +628,8 @@ function vHome(){setNav("home");const L=level(),st=stats(),due=dueCards().length
  </div>
  <div class="sec"><h2>Achievements</h2><a href="#ranks" class="btn sm">All badges & leaderboard</a></div>
  <div class="grid g3">${BADGES.slice(0,6).map(badgeHTML).join("")}</div>
- <div class="sec"><h2>Full lessons</h2><a href="#subjects" class="btn sm">All ${SUBJECTS.length} subjects</a></div>
- <div class="grid g3">${Object.entries(T).map(([id,t])=>`<a class="glass subj" href="#topic-${id}"><span class="chip">${esc(subjectOf(t.title).name)}</span><h3>${esc(t.title)}</h3><span class="mute small">${esc(t.oneLine)}</span>${S.done[id]?'<span class="chip" style="background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)">Completed</span>':""}</a>`).join("")}</div>`;
+ <div class="sec"><h2>Featured lessons</h2><a href="#subjects" class="btn sm">All ${SUBJECTS.length} subjects</a></div>
+ <div class="grid g3">${FEATURED.map(id=>[id,T[id]]).map(([id,t])=>`<a class="glass subj" href="#topic-${id}"><span class="chip">${esc(subjectOf(t.title).name)}</span><h3>${esc(t.title)}</h3><span class="mute small">${esc(t.oneLine)}</span>${S.done[id]?'<span class="chip" style="background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)">Completed</span>':""}</a>`).join("")}</div>`;
  viewer($("#heroFig"),"body",{compact:true});bindMissions(vHome);$("#yrSel").onchange=e=>{S.year=+e.target.value;save();vHome()}}
 
 function planner(el){if(!el)return;
@@ -654,6 +655,7 @@ let tab="overview";
 const TABS=[["overview","Overview"],["visual","Visual"],["explain","Explanations"],["memory","Mnemonics"],["clinical","Clinical & PT Hub"],["highyield","High-Yield"],["exam","Exam Questions"],["cards","Flashcards"],["quiz","Quiz"],["practical","Practical"],["revision","Revision"],["videos","Videos"],["tutor","AI Tutor"]];
 function vTopic(id){setNav("subjects");killViewers();const t=getTopic(id),title=titleFor(id),subj=subjectOf(title);
  if(t){S.lastTopic=id;save()}
+ if(!t&&!LESSONS_READY){view().innerHTML=`<div class="glass card empty"><span class="spin"></span> Loading lesson…</div>`;return}
  if(!t){view().innerHTML=`<a href="#subject-${subj.id}" class="small">← ${esc(subj.name)}</a><h1 style="margin:10px 0">${esc(title)}</h1>
   <div class="glass card"><h3>Build this lesson</h3><p class="mute">The AI professor writes the full lesson in the same format as the built-in ones: one-line and 60-second explanations, learning objectives, Hindi and Roman Urdu, clinical application, mnemonics, mind map, flow chart, high-yield notes, viva, short and long questions, flashcards and MCQs. It takes about 30 seconds. You can then open the 3D models, PT hub, practical guide, revision modes and videos for it.</p><button class="btn pri" id="gen" ${aiReady()?"":"disabled"}>Generate full lesson</button><a class="btn" style="margin-left:8px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(title+" physiotherapy lecture")}" target="_blank" rel="noopener">Watch lectures now</a><div id="genOut" class="small mute" style="margin-top:10px"></div>${aiReady()?"":aiUnavailable()}</div>`;
   const g=$("#gen");g.onclick=async()=>{g.disabled=true;$("#genOut").innerHTML='<span class="spin"></span> Writing your lesson…';try{S.aiTopics[id]=await generateTopic(title,subj.name);checkBadges();save();addXP(15,"Lesson generated");vTopic(id)}catch(e){$("#genOut").textContent=(e&&e.message)||"Generation failed. Try again.";g.disabled=false}};return}
@@ -1291,9 +1293,9 @@ function vArena(){setNav("arena");killViewers();
  $("#batGo").onclick=()=>play($("#arenaPlay"),shuffle(pool()).slice(0,7),{perQ:20,bot:true,title:"Knowledge Battle",onEnd:r=>{const win=r.me>r.bot;addXP(win?80:20);return{title:win?"You won the battle!":"The bot won this time",msg:win?"+80 XP":"+20 XP for taking part"}}})}
 
 /* ---------- Exam hub ---------- */
-function vExam(){setNav("exam");killViewers();const all=Object.keys(T).concat(Object.keys(S.aiTopics)).map(id=>({id,t:getTopic(id)}));
+function vExam(){setNav("exam");killViewers();const yIds=new Set(SUBJECTS.filter(s=>s.year===S.year).flatMap(s=>s.topics.map(topicIdFor)));const all=[...yIds].map(id=>({id,t:getTopic(id)})).filter(x=>x.t);
  const weak=Object.entries(S.subjAcc).filter(([,v])=>v.t>=2).map(([id,v])=>({s:SUBJECTS.find(x=>x.id===id),p:Math.round(v.c/v.t*100)})).filter(x=>x.s).sort((a,b)=>a.p-b.p).slice(0,5);
- view().innerHTML=`<span class="chip p">Exam preparation hub</span><h1 style="margin:10px 0 6px">Everything for exam week.</h1><p class="mute">High-yield topics, frequently asked questions, mock exams, AI analysis and night-before revision, drawn from every lesson you have.</p>
+ view().innerHTML=`<div class="row"><span class="chip p">Exam preparation hub</span><label class="field" style="flex-direction:row;align-items:center;margin-left:auto">Year <select id="exY">${[1,2,3,4,5].map(y=>`<option value="${y}" ${S.year===y?"selected":""}>${YEARS[y]}</option>`).join("")}</select></label></div><h1 style="margin:10px 0 6px">Everything for exam week.</h1><p class="mute">High-yield topics, frequently asked questions, mock exams, AI analysis and night-before revision, drawn from every lesson you have.</p>
  <div class="grid g3" style="margin-top:16px"><div class="glass card"><h3>Mock exam</h3><p class="mute">20 mixed MCQs, 30 seconds each, scored and reviewed.</p><button class="btn pri" id="mock">Start mock exam</button></div><div class="glass card"><h3>Weak-area tracking</h3>${weak.length?weak.map(x=>`<div class="row small" style="margin:6px 0"><a href="#subject-${x.s.id}" style="flex:1;color:var(--ink)">${esc(x.s.name)}</a><b style="color:${x.p<70?"var(--bad)":"var(--ok)"}">${x.p}%</b></div>`).join(""):'<p class="mute small">Answer MCQs to track weak areas.</p>'}</div><div class="glass card" id="anl"><h3>AI performance analysis</h3><p class="small mute">Personal analysis from your quiz data.</p></div></div>
  <div id="mockPlay" style="margin-top:16px"></div>
  <div class="grid g2" style="margin-top:16px"><div class="glass card"><h3>Frequently asked long questions</h3><ol>${all.map(x=>`<li style="margin:7px 0">${esc(x.t.past[0])} <a class="small" href="#topic-${x.id}">open</a></li>`).join("")}</ol></div><div class="glass card"><h3>Most-asked viva</h3><ul>${all.flatMap(x=>x.t.viva.slice(0,2)).map(v=>`<li style="margin:6px 0">${esc(v)}</li>`).join("")}</ul></div>
@@ -1302,7 +1304,8 @@ function vExam(){setNav("exam");killViewers();const all=Object.keys(T).concat(Ob
  <div class="sec"><h2>AI notes & emergency plan for any subject</h2></div><div class="glass card" id="exAI"><label class="field">Subject<select id="exS">${SUBJECTS.map(s=>`<option value="${s.id}">${SEMS[s.sem]} · ${esc(s.name)}</option>`).join("")}</select></label></div>
  <div class="sec"><h2>Personalised study plan</h2></div><div class="glass card" id="planner"></div>
  <p class="sample-note">Questions follow typical DPT university patterns; they aren't taken from a specific university's papers.</p>`;
- $("#mock").onclick=()=>play($("#mockPlay"),shuffle(pool()).slice(0,20),{perQ:30,title:"Mock exam",onEnd:r=>({title:"Mock exam complete",msg:r.total?Math.round(r.score/r.total*100)+"% · "+(r.score/r.total>=.5?"Pass":"Below the pass mark"):""})});
+ $("#exY").onchange=e=>{S.year=+e.target.value;save();vExam()};
+ $("#mock").onclick=()=>play($("#mockPlay"),shuffle(pool(i=>yIds.has(i))).slice(0,20),{perQ:30,title:"Mock exam",onEnd:r=>({title:"Mock exam complete",msg:r.total?Math.round(r.score/r.total*100)+"% · "+(r.score/r.total>=.5?"Pass":"Below the pass mark"):""})});
  aiBtn($("#anl"),"Analyse my performance",()=>{const st=stats();return`Analyse this DPT student's performance and give 5 specific recommendations: accuracy ${Math.round(st.acc*100)}% over ${st.att} questions, clinical readiness ${st.clin}%, flashcard confidence ${st.conf}%, subject accuracy ${Object.entries(S.subjAcc).map(([id,v])=>(SUBJECTS.find(s=>s.id===id)||{}).name+" "+Math.round(v.c/v.t*100)+"%").join(", ")||"none"}. Plain text.`});
  const sub=()=>SUBJECTS.find(x=>x.id===$("#exS").value);
  aiBtn($("#exAI"),"One-page notes",()=>`Write one-page night-before revision notes for the DPT subject "${sub().name}" covering: ${sub().topics.join(", ")}. For each topic: one-line definition, 3 must-know points, 1 mnemonic, 1 likely exam question. End with 5 viva tricks. Plain text.`);
@@ -1380,6 +1383,7 @@ function route(){stopAnim();killViewers();const h=location.hash.slice(1)||"home"
 window.addEventListener("hashchange",()=>{if(!location.hash.startsWith("#topic-"))tab="overview";route()});
 Object.entries(S.addedTopics||{}).forEach(([sid,ts])=>{const s=SUBJECTS.find(x=>x.id===sid);if(s)ts.forEach(t=>{if(!s.topics.includes(t))s.topics.push(t)})});
 paintTop();route();
+fetch("lessons.json").then(r=>r.json()).then(L=>{Object.entries(L).forEach(([k,v])=>{v.model=guessModel(v.title);if(!T[k])T[k]=v});LESSONS_READY=true;route()}).catch(()=>{LESSONS_READY=true;route()});
 
 /* study time */
 let lastAct=Date.now();["pointerdown","keydown","scroll","wheel"].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true}));

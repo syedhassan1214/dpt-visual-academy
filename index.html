@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhysioVerse AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, encouraging — a study companion, not a toy.
+   IDEA: a night-time anatomy lab: dark glass panels over a deep blue bench, specimens lit in cyan.
+   PICTURE: live 3D specimens (three.js) sit at the heart of every topic and the lab.
+   COLOUR & TYPE: deep blue ground, medical cyan lead, one purple accent; Sora headings, Manrope body.
+   LAYOUT: app shell — side rail + content; rail becomes a bottom bar on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#EEF3FA,#071026);--bg2:light-dark(#E2EAF5,#0B1736);
+--panel:light-dark(rgba(255,255,255,.78),rgba(18,32,68,.62));--panel2:light-dark(#fff,#13234A);
+--line:light-dark(rgba(11,30,70,.12),rgba(140,180,255,.14));
+--ink:light-dark(#0B1A3A,#E8F0FF);--mute:light-dark(#4A5A7A,#9DB0D6);
+--cyan:light-dark(#0786A3,#2DD4F0);--cyanS:light-dark(rgba(7,134,163,.12),rgba(45,212,240,.13));
+--pur:light-dark(#6D3FE0,#A78BFA);--purS:light-dark(rgba(109,63,224,.12),rgba(167,139,250,.15));
+--ok:light-dark(#0E8A55,#34D399);--bad:light-dark(#C2361F,#F87171);--warn:light-dark(#A15C00,#FBBF24);
+--sh:light-dark(0 8px 30px rgba(20,40,90,.10),0 10px 40px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,var(--purS),transparent 60%),radial-gradient(900px 500px at 0% 0%,var(--cyanS),transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Sora,Manrope,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+a{color:var(--cyan)}
+.mute{color:var(--mute)}.small{font-size:13px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.shell{display:flex;min-height:100vh}
+.rail{flex:0 0 232px;padding:20px 14px;border-right:1px solid var(--line);background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand b{font-family:Sora;font-size:18px}.brand span{color:var(--cyan)}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--mute);text-decoration:none;font-weight:600;min-height:44px}
+.nav a:hover{background:var(--cyanS);color:var(--ink)}
+.nav a.on{background:linear-gradient(90deg,var(--cyanS),transparent);color:var(--ink);box-shadow:inset 2px 0 0 var(--cyan)}
+.nav svg{width:20px;height:20px;flex:none}
+.railfoot{margin-top:auto;padding:12px;border-radius:14px;background:var(--purS);font-size:13px}
+.lvbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pur));border-radius:9px}
+main{flex:999 1 560px;padding:clamp(16px,3vw,36px);padding-bottom:110px;max-width:1320px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.top .grow{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
+.tog{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:44px}
+.tog button{border:0;border-radius:999px;padding:6px 12px;background:transparent;min-height:32px}.tog button.on{background:var(--cyan);color:#fff}
+.search{flex:1 1 220px;max-width:420px;position:relative}
+.search input{width:100%;padding:11px 14px 11px 40px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:16px;min-height:44px}
+.search svg{position:absolute;left:12px;top:12px;width:18px;color:var(--mute)}
+.sres{position:absolute;top:50px;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);z-index:20;max-height:360px;overflow:auto}
+.sres a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.sres a:hover{background:var(--cyanS)}
+@media(max-width:860px){
+ .shell{flex-direction:column}
+ .rail{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);gap:0}
+ .brand,.railfoot{display:none}.nav{display:flex;width:100%;justify-content:space-around}
+ .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:1;text-align:center;justify-content:center}.nav a.on{box-shadow:inset 0 2px 0 var(--cyan)}
+ .nav a .hide-s{display:none}
+}
+</style>
+<div class="shell">
+<nav class="rail" aria-label="Main">
+ <div class="brand">
+  <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2DD4F0"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M12 28c3-9 5-14 8-14s5 5 8 14M15 21h10" stroke="#071026" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+  <b>PhysioVerse <span>AI</span></b>
+ </div>
+ <div class="nav" id="nav">
+  <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+  <a href="#subjects" data-r="subjects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Subjects</span></a>
+  <a href="#lab" data-r="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg><span>3D Lab</span></a>
+  <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Exam<span class="hide-s"> mode</span></span></a>
+  <a href="#tutor" data-r="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg><span>AI<span class="hide-s"> Tutor</span></span></a>
+  <a href="#ranks" data-r="ranks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Ranks</span></a>
+ </div>
+ <div class="railfoot"><b id="rfLevel">Level 1</b> · <span id="rfXp">0 XP</span><div class="lvbar"><i id="rfBar" style="width:0%"></i></div></div>
+</nav>
+<main id="main">
+ <div class="top">
+  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><label for="q" class="sr" style="position:absolute;left:-9999px">Search topics</label><input id="q" placeholder="Search any topic — brachial plexus, ACL, stroke…" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
+  <div class="grow"></div>
+  <span class="pill" title="Study streak"><svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 1-3s0 3 2 3c0-4 2-10 2-10z"/></svg><span id="tStreak">0</span> day streak</span>
+  <span class="pill" title="Experience points"><svg width="16" height="16" viewBox="0 0 24 24" fill="#A78BFA" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg><span id="tXp">0</span> XP</span>
+  <div class="tog" role="group" aria-label="Explanation language">Language <button id="lgEn" class="on" aria-pressed="true">EN</button><button id="lgUr" aria-pressed="false">اردو</button></div>
+ </div>
+ <div id="view"><p class="mute">Loading PhysioVerse…</p></div>
+</main>
+</div>
+
+<style>
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--sh)}
+.card{padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--cyan)}
+.btn.pri{background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff;border:0}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn[disabled]{opacity:.5;cursor:default}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--cyanS);color:var(--cyan);white-space:nowrap}
+.chip.p{background:var(--purS);color:var(--pur)}
+.stat b{display:block;font-family:Sora;font-size:30px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(20px,3vw,36px);overflow:hidden}
+.hero p{font-size:17px;color:var(--mute);max-width:56ch}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.subj{display:flex;flex-direction:column;gap:10px;padding:18px;text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s}
+.subj:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.subj .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:Sora;font-weight:700;color:#fff}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--pur))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sec{margin:30px 0 14px;display:flex;align-items:end;gap:12px;flex-wrap:wrap}.sec h2{flex:1}
+.yr{font-family:Sora;font-weight:700;color:var(--mute);font-size:14px;margin:26px 0 10px}
+.list a.ti{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:56px}
+.list a.ti:hover{background:var(--cyanS)}.list a.ti:last-child{border-bottom:0}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}.dot.ok{background:var(--ok)}.dot.ai{background:var(--pur)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+</style>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px;margin:18px 0;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.tabs button{flex:none;border:0;background:transparent;padding:10px 14px;border-radius:12px;font-weight:700;color:var(--mute);min-height:44px;scroll-snap-align:start;white-space:nowrap}
+.tabs button.on{background:var(--panel2);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.oneline{font-family:Sora;font-size:clamp(20px,2.4vw,26px);line-height:1.3;padding:22px 24px;border-radius:18px;background:linear-gradient(135deg,var(--cyanS),var(--purS));border:1px solid var(--line)}
+.urdu{font-size:18px;line-height:1.7;padding:18px 20px;border-radius:16px;background:var(--purS);border:1px solid var(--line)}
+.notes li{margin:6px 0}
+.fig3{position:relative;height:clamp(340px,52vh,560px);border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 40%,light-dark(#ffffff,#16285a),light-dark(#d9e4f3,#060d22));border:1px solid var(--line)}
+.fig3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.lbl{position:absolute;transform:translate(-50%,-120%);font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(7,16,38,.78);color:#fff;pointer-events:none;white-space:nowrap}
+.v3ctl{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.v3ctl>*{pointer-events:auto}
+.v3ctl button,.v3b button{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
+.v3ctl button.on{background:var(--cyan);color:#fff;border-color:transparent}
+.v3b{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.v3b label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:var(--panel);padding:6px 10px;border-radius:10px;backdrop-filter:blur(10px)}
+.v3info{position:absolute;right:12px;top:58px;max-width:min(280px,70%);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:var(--sh)}
+.v3stat{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:rgba(7,16,38,.8);color:#fff;font-weight:700;padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;position:relative}
+.mmc{grid-column:1/-1;justify-self:center;font-family:Sora;font-weight:700;font-size:20px;padding:14px 26px;border-radius:999px;background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff}
+.mmb{padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--c)}
+.mmb b{color:var(--c)}.mmb ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:620px}
+.flow div{padding:14px 18px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:600;position:relative}
+.flow i{display:block;width:2px;height:22px;background:var(--cyan);margin:0 auto;position:relative}
+.flow i::after{content:"";position:absolute;bottom:-2px;left:-5px;border:6px solid transparent;border-top-color:var(--cyan)}
+.fc{perspective:1200px;max-width:560px;margin:0 auto}
+.fci{position:relative;height:260px;transition:transform .5s;transform-style:preserve-3d}
+.fc.flip .fci{transform:rotateY(180deg)}
+.fcs{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:20px;font-weight:600;border:1px solid var(--line);background:var(--panel2)}
+.fcs.b{transform:rotateY(180deg);background:linear-gradient(135deg,var(--cyanS),var(--purS)),var(--panel2)}
+.fcs small{position:absolute;top:14px;left:18px;font-size:12px;color:var(--mute);font-weight:700}
+.mcq .opt{display:block;width:100%;text-align:left;padding:12px 16px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);min-height:48px}
+.mcq .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.exp{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--cyanS);font-size:15px}
+.vid{overflow:hidden;text-decoration:none;color:var(--ink);display:block}
+.thumb{aspect-ratio:16/9;display:grid;place-items:center;position:relative}
+.thumb svg{width:56px;height:56px}
+.thumb .lang{position:absolute;left:10px;top:10px}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow:auto;padding:4px}
+.msg{max-width:86%;padding:12px 16px;border-radius:16px;white-space:pre-wrap;line-height:1.55}
+.msg.u{align-self:flex-end;background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.composer{display:flex;gap:8px;margin-top:12px}
+.composer textarea{flex:1;resize:none;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-size:16px;min-height:52px}
+.modes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.modes button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;min-height:36px}
+.modes button.on{background:var(--pur);border-color:var(--pur);color:#fff}
+.badge{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
+.badge .bi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff}
+.badge.lock{opacity:.45}.badge.lock .bi{background:var(--line);color:var(--mute)}
+.ring{width:132px;height:132px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);box-shadow:var(--sh);padding:12px 18px;border-radius:14px;font-weight:700;z-index:50;animation:tin .3s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}
+.lb td,.lb th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}.lb td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lb{width:100%;border-collapse:collapse}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ai-out{white-space:pre-wrap;line-height:1.6}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+.field input,.field select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:16px;min-height:44px}
+.sample-note{font-size:12.5px;color:var(--mute);margin-top:8px}
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ======================= DATA: SYLLABUS ======================= */
+const COLORS=["#0EA5C6","#7C5CE6","#E0577A","#16A37A","#E08A1E","#3B82F6"];
+const SUBJECTS=[
+["anatomy-1","Human Anatomy I",1,["Upper Limb Osteology","Brachial Plexus","Shoulder Joint","Muscles of the Arm","Cubital Fossa","Thorax Overview"]],
+["physiology-1","Human Physiology I",1,["Cell Membrane Transport","Nerve Conduction","Sarcomere & Muscle Contraction","Neuromuscular Junction","Blood Composition"]],
+["biochemistry","Biochemistry",1,["Carbohydrate Metabolism","Proteins & Enzymes","Lipids","Vitamins","ATP & Energy Systems"]],
+["english","English",1,["Medical Terminology","Academic Writing","Clinical Documentation (SOAP Notes)","Presentation Skills"]],
+["computer","Computer Science",1,["Computer Basics","MS Office for Clinicians","Health Informatics","Internet Research Skills"]],
+["ethics","Islamic Studies / Ethics",1,["Ethics in Healthcare","Patient Rights & Consent","Professional Conduct","Confidentiality"]],
+["anatomy-2","Human Anatomy II",2,["Cranial Nerves","Lower Limb Osteology","Knee Joint","Brachial Plexus","Spinal Cord Anatomy","Brachial vs Lumbosacral Plexus"]],
+["physiology-2","Human Physiology II",2,["Cardiac Cycle","Respiration Mechanics","Endocrine System","Renal Physiology","Autonomic Nervous System"]],
+["kinesiology","Kinesiology",2,["Planes & Axes","Types of Muscle Contraction","Shoulder Complex Kinesiology","Posture Analysis","Gait Cycle"]],
+["biomechanics","Biomechanics",2,["Lever Systems","Force Vectors","Gait Cycle","Torque & Moment Arm","Joint Kinematics"]],
+["psychology","Psychology",2,["Learning Theories","Motivation","Pain Psychology","Stress & Coping"]],
+["sociology","Sociology",2,["Health & Society","Disability Models","Family & Illness","Social Determinants of Health"]],
+["pathology","Pathology",3,["Inflammation","Tissue Repair & Healing","Cell Injury","Neoplasia","Hemodynamic Disorders"]],
+["pharmacology","Pharmacology",3,["Pharmacokinetics","NSAIDs","Muscle Relaxants","Corticosteroids","Drugs in Cardiac Rehab"]],
+["exercise-physiology","Exercise Physiology",3,["Energy Systems","Cardiovascular Response to Exercise","VO2 Max","Muscle Fatigue","Training Principles"]],
+["electrotherapy","Electrotherapy",3,["TENS","Ultrasound Therapy","IFT","NMES","Shortwave Diathermy"]],
+["manual-therapy","Manual Therapy",3,["Maitland Mobilization","Mulligan Concept","Soft Tissue Mobilization","Muscle Energy Technique","Joint Manipulation Safety"]],
+["community","Community Medicine",3,["Epidemiology Basics","Disability Prevention","Community-Based Rehabilitation","Occupational Health"]],
+["neurology","Neurology",4,["Stroke","Spinal Cord Injury","Parkinson's Disease","Cerebral Palsy","Cranial Nerves","Multiple Sclerosis"]],
+["orthopedics","Orthopedics",4,["Fractures & Healing","Osteoarthritis Knee","Rotator Cuff Tear","Low Back Pain","Rehabilitation Protocols"]],
+["cardiopulmonary","Cardiopulmonary PT",4,["COPD","Asthma","Cardiac Rehabilitation","Cardiac Cycle","Chest Physiotherapy"]],
+["msk","Musculoskeletal Disorders",4,["Frozen Shoulder","Tennis Elbow","Carpal Tunnel Syndrome","Plantar Fasciitis","Ankylosing Spondylitis"]],
+["radiology","Radiology & Imaging",4,["X-ray Basics","MRI in MSK","CT Scan","Ultrasound Imaging","Reading Fracture X-rays"]],
+["research","Research Methodology",4,["Study Designs","Sampling","Biostatistics Basics","Writing a Research Proposal"]],
+["sports","Sports Rehabilitation",5,["ACL Injury","Meniscus Injury","Return-to-Play","Ankle Sprain","Hamstring Strain"]],
+["pediatrics","Pediatric PT",5,["Developmental Milestones","Cerebral Palsy","Erb's Palsy","Pediatric Rehab Approaches"]],
+["geriatrics","Geriatric PT",5,["Balance Training","Fall Prevention","Osteoporosis","Sarcopenia"]],
+["womens","Gynecology & Obstetrics PT",5,["Antenatal Exercises","Postpartum Rehab","Pelvic Floor Dysfunction","Diastasis Recti"]],
+["clinical","Clinical Practice",5,["Patient Assessment","Goal Setting (SMART)","Documentation","Inflammation"]],
+["ebp","Evidence Based Practice",5,["PICO Questions","Levels of Evidence","Critical Appraisal","Clinical Practice Guidelines"]]
+].map(([id,name,year,topics],i)=>({id,name,year,topics,color:COLORS[i%6]}));
+const YEARS=["","First Year","Second Year","Third Year","Fourth Year","Final Year"];
+const slug=s=>s.toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+/* ======================= DATA: WRITTEN TOPICS ======================= */
+const T={};
+T["brachial-plexus"]={title:"Brachial Plexus",model:"arm",
+oneLine:"Nerve network (C5–T1) supplying the upper limb.",
+urdu:"Brachial Plexus nerves ka aik network hai jo gardan (C5 se T1) se nikal kar kandhay se hath tak signals bhejta hai. Isay yaad rakhne ka tareeqa: Roots → Trunks → Divisions → Cords → Branches. Agar upper hissa (C5–C6) zakhmi ho jaye to bazu andar ki taraf ghoom jata hai — isay 'Waiter's Tip' kehte hain.",
+clinical:{issue:"Erb's Palsy (upper trunk, C5–C6)",presentation:"Waiter's tip: arm adducted and medially rotated, elbow extended, forearm pronated, wrist flexed.",rehab:"Gentle passive ROM from week 1–2, positioning (avoid traction on the arm), active-assisted movement as recovery appears, strengthening of deltoid, rotator cuff and biceps, splinting to prevent contracture, sensory and bilateral play activities; refer for surgical opinion if no biceps recovery by about 3–6 months."},
+mnemonics:[{type:"Funny",text:"Real Texans Drink Cold Beer",meaning:"Roots, Trunks, Divisions, Cords, Branches"},{type:"Story",text:"My Aunt Raises My Uncle",meaning:"Five terminal branches lateral to medial: Musculocutaneous, Axillary, Radial, Median, Ulnar"},{type:"Visual",text:"Picture a waiter secretly asking for a tip behind his back",meaning:"Erb's palsy posture — arm medially rotated, palm facing backwards"}],
+notes:["Formed by the ventral rami of C5, C6, C7, C8 and T1.","Roots lie between scalenus anterior and medius; trunks in the posterior triangle of the neck.","Upper trunk C5–C6, middle trunk C7, lower trunk C8–T1.","Each trunk splits into anterior (flexor) and posterior (extensor) divisions behind the clavicle.","Cords are named by their relation to the axillary artery: lateral, posterior, medial.","Posterior cord gives axillary and radial nerves; lateral cord gives musculocutaneous; median nerve comes from lateral + medial cords; ulnar from medial cord."],
+mindmap:{center:"Brachial Plexus",branches:[{n:"Roots",k:["C5–T1 ventral rami","Dorsal scapular (C5)","Long thoracic (C5–7)"]},{n:"Trunks",k:["Upper C5–6","Middle C7","Lower C8–T1","Suprascapular nerve"]},{n:"Cords",k:["Lateral","Posterior","Medial","Around axillary artery"]},{n:"Lesions",k:["Erb's — waiter's tip","Klumpke's — claw hand","Winged scapula (long thoracic)","Wrist drop (radial)"]}]},
+flow:["Ventral rami C5–T1 (Roots)","Upper, Middle, Lower Trunks","Anterior & Posterior Divisions (behind clavicle)","Lateral, Posterior, Medial Cords (axilla)","Terminal Branches: MC, Axillary, Radial, Median, Ulnar"],
+flashcards:[["Which spinal segments form the brachial plexus?","Ventral rami of C5–T1"],["Erb's palsy involves which roots?","C5–C6 (upper trunk)"],["Klumpke's palsy produces which deformity?","Claw hand (C8–T1, lower trunk); may have Horner's syndrome if T1 is avulsed"],["Which cord gives the radial nerve?","Posterior cord"],["Injury to the long thoracic nerve causes?","Winging of the scapula (serratus anterior paralysis)"]],
+mcqs:[{q:"A newborn after a difficult delivery holds the arm adducted, medially rotated with the forearm pronated. Which part of the plexus is injured?",o:["Lower trunk","Upper trunk","Posterior cord","Medial cord"],a:1,e:"Upper trunk (C5–C6) = Erb's palsy = waiter's tip.",l:"Medium",k:"Clinical"},{q:"The cords of the brachial plexus are named by their relation to the:",o:["Clavicle","Axillary artery","Humerus","First rib"],a:1,e:"Lateral, posterior and medial cords surround the second part of the axillary artery.",l:"Easy",k:"Concept"},{q:"Which nerve arises from both lateral and medial cords?",o:["Ulnar","Radial","Median","Axillary"],a:2,e:"The median nerve is formed by roots from the lateral and medial cords.",l:"Easy",k:"Concept"},{q:"A patient cannot extend the wrist after a mid-shaft humerus fracture. Which nerve is most likely injured?",o:["Median","Ulnar","Radial","Musculocutaneous"],a:2,e:"The radial nerve runs in the spiral groove — wrist drop.",l:"Medium",k:"Scenario"},{q:"Klumpke's palsy with ptosis and miosis suggests injury involving:",o:["C5 root","C7 root","T1 root","Upper trunk"],a:2,e:"T1 avulsion damages sympathetic fibres → Horner's syndrome.",l:"Hard",k:"Clinical"}],
+past:["Describe the formation and branches of the brachial plexus with a labelled diagram.","Write a note on Erb's palsy: cause, deformity and physiotherapy management.","Differentiate between Erb's and Klumpke's palsy."],
+tips:["Always draw the plexus diagram — examiners give marks for a neat labelled figure.","Mention the axillary artery relation when describing cords.","For clinical questions, link root → muscle → deformity."],
+viva:["Why is the waiter's tip posture produced? (loss of deltoid, supraspinatus, infraspinatus, biceps, brachialis)","Which nerve is at risk in surgical neck fracture? (axillary)","What is a pre-ganglionic lesion? (root avulsion proximal to the dorsal root ganglion — poor prognosis)"],
+revision:["C5–T1 ventral rami","R-T-D-C-B order","Erb's C5–6 → waiter's tip","Klumpke's C8–T1 → claw hand","Posterior cord → axillary + radial"]};
+
+T["sarcomere-and-muscle-contraction"]={title:"Sarcomere & Muscle Contraction",model:"sarcomere",
+oneLine:"Sarcomere: the smallest contractile unit of skeletal muscle, from Z-line to Z-line.",
+urdu:"Sarcomere muscle ki sab se choti contraction wali unit hai, jo aik Z-line se doosri Z-line tak hoti hai. Contraction mein actin (patle filaments) myosin (motay filaments) ke upar slide karte hain — lambai filaments ki nahi badalti, sirf overlap barhta hai. Calcium aur ATP is ke liye zaroori hain.",
+clinical:{issue:"Length–tension relationship & muscle strain",presentation:"A muscle that is over-stretched or fully shortened produces less force; eccentric overload commonly strains hamstrings.",rehab:"Strengthen through mid-range first, progress to end-range and eccentric loading (e.g. Nordic hamstring exercise); consider optimal muscle length when positioning patients for strengthening."},
+mnemonics:[{type:"Funny",text:"HIZ shrinks — the A-team stays the same",meaning:"During contraction the H zone, I band and Z–Z distance shorten; the A band keeps its length"},{type:"Visual",text:"Two hands (actin) sliding over a rope (myosin)",meaning:"Sliding filament theory — filaments slide, they don't shorten"},{type:"Story",text:"Calcium unlocks the door (troponin), the guard (tropomyosin) steps aside, the rower (myosin head) pulls, ATP lets go",meaning:"Steps of the cross-bridge cycle"}],
+notes:["Sarcomere extends from one Z-line to the next.","A band = full length of the thick (myosin) filaments — stays constant.","I band = thin (actin) filaments only — shortens during contraction.","H zone = myosin only, no overlap — shortens and may disappear.","M line anchors the myosin filaments in the middle.","Ca²⁺ binds troponin C → tropomyosin moves off myosin-binding sites → cross-bridges form; ATP is needed to detach the myosin head."],
+mindmap:{center:"Sarcomere",branches:[{n:"Bands",k:["A band — constant","I band — shortens","H zone — shortens","Z & M lines"]},{n:"Proteins",k:["Actin (thin)","Myosin (thick)","Troponin & tropomyosin","Titin (elastic)"]},{n:"Cycle",k:["Ca²⁺ release from SR","Cross-bridge","Power stroke","ATP detaches"]},{n:"Clinical",k:["Rigor mortis — no ATP","Length–tension curve","Eccentric strain","Muscle cramps"]}]},
+flow:["Action potential reaches the NMJ","ACh released → muscle fibre depolarises","AP travels down T-tubules → Ca²⁺ released from SR","Ca²⁺ binds troponin C → tropomyosin shifts","Myosin head binds actin → power stroke","ATP binds → head detaches & re-cocks","Ca²⁺ pumped back → relaxation"],
+flashcards:[["Which band stays the same length during contraction?","A band"],["What does Ca²⁺ bind to in skeletal muscle?","Troponin C"],["Why does rigor mortis occur?","No ATP to detach myosin heads from actin"],["Which structure gives elasticity to the sarcomere?","Titin"],["Where is Ca²⁺ stored in muscle?","Sarcoplasmic reticulum"]],
+mcqs:[{q:"During skeletal muscle contraction, which of the following remains constant?",o:["H zone","I band","A band","Sarcomere length"],a:2,e:"The A band equals the length of the myosin filament, which does not change.",l:"Easy",k:"Concept"},{q:"ATP is required in the cross-bridge cycle primarily for:",o:["Binding of Ca²⁺ to troponin","Detachment of myosin from actin","Release of ACh","Opening of sodium channels"],a:1,e:"ATP binding to the myosin head releases it from actin.",l:"Medium",k:"Concept"},{q:"A muscle generates maximum tension when:",o:["Fully shortened","At resting length with optimal overlap","Fully stretched","Fatigued"],a:1,e:"Length–tension relationship: optimal overlap at about resting length.",l:"Medium",k:"Clinical"},{q:"Tropomyosin in resting muscle:",o:["Binds calcium","Covers myosin-binding sites on actin","Forms the Z line","Hydrolyses ATP"],a:1,e:"It blocks the binding sites until Ca²⁺–troponin shifts it.",l:"Easy",k:"Concept"},{q:"A sprinter strains the hamstring during the late swing phase. The injury mechanism is mainly:",o:["Concentric overload","Eccentric overload","Isometric fatigue","Ischaemia"],a:1,e:"Hamstrings work eccentrically to decelerate the knee in late swing.",l:"Hard",k:"Scenario"}],
+past:["Describe the structure of a sarcomere with a diagram.","Explain the sliding filament theory of muscle contraction.","Write short notes on excitation–contraction coupling."],
+tips:["Draw the sarcomere relaxed vs contracted side by side.","Always state 'A band constant' — it is a favourite MCQ.","Link physiology to PT: length–tension → exercise positioning."],
+viva:["What is the role of titin?","Difference between skeletal and cardiac muscle contraction? (cardiac uses extracellular Ca²⁺ trigger)","What is excitation–contraction coupling?"],
+revision:["Z to Z = sarcomere","A constant; H, I shorten","Ca²⁺ → troponin C","ATP = detachment","Rigor = no ATP"]};
+
+T["cardiac-cycle"]={title:"Cardiac Cycle",model:"heart",
+oneLine:"One complete heartbeat: atrial and ventricular systole followed by diastole (~0.8 s at 75 bpm).",
+urdu:"Cardiac cycle dil ki aik poori dharkan hai — pehle atria sukarte hain, phir ventricles khoon ko aorta aur pulmonary artery mein dhakelte hain, phir dil relax ho kar dobara bharta hai. 75 beats per minute par aik cycle taqreeban 0.8 second ka hota hai. Pehli awaz (lub) AV valves band hone se aur doosri (dub) semilunar valves band hone se aati hai.",
+clinical:{issue:"Exercise shortens diastole",presentation:"At high heart rates diastole shortens far more than systole, reducing coronary filling time — patients with coronary disease may develop angina.",rehab:"In cardiac rehab, prescribe intensity with a target heart-rate range (e.g. Karvonen method) and RPE, warm up and cool down gradually, and stop exercise for chest pain, dizziness or abnormal BP response."},
+mnemonics:[{type:"Funny",text:"Lub = Lids shut on the AV valves, Dub = Doors to the arteries shut",meaning:"S1 = closure of mitral & tricuspid; S2 = closure of aortic & pulmonary valves"},{type:"Story",text:"A, I, E, I, F — 'Atria Initiate, Ejection Interrupts Filling'",meaning:"Atrial systole → Isovolumetric contraction → Ejection → Isovolumetric relaxation → Filling"},{type:"Visual",text:"Squeeze a water bottle with both caps closed, then open one",meaning:"Isovolumetric contraction (all valves closed) then ejection"}],
+notes:["At 75 bpm: systole ≈ 0.3 s, diastole ≈ 0.5 s.","Atrial systole adds the last ~20–30% of ventricular filling at rest.","Isovolumetric contraction: all four valves closed, pressure rises.","Ejection begins when ventricular pressure exceeds aortic pressure (~80 mmHg).","Isovolumetric relaxation: all valves closed, pressure falls.","Rapid filling begins when AV valves open; S3 may be heard in this phase."],
+mindmap:{center:"Cardiac Cycle",branches:[{n:"Systole",k:["Isovolumetric contraction","Rapid ejection","Reduced ejection"]},{n:"Diastole",k:["Isovolumetric relaxation","Rapid filling","Diastasis","Atrial systole"]},{n:"Heart sounds",k:["S1 — AV valves close","S2 — semilunar close","S3 — rapid filling","S4 — atrial kick"]},{n:"PT link",k:["HR ↑ → diastole ↓","Target HR / RPE","Stop criteria","Cardiac rehab phases"]}]},
+flow:["Atrial systole — atria contract","Isovolumetric contraction — all valves closed (S1)","Ventricular ejection — semilunar valves open","Isovolumetric relaxation — all valves closed (S2)","Rapid & reduced filling — AV valves open"],
+flashcards:[["Duration of the cardiac cycle at 75 bpm?","About 0.8 seconds"],["What causes the first heart sound?","Closure of the mitral and tricuspid (AV) valves"],["In which phase are all four valves closed?","Isovolumetric contraction and isovolumetric relaxation"],["Which part of the cycle shortens most with exercise?","Diastole"],["Contribution of atrial systole to filling at rest?","About 20–30%"]],
+mcqs:[{q:"The second heart sound (S2) is caused by:",o:["AV valve closure","Semilunar valve closure","Rapid ventricular filling","Atrial contraction"],a:1,e:"S2 = closure of aortic and pulmonary valves.",l:"Easy",k:"Concept"},{q:"Ventricular volume stays constant during:",o:["Rapid ejection","Isovolumetric contraction","Rapid filling","Atrial systole"],a:1,e:"All valves are closed, so volume cannot change.",l:"Easy",k:"Concept"},{q:"When heart rate rises from 75 to 150 bpm, which phase shortens most?",o:["Systole","Diastole","Both equally","Neither"],a:1,e:"Diastole is shortened disproportionately — important for coronary perfusion.",l:"Medium",k:"Clinical"},{q:"A cardiac rehab patient reports chest tightness at 70% HRR. The physiotherapist should first:",o:["Increase intensity to push through","Stop exercise and monitor vitals","Switch to resistance training","Ignore if RPE is low"],a:1,e:"Angina symptoms are a stop criterion — stop and assess.",l:"Medium",k:"Scenario"},{q:"An S4 sound is associated with:",o:["Rapid filling into a dilated ventricle","Atrial contraction into a stiff ventricle","Mitral valve opening","Aortic valve closure"],a:1,e:"S4 occurs late diastole against a non-compliant ventricle.",l:"Hard",k:"Concept"}],
+past:["Describe the phases of the cardiac cycle with a pressure–volume diagram.","Explain the causes of heart sounds.","Write a note on cardiovascular responses to exercise."],
+tips:["Draw the Wiggers diagram or at least the phase table.","Link S1/S2 to the start/end of systole.","Add one PT line: exercise prescription and stop criteria."],
+viva:["What is end-diastolic volume? (~120 mL)","Define ejection fraction (SV/EDV, normal ~55–70%)","Why does tachycardia reduce coronary flow?"],
+revision:["0.8 s cycle","S1 AV close, S2 SL close","Isovolumetric = all valves shut","Exercise ↓ diastole","EF ≈ 55–70%"]};
+
+T["inflammation"]={title:"Inflammation",model:"none",
+oneLine:"The body's protective vascular and cellular response to injury or infection.",
+urdu:"Inflammation jism ka hifazati jawab hai jab koi chot ya infection ho. Is ki 5 nishaniyan hain: laali (rubor), garmi (calor), soojan (tumor), dard (dolor) aur kaam ka ruk jana (functio laesa). Physiotherapist ke liye zaroori hai ke healing ke stage ke mutabiq treatment chunay.",
+clinical:{issue:"Acute soft-tissue injury (e.g. ankle sprain)",presentation:"Swelling, warmth, redness, pain and reduced function in the first days after injury.",rehab:"PEACE & LOVE: Protect, Elevate, Avoid anti-inflammatories early, Compress, Educate; then Load, Optimism, Vascularisation (pain-free cardio), Exercise. Progress loading through proliferation and remodelling phases."},
+mnemonics:[{type:"Funny",text:"Red Hot Swollen Painful Loser",meaning:"Rubor, Calor, Tumor, Dolor, Functio laesa"},{type:"Story",text:"Neutrophils arrive first like police, macrophages follow like the clean-up crew",meaning:"Neutrophils dominate early (hours–days); macrophages later"},{type:"Visual",text:"Leukocyte 'Rolling, Adhering, Crawling out'",meaning:"Margination → rolling → adhesion → transmigration → chemotaxis"}],
+notes:["Acute inflammation: rapid onset, neutrophil-dominated, lasts minutes to days.","Chronic inflammation: lymphocytes, macrophages, plasma cells; tissue destruction and fibrosis.","Vascular events: transient vasoconstriction → vasodilation → increased permeability → exudate.","Cellular events: margination, rolling (selectins), adhesion (integrins), transmigration, chemotaxis, phagocytosis.","Mediators: histamine, prostaglandins, bradykinin, cytokines (IL-1, TNF).","Healing phases: inflammatory (0–~5 days), proliferative (~3 days–3 weeks), remodelling (weeks to a year or more)."],
+mindmap:{center:"Inflammation",branches:[{n:"Cardinal signs",k:["Rubor","Calor","Tumor","Dolor","Functio laesa"]},{n:"Vascular",k:["Vasodilation","↑ Permeability","Exudate","Stasis"]},{n:"Cellular",k:["Rolling","Adhesion","Transmigration","Phagocytosis"]},{n:"PT management",k:["PEACE & LOVE","Protect early","Progressive loading","Match healing phase"]}]},
+flow:["Tissue injury","Mediator release (histamine, prostaglandins)","Vasodilation & increased permeability","Leukocyte recruitment & phagocytosis","Resolution, repair or chronic inflammation"],
+flashcards:[["List the five cardinal signs of inflammation","Rubor, calor, tumor, dolor, functio laesa"],["Which cell dominates acute inflammation?","Neutrophil"],["Which cell is characteristic of chronic inflammation?","Macrophage (with lymphocytes, plasma cells)"],["What does PEACE stand for?","Protect, Elevate, Avoid anti-inflammatories, Compress, Educate"],["Duration of the remodelling phase?","Weeks to over a year"]],
+mcqs:[{q:"The first leukocytes to arrive at a site of acute inflammation are usually:",o:["Lymphocytes","Neutrophils","Plasma cells","Eosinophils"],a:1,e:"Neutrophils predominate in the first 6–24 hours.",l:"Easy",k:"Concept"},{q:"Increased vascular permeability in acute inflammation is mainly due to:",o:["Endothelial cell contraction","Platelet aggregation","Fibrosis","Vasoconstriction"],a:0,e:"Histamine-induced endothelial contraction creates gaps.",l:"Medium",k:"Concept"},{q:"'Functio laesa' means:",o:["Heat","Loss of function","Swelling","Redness"],a:1,e:"Added by Virchow as the fifth cardinal sign.",l:"Easy",k:"Concept"},{q:"Day 2 after an ankle sprain — the most appropriate PT approach is:",o:["Aggressive stretching","Protection, elevation, compression and education","Deep friction massage","Maximal plyometrics"],a:1,e:"Early phase: protect and manage swelling (PEACE).",l:"Medium",k:"Scenario"},{q:"Granulomatous inflammation is typically seen in:",o:["Acute appendicitis","Tuberculosis","Ankle sprain","Abscess"],a:1,e:"TB forms granulomas with epithelioid macrophages.",l:"Hard",k:"Clinical"}],
+past:["Define inflammation. Describe the vascular and cellular events of acute inflammation.","Differentiate between acute and chronic inflammation.","Write a note on phases of tissue healing and their physiotherapy implications."],
+tips:["Start with a crisp definition, then a table of acute vs chronic.","Draw the leukocyte extravasation steps as a flow chart.","Always end with physiotherapy relevance (phase-based management)."],
+viva:["What is the role of prostaglandins? (pain, vasodilation, fever)","Why are NSAIDs debated early after soft-tissue injury?","What is exudate vs transudate?"],
+revision:["5 cardinal signs","Neutrophils first","Vascular → cellular","PEACE & LOVE","3 healing phases"]};
+
+T["acl-injury"]={title:"ACL Injury",model:"knee",
+oneLine:"Tear of the anterior cruciate ligament — the main restraint to anterior tibial translation.",
+urdu:"ACL ghutne ka aik andar wala ligament hai jo tibia (pindli ki haddi) ko aagay khisaknay se rokta hai. Aksar khiladi achanak rukne, mudne ya ghutna andar girne (valgus) se ACL torte hain. Lachman test sab se sensitive test hai. Rehab mein extension wapas lana, quadriceps mazboot karna aur 9 mahine ke baad game mein wapsi ki jati hai.",
+clinical:{issue:"Non-contact ACL rupture in sport",presentation:"Pop at injury, rapid swelling (haemarthrosis) within hours, giving way; positive Lachman and pivot-shift tests.",rehab:"Prehab to restore ROM and quads control → post-op: full extension early, quadriceps activation, gait normalisation → strength & neuromuscular training → running (~3 months, criteria-based) → sport-specific drills → return to sport usually ≥9 months after passing strength (LSI ≥90%) and hop tests."},
+mnemonics:[{type:"Funny",text:"ACL — Anterior goes Crossing to the Lateral wall",meaning:"ACL runs from anterior tibia to the medial side of the lateral femoral condyle"},{type:"Story",text:"The Unhappy Triad: 'A Man Met trouble'",meaning:"ACL + MCL + Medial meniscus (O'Donoghue)"},{type:"Visual",text:"Cross your fingers: index (ACL) in front at the tibia",meaning:"ACL attaches anteriorly on the tibia, PCL posteriorly"}],
+notes:["Runs from the anterior intercondylar area of the tibia to the posteromedial aspect of the lateral femoral condyle.","Two bundles: anteromedial (tight in flexion) and posterolateral (tight in extension).","Primary restraint to anterior tibial translation; secondary to rotation and valgus.","Common mechanism: non-contact deceleration, cutting or landing with valgus and tibial rotation.","Lachman test is the most sensitive clinical test; pivot shift is the most specific.","MRI confirms diagnosis and associated meniscal/bone bruise injury."],
+mindmap:{center:"ACL",branches:[{n:"Anatomy",k:["Anteromedial bundle","Posterolateral bundle","Intra-articular, extrasynovial"]},{n:"Mechanism",k:["Deceleration","Valgus + rotation","Poor landing"]},{n:"Tests",k:["Lachman","Anterior drawer","Pivot shift","MRI"]},{n:"Rehab",k:["Full extension early","Quads strength","Neuromuscular training","RTS ≥9 months"]}]},
+flow:["Injury: pop, swelling, instability","Assessment: Lachman, pivot shift, MRI","Prehab: ROM, swelling control, quads activation","Reconstruction (if indicated) or structured conservative rehab","Strength & neuromuscular phase","Running & agility (criteria-based)","Return to sport tests → gradual return"],
+flashcards:[["Most sensitive clinical test for ACL tear?","Lachman test"],["Most specific test for ACL tear?","Pivot shift test"],["Components of the unhappy triad?","ACL, MCL and medial meniscus"],["Which ACL bundle is tight in extension?","Posterolateral bundle"],["Typical minimum time to return to sport after ACLR?","About 9 months, with criteria met"]],
+mcqs:[{q:"The ACL primarily prevents:",o:["Posterior tibial translation","Anterior tibial translation","Varus stress","Hyperflexion"],a:1,e:"ACL restrains anterior translation of the tibia on the femur.",l:"Easy",k:"Concept"},{q:"The most sensitive clinical test for acute ACL rupture is:",o:["McMurray","Lachman","Apley","Valgus stress"],a:1,e:"Lachman at 20–30° flexion is the most sensitive.",l:"Easy",k:"Clinical"},{q:"A footballer lands awkwardly, hears a pop and has a swollen knee within 2 hours. Swelling is most likely:",o:["Synovitis","Haemarthrosis","Bursitis","Lymphoedema"],a:1,e:"Rapid swelling suggests bleeding — ACL tear is the commonest cause.",l:"Medium",k:"Scenario"},{q:"Early priority after ACL reconstruction is:",o:["Running","Restoring full knee extension","Plyometrics","Heavy open-chain knee extension 0–90°"],a:1,e:"Loss of extension is a common complication; restore it early.",l:"Medium",k:"Clinical"},{q:"Return-to-sport criteria commonly include a limb symmetry index of at least:",o:["50%","70%","90%","120%"],a:2,e:"LSI ≥90% on strength and hop tests is a common benchmark.",l:"Hard",k:"Clinical"}],
+past:["Describe the anatomy and function of the ACL.","Discuss the physiotherapy management of a patient after ACL reconstruction.","Write a note on return-to-play criteria."],
+tips:["Write rehab as phases with goals and criteria to progress.","Mention both bundles for full anatomy marks.","Quote Lachman = sensitive, pivot shift = specific."],
+viva:["Open vs closed kinetic chain after ACLR?","Graft options? (BPTB, hamstring, quadriceps tendon)","Why are females at higher risk? (valgus landing, neuromuscular factors)"],
+revision:["Anterior tibial restraint","AM + PL bundles","Lachman sensitive, pivot specific","Unhappy triad","RTS ≥9 months, LSI ≥90%"]};
+
+T["stroke"]={title:"Stroke",model:"brain",
+oneLine:"Sudden neurological deficit from interrupted blood supply (ischaemic) or bleeding (haemorrhagic) in the brain.",
+urdu:"Stroke tab hota hai jab dimagh ke kisi hissay ko khoon milna band ho jaye (ischaemic) ya koi nas phat jaye (haemorrhagic). Is se jism ka aik taraf kamzor ho jata hai (hemiplegia). BE-FAST yaad rakhein: Balance, Eyes, Face, Arm, Speech, Time. Physiotherapy mein task-oriented training, balance aur chalne ki practice bohat zaroori hai.",
+clinical:{issue:"Middle cerebral artery (MCA) stroke",presentation:"Contralateral hemiparesis and sensory loss (face and arm > leg); aphasia if dominant hemisphere, neglect if non-dominant.",rehab:"Early mobilisation when medically stable, positioning and shoulder protection, task-oriented and repetitive practice, CIMT for suitable arm function, balance and gait training, spasticity management, caregiver education. Measure with Fugl-Meyer, Berg Balance Scale and Modified Ashworth Scale."},
+mnemonics:[{type:"Funny",text:"BE-FAST",meaning:"Balance loss, Eyes (vision loss), Face drooping, Arm weakness, Speech difficulty, Time to call emergency"},{type:"Story",text:"MCA = 'Main Character Arm' — the arm and face suffer most",meaning:"MCA stroke: face and arm affected more than the leg"},{type:"Visual",text:"ACA paints the legs — it supplies the medial strip where the leg area lives",meaning:"ACA stroke: leg > arm weakness"}],
+notes:["Ischaemic strokes are the majority (roughly 85%); haemorrhagic are fewer but often more severe.","MCA territory is the most commonly affected.","Upper motor neuron signs: spasticity, hyperreflexia, positive Babinski.","Brunnstrom stages describe recovery from flaccidity through synergy to isolated movement.","Shoulder subluxation and pain are common — support the arm, avoid pulling it.","Neuroplasticity is driven by task-specific, repetitive, intensive practice."],
+mindmap:{center:"Stroke",branches:[{n:"Types",k:["Ischaemic (thrombotic, embolic)","Haemorrhagic","TIA (warning)"]},{n:"Territories",k:["MCA — face/arm","ACA — leg","PCA — vision","Brainstem — crossed signs"]},{n:"Assessment",k:["Fugl-Meyer","Berg Balance","Modified Ashworth","10 m walk"]},{n:"Rehab",k:["Task-oriented","CIMT","Mirror therapy","Gait & balance"]}]},
+flow:["Sudden onset — recognise BE-FAST","Emergency imaging (CT/MRI) & medical care","Acute PT: positioning, chest care, early mobilisation","Subacute: task training, balance, gait, upper limb","Chronic: community ambulation, fitness, secondary prevention"],
+flashcards:[["Most commonly affected artery in stroke?","Middle cerebral artery"],["ACA stroke weakness pattern?","Leg more than arm (contralateral)"],["Scale for spasticity?","Modified Ashworth Scale"],["What does CIMT stand for?","Constraint-Induced Movement Therapy"],["Common shoulder complication after stroke?","Subluxation / hemiplegic shoulder pain"]],
+mcqs:[{q:"A right-handed patient has right arm and face weakness with expressive aphasia. The likely lesion is:",o:["Right MCA","Left MCA","Left ACA","Right PCA"],a:1,e:"Dominant (left) MCA: contralateral face/arm + Broca's aphasia.",l:"Medium",k:"Clinical"},{q:"Which is an upper motor neuron sign?",o:["Fasciculations","Hypotonia","Positive Babinski","Marked early atrophy"],a:2,e:"Babinski sign indicates UMN lesion.",l:"Easy",k:"Concept"},{q:"The Berg Balance Scale has a maximum score of:",o:["28","56","100","66"],a:1,e:"14 items × 4 points = 56.",l:"Medium",k:"Concept"},{q:"For a patient with good wrist extension but non-use of the affected arm, the best evidence-based option is:",o:["Passive ROM only","CIMT","Bed rest","Ultrasound therapy"],a:1,e:"CIMT suits patients with some active wrist/finger extension.",l:"Medium",k:"Scenario"},{q:"When transferring a patient with a flaccid hemiplegic arm, you should:",o:["Pull the patient up by the affected arm","Support the affected shoulder and avoid traction","Let the arm hang freely","Use the arm as a lever"],a:1,e:"Protect against subluxation and shoulder pain.",l:"Easy",k:"Clinical"}],
+past:["Define stroke. Describe the physiotherapy management of a patient with left hemiplegia.","Write a note on Brunnstrom stages of recovery.","Discuss assessment tools used in stroke rehabilitation."],
+tips:["Structure management as acute / subacute / chronic.","Name at least three outcome measures.","Mention neuroplasticity principles (specificity, repetition, intensity)."],
+viva:["Difference between UMN and LMN lesion?","What is pusher syndrome?","What is the role of mirror therapy?"],
+revision:["Ischaemic majority","MCA face/arm, ACA leg","UMN signs","CIMT, task training","Fugl-Meyer, Berg, MAS"]};
+
+T["lever-systems"]={title:"Lever Systems",model:"lever",
+oneLine:"A rigid bar rotating around a fulcrum — bones are levers, joints are fulcrums, muscles provide effort.",
+urdu:"Lever aik sakht dandi hai jo aik point (fulcrum) ke gird ghoomti hai. Jism mein haddiyan lever, joints fulcrum aur muscles effort (zor) dete hain. Teen qisam ke levers hain — beech mein jo cheez hai us se class yaad rakhein: FLE (Fulcrum, Load, Effort) = 1, 2, 3.",
+clinical:{issue:"Lever arm length changes exercise difficulty",presentation:"A straight-leg raise is harder than a bent-knee raise because the load's moment arm is longer.",rehab:"Progress exercises by lengthening the lever arm (bent → straight limb), adding load further from the joint, or changing joint angle; shorten the lever to regress for weak patients."},
+mnemonics:[{type:"Funny",text:"FLE 1-2-3",meaning:"Middle element: Fulcrum = 1st class, Load = 2nd class, Effort = 3rd class"},{type:"Story",text:"Nod, Tiptoe, Lift",meaning:"Head nodding = 1st class, heel raise = 2nd class, biceps curl = 3rd class"},{type:"Visual",text:"See-saw, wheelbarrow, tweezers",meaning:"Everyday examples of 1st, 2nd and 3rd class levers"}],
+notes:["Mechanical advantage (MA) = effort arm ÷ load arm.","1st class: fulcrum in the middle — e.g. atlanto-occipital joint nodding; MA can be >1, =1 or <1.","2nd class: load in the middle — e.g. standing heel raise; MA > 1 (favours force).","3rd class: effort in the middle — e.g. biceps at the elbow; MA < 1 (favours speed and range).","Most muscles in the body act as 3rd class levers.","Torque = force × perpendicular distance (moment arm)."],
+mindmap:{center:"Levers",branches:[{n:"1st class",k:["F in middle","Head nodding","Triceps elbow extension"]},{n:"2nd class",k:["L in middle","Heel raise","MA > 1"]},{n:"3rd class",k:["E in middle","Biceps curl","MA < 1 — speed/ROM"]},{n:"PT use",k:["Lever arm progression","Torque = F × d","Weight placement","Joint protection"]}]},
+flow:["Identify the axis (fulcrum) — the joint","Locate the effort — muscle insertion","Locate the load — segment weight + external load","Find the middle element → lever class","Calculate MA = effort arm ÷ load arm"],
+flashcards:[["Lever class with the load in the middle?","Second class"],["Mechanical advantage formula?","Effort arm ÷ load arm"],["Most common lever in the human body?","Third class"],["Biceps flexing the elbow is which class?","Third class"],["Torque formula?","Force × perpendicular moment arm"]],
+mcqs:[{q:"Standing on tiptoes (heel raise) is an example of a:",o:["First class lever","Second class lever","Third class lever","Not a lever"],a:1,e:"Fulcrum at the metatarsal heads, load (body weight) in the middle, effort at the heel.",l:"Easy",k:"Concept"},{q:"A third class lever always has a mechanical advantage:",o:["Greater than 1","Equal to 1","Less than 1","Of zero"],a:2,e:"Effort arm is shorter than load arm.",l:"Easy",k:"Concept"},{q:"To make a straight leg raise easier, the therapist should:",o:["Add an ankle weight","Bend the knee","Increase speed","Add a band at the ankle"],a:1,e:"Bending the knee shortens the load moment arm.",l:"Medium",k:"Clinical"},{q:"Nodding the head at the atlanto-occipital joint is a:",o:["1st class lever","2nd class lever","3rd class lever","Pulley"],a:0,e:"Fulcrum lies between the weight of the face and the neck extensors.",l:"Easy",k:"Concept"},{q:"A 20 N weight held 0.3 m from the elbow produces a torque of:",o:["6 Nm","60 Nm","0.6 Nm","66 Nm"],a:0,e:"Torque = 20 × 0.3 = 6 Nm.",l:"Medium",k:"Scenario"}],
+past:["Define levers. Explain the three classes of levers with examples from the human body.","What is mechanical advantage? Discuss its clinical significance.","Write a note on torque and its application in exercise prescription."],
+tips:["Draw each lever with F, L and E clearly marked.","Give one body example and one everyday example per class.","Show a simple torque calculation — easy marks."],
+viva:["Why do most muscles work at a mechanical disadvantage? (to gain speed and range)","Is the elbow extension by triceps 1st or 3rd class? (1st)","What is a moment arm?"],
+revision:["FLE 1-2-3","MA = EA ÷ LA","3rd class most common","Heel raise = 2nd","Torque = F × d"]};
+
+T["cranial-nerves"]={title:"Cranial Nerves",model:"brain",
+oneLine:"Twelve pairs of nerves arising from the brain and brainstem, supplying the head and neck.",
+urdu:"Cranial nerves 12 jore hain jo seedhay dimagh aur brainstem se nikalte hain. Yeh sunghna, dekhna, aankh hilana, chehre ke muscles, sunna, nigalna aur zabaan ko control karte hain. Physiotherapist ke liye facial nerve (VII) — Bell's palsy — aur accessory nerve (XI) — trapezius kamzori — bohat aham hain.",
+clinical:{issue:"Bell's palsy (CN VII, lower motor neuron)",presentation:"Sudden weakness of the whole half of the face including the forehead, inability to close the eye, drooping mouth; an UMN (stroke) lesion spares the forehead.",rehab:"Eye protection, facial expression exercises in front of a mirror, soft-tissue massage, functional retraining (eating, speech), avoid mass-movement overtraining to reduce synkinesis; electrical stimulation use is debated."},
+mnemonics:[{type:"Funny",text:"Oh Oh Oh To Touch And Feel Very Good Velvet AH",meaning:"Olfactory, Optic, Oculomotor, Trochlear, Trigeminal, Abducens, Facial, Vestibulocochlear, Glossopharyngeal, Vagus, Accessory, Hypoglossal"},{type:"Story",text:"Some Say Marry Money But My Brother Says Big Brains Matter More",meaning:"Sensory, Motor or Both for I–XII"},{type:"Visual",text:"LR6 SO4 — the 'chemistry formula' of the eye",meaning:"Lateral rectus = CN VI, Superior oblique = CN IV, the rest = CN III"}],
+notes:["I Olfactory — smell; II Optic — vision.","III Oculomotor, IV Trochlear, VI Abducens — eye movements; III also lifts the eyelid and constricts the pupil.","V Trigeminal — facial sensation and muscles of mastication.","VII Facial — facial expression, taste anterior two-thirds of tongue.","VIII Vestibulocochlear — hearing and balance; IX Glossopharyngeal & X Vagus — swallowing, voice, parasympathetic.","XI Accessory — trapezius & sternocleidomastoid; XII Hypoglossal — tongue movements."],
+mindmap:{center:"Cranial Nerves",branches:[{n:"Sensory",k:["I Olfactory","II Optic","VIII Vestibulocochlear"]},{n:"Motor",k:["III, IV, VI — eye","XI — trapezius/SCM","XII — tongue"]},{n:"Both",k:["V Trigeminal","VII Facial","IX Glossopharyngeal","X Vagus"]},{n:"PT relevance",k:["Bell's palsy (VII)","Vestibular rehab (VIII)","Dysphagia (IX, X)","Shoulder shrug (XI)"]}]},
+flow:["Identify the symptom (e.g. facial droop)","Is the forehead spared?","Spared → UMN lesion (e.g. stroke)","Not spared → LMN lesion (e.g. Bell's palsy)","Plan rehab: eye care, facial exercises, function"],
+flashcards:[["Which cranial nerve supplies the lateral rectus?","Abducens (VI)"],["How do you test CN XI?","Shoulder shrug (trapezius) and head turn against resistance (SCM)"],["Bell's palsy involves which nerve?","Facial nerve (VII), LMN"],["Which nerve gives taste to the anterior 2/3 of tongue?","Facial (VII) via chorda tympani"],["Tongue deviates towards which side in CN XII lesion?","Towards the side of the lesion"]],
+mcqs:[{q:"A patient cannot wrinkle the forehead or close the eye on the left side. The lesion is:",o:["Left UMN facial lesion","Left LMN facial nerve lesion","Right trigeminal lesion","Right UMN facial lesion"],a:1,e:"Whole-face weakness = LMN (e.g. Bell's palsy) on the same side.",l:"Medium",k:"Clinical"},{q:"Superior oblique muscle is supplied by:",o:["CN III","CN IV","CN VI","CN V"],a:1,e:"SO4 — trochlear nerve.",l:"Easy",k:"Concept"},{q:"Weak shoulder shrug after a posterior triangle neck surgery suggests injury to:",o:["Long thoracic nerve","Accessory nerve","Phrenic nerve","Axillary nerve"],a:1,e:"CN XI is vulnerable in the posterior triangle.",l:"Medium",k:"Scenario"},{q:"Which cranial nerve is purely sensory?",o:["Trigeminal","Optic","Facial","Vagus"],a:1,e:"Optic (II) is purely sensory.",l:"Easy",k:"Concept"},{q:"Vestibular rehabilitation exercises mainly target dysfunction of:",o:["CN V","CN VII","CN VIII","CN X"],a:2,e:"Vestibulocochlear nerve and vestibular system.",l:"Medium",k:"Clinical"}],
+past:["Enumerate the cranial nerves with their functions.","Describe Bell's palsy and its physiotherapy management.","Differentiate UMN and LMN facial palsy."],
+tips:["Make a table: number, name, type, function, clinical test.","Learn the forehead-sparing rule — asked every year in some form.","Link each nerve to a PT assessment."],
+viva:["How do you test the facial nerve?","What is synkinesis?","Why is the forehead spared in UMN facial palsy? (bilateral cortical supply)"],
+revision:["Oh Oh Oh To Touch…","LR6 SO4","VII Bell's — whole face","XI — trapezius/SCM","Forehead spared = UMN"]};
+
+const BUILTIN={"Brachial Plexus":"brachial-plexus","Sarcomere & Muscle Contraction":"sarcomere-and-muscle-contraction","Cardiac Cycle":"cardiac-cycle","Inflammation":"inflammation","ACL Injury":"acl-injury","Stroke":"stroke","Lever Systems":"lever-systems","Cranial Nerves":"cranial-nerves"};
+const subjectOf=title=>SUBJECTS.find(s=>s.topics.includes(title));
+
+/* ======================= HELPERS ======================= */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayDiff=(a,b)=>Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5);
+const addDays=(d,n)=>{const x=new Date(d+"T12:00");x.setDate(x.getDate()+n);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ======================= STATE & PERSISTENCE ======================= */
+const blank={xp:0,streak:0,last:"",done:{},cards:{},mcq:{},subjAcc:{},seen3d:{},tutorAsks:0,urdu:false,badges:{},reviews:0,aiTopics:{},plan:""};
+let S=Object.assign({},blank);
+try{const raw=localStorage.getItem("pv-state");if(raw)S=Object.assign({},blank,JSON.parse(raw))}catch(e){}
+let db=null,uid=null,userCap=null,sample=null,tts=null,saveTimer=null;
+function save(){try{localStorage.setItem("pv-state",JSON.stringify(S))}catch(e){}
+ clearTimeout(saveTimer);saveTimer=setTimeout(async()=>{if(!db||!uid)return;try{await db.doc("data/users/"+uid+"/state").set({json:JSON.stringify(S),at:Date.now()});await db.doc("leaderboard/"+uid).set({xp:S.xp,streak:S.streak,level:level().n,at:Date.now()})}catch(e){}},1500)}
+function level(){const n=Math.floor(S.xp/500)+1;return{n,pct:(S.xp%500)/5}}
+function touchStreak(){const t=today();if(S.last===t)return;if(S.last&&dayDiff(S.last,t)===1)S.streak++;else S.streak=1;S.last=t}
+function addXP(n,why){touchStreak();const before=level().n;S.xp+=n;checkBadges();save();paintTop();if(level().n>before)toast("Level up! You reached Level "+level().n);else if(why)toast("+"+n+" XP · "+why)}
+const BADGES=[
+["first","First Steps","Complete your first topic",()=>Object.keys(S.done).length>=1],
+["five","Topic Hunter","Complete 5 topics",()=>Object.keys(S.done).length>=5],
+["cards10","Card Shark","Review 10 flashcards",()=>S.reviews>=10],
+["cards50","Memory Palace","Review 50 flashcards",()=>S.reviews>=50],
+["mcq10","Sharp Shooter","Answer 10 MCQs correctly",()=>Object.values(S.mcq).filter(v=>v).length>=10],
+["streak3","On Fire","3-day study streak",()=>S.streak>=3],
+["streak7","Unstoppable","7-day study streak",()=>S.streak>=7],
+["lab3","3D Explorer","Explore 3 different 3D models",()=>Object.keys(S.seen3d).length>=3],
+["tutor5","Curious Mind","Ask the AI tutor 5 questions",()=>S.tutorAsks>=5],
+["urdu","Urdu Mode","Study in Urdu mode",()=>S.urdu],
+["lvl5","Rising Physio","Reach Level 5",()=>level().n>=5],
+["ai","Syllabus Builder","Generate a topic with AI",()=>Object.keys(S.aiTopics).length>=1]];
+function checkBadges(){for(const[id,name,,test]of BADGES){if(!S.badges[id]&&test()){S.badges[id]=today();setTimeout(()=>toast("Badge unlocked: "+name),900)}}}
+function paintTop(){const L=level();$("#tXp").textContent=S.xp;$("#tStreak").textContent=S.streak;$("#rfLevel").textContent="Level "+L.n;$("#rfXp").textContent=S.xp+" XP";$("#rfBar").style.width=L.pct+"%";
+ $("#lgEn").classList.toggle("on",!S.urdu);$("#lgUr").classList.toggle("on",S.urdu);$("#lgEn").setAttribute("aria-pressed",!S.urdu);$("#lgUr").setAttribute("aria-pressed",S.urdu)}
+
+/* ======================= TOPIC ACCESS ======================= */
+function getTopic(id){return T[id]||S.aiTopics[id]||null}
+function topicIdFor(title){return BUILTIN[title]||slug(title)}
+function allCards(){const out=[];for(const id of Object.keys(T).concat(Object.keys(S.aiTopics))){const t=getTopic(id);(t.flashcards||[]).forEach((c,i)=>out.push({key:id+"#"+i,tid:id,q:c[0],a:c[1]}))}return out}
+function dueCards(){const t=today();return allCards().filter(c=>{const s=S.cards[c.key];return!s||s.due<=t})}
+function subjProgress(s){const d=s.topics.filter(t=>S.done[topicIdFor(t)]).length;return Math.round(d/s.topics.length*100)}
+
+/* ======================= 3D VIEWER ======================= */
+const MODELS={arm:"Upper Limb & Brachial Plexus",knee:"Knee Joint & Ligaments",heart:"Heart — Cardiac Cycle",sarcomere:"Sarcomere — Sliding Filaments",brain:"Brain & Cranial Nerves",lever:"Lever Systems & Force Vectors"};
+let activeViewers=[];
+function killViewers(){activeViewers.forEach(v=>v.destroy());activeViewers=[]}
+function viewer(host,key){
+ if(!window.THREE){host.innerHTML='<div class="empty">3D engine could not load. Check your connection and reload.</div>';return}
+ S.seen3d[key]=1;checkBadges();save();
+ host.innerHTML='<canvas aria-label="Interactive 3D model: '+esc(MODELS[key])+'. Drag to rotate, scroll or pinch to zoom, tap a structure to isolate it." role="img"></canvas><div class="v3ctl"></div><div class="v3b"></div>';
+ const cv=host.querySelector("canvas"),ctl=host.querySelector(".v3ctl"),bot=host.querySelector(".v3b");
+ const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
+ scene.add(new THREE.HemisphereLight(0xdfefff,0x1a2140,.9));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,6,5);scene.add(dl);const rl=new THREE.DirectionalLight(0x8be9ff,.4);rl.position.set(-5,2,-4);scene.add(rl);
+ const root=new THREE.Group();scene.add(root);
+ const layers={},labels=[],pickables=[];let upd=null,statusEl=null,info=null;
+ const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.05,transparent:true,opacity:1},o));
+ function reg(mesh,layer,name,infoTxt){mesh.userData={layer,name,info:infoTxt};(layers[layer]=layers[layer]||[]).push(mesh);pickables.push(mesh);return mesh}
+ function label(text,obj,off){const d=document.createElement("div");d.className="lbl";d.textContent=text;host.appendChild(d);labels.push({d,obj,off:off||new THREE.Vector3()});return d}
+ function between(mesh,a,b){const dir=new THREE.Vector3().subVectors(b,a);const len=dir.length();mesh.position.copy(a);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());return len}
+ function bone(a,b,r,c){const len=a.distanceTo(b);const pts=[];for(let i=0;i<=20;i++){const t=i/20,w=r*(1+1.1*Math.pow(Math.abs(t-.5)*2,6));pts.push(new THREE.Vector2(i===0||i===20?0.001:w,t*len))}const m=new THREE.Mesh(new THREE.LatheGeometry(pts,20),mat(c||0xEDE3CF,{roughness:.7}));between(m,a,b);return m}
+ function tube(pts,r,c,emis){const curve=new THREE.CatmullRomCurve3(pts);return new THREE.Mesh(new THREE.TubeGeometry(curve,64,r,10,false),mat(c,{emissive:emis||0x000000,emissiveIntensity:.35}))}
+ function blob(p,s,c){const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),mat(c));m.position.copy(p);m.scale.set(s[0],s[1],s[2]);return m}
+ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const api={root,reg,label,bone,tube,blob,V,mat,between,layers,status:t=>{if(!statusEl){statusEl=document.createElement("div");statusEl.className="v3stat";host.appendChild(statusEl)}statusEl.textContent=t},
+  range:(txt,min,max,val,on)=>{const l=document.createElement("label");l.innerHTML=esc(txt)+' <input type="range" min="'+min+'" max="'+max+'" value="'+val+'">';l.querySelector("input").oninput=e=>on(+e.target.value);bot.appendChild(l);on(val)},
+  button:(txt,on)=>{const b=document.createElement("button");b.className="btn sm";b.textContent=txt;b.onclick=()=>on(b);bot.appendChild(b);return b},
+  onUpdate:f=>upd=f};
+ BUILD[key](api);
+ // layer chips
+ Object.keys(layers).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className="on";b.setAttribute("aria-pressed","true");b.onclick=()=>{const on=!b.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);layers[n].forEach(m=>m.visible=on)};ctl.appendChild(b)});
+ let showL=true,auto=true;
+ const lb=document.createElement("button");lb.textContent="Labels";lb.className="on";lb.onclick=()=>{showL=!showL;lb.classList.toggle("on",showL)};ctl.appendChild(lb);
+ const ab=document.createElement("button");ab.textContent="Auto-rotate";ab.className="on";ab.onclick=()=>{auto=!auto;ab.classList.toggle("on",auto)};ctl.appendChild(ab);
+ const rb=document.createElement("button");rb.textContent="Reset";ctl.appendChild(rb);
+ // orbit
+ let rx=-.1,ry=.5,dist=11,drag=null,pinch=null;const ptrs=new Map();
+ rb.onclick=()=>{rx=-.1;ry=.5;dist=11;unisolate()};
+ cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,moved:0};auto=false;ab.classList.remove("on")});
+ cv.addEventListener("pointermove",e=>{if(!ptrs.has(e.pointerId))return;const p=ptrs.get(e.pointerId);
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const [c,d]=[...ptrs.values()];const d1=Math.hypot(c.x-d.x,c.y-d.y);dist=Math.min(24,Math.max(4,dist*d0/d1));if(drag)drag.moved=99;return}
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;ry+=dx*.008;rx=Math.max(-1.3,Math.min(1.3,rx+dy*.008));if(drag)drag.moved+=Math.abs(dx)+Math.abs(dy)});
+ const up=e=>{ptrs.delete(e.pointerId);if(drag&&drag.moved<6&&ptrs.size===0)pick(e);drag=null};
+ cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",e=>{ptrs.delete(e.pointerId);drag=null});
+ cv.addEventListener("wheel",e=>{e.preventDefault();dist=Math.min(24,Math.max(4,dist*(1+Math.sign(e.deltaY)*.1)))},{passive:false});
+ const ray=new THREE.Raycaster();
+ function pick(e){const r=cv.getBoundingClientRect();const m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(m,cam);const hit=ray.intersectObjects(pickables.filter(p=>p.visible),false)[0];if(hit)isolate(hit.object);else unisolate()}
+ function isolate(o){pickables.forEach(p=>{p.material.opacity=p===o?1:.12;p.material.depthWrite=p===o});if(!info){info=document.createElement("div");info.className="v3info";host.appendChild(info)}
+  info.innerHTML="<b>"+esc(o.userData.name)+"</b><div class='small mute' style='margin:2px 0 6px'>"+esc(o.userData.layer)+"</div><div>"+esc(o.userData.info||"")+"</div><button class='btn sm' style='margin-top:10px'>Show all</button>";info.querySelector("button").onclick=unisolate}
+ function unisolate(){pickables.forEach(p=>{p.material.opacity=p.userData.baseOp||1;p.material.depthWrite=true});if(info){info.remove();info=null}}
+ pickables.forEach(p=>p.userData.baseOp=p.material.opacity);
+ const ro=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(host);
+ let raf,t0=performance.now();const tmp=new THREE.Vector3();
+ function loop(now){raf=requestAnimationFrame(loop);const t=Math.max(0,now-t0)/1000;if(auto)ry+=.003;
+  cam.position.set(dist*Math.cos(rx)*Math.sin(ry),dist*Math.sin(rx)+.3,dist*Math.cos(rx)*Math.cos(ry));cam.lookAt(0,.3,0);
+  if(upd)upd(t);R.render(scene,cam);
+  const w=host.clientWidth,h=host.clientHeight;
+  labels.forEach(L=>{if(!showL||!L.obj.visible||(L.obj.material&&L.obj.material.opacity<.5)){L.d.style.display="none";return}L.obj.getWorldPosition(tmp);tmp.add(L.off);tmp.project(cam);if(tmp.z>1){L.d.style.display="none";return}L.d.style.display="block";L.d.style.left=((tmp.x+1)/2*w)+"px";L.d.style.top=((1-tmp.y)/2*h)+"px"})}
+ raf=requestAnimationFrame(loop);
+ const v={destroy(){cancelAnimationFrame(raf);ro.disconnect();R.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}};activeViewers.push(v);return v}
+
+const BUILD={
+arm(a){const{V,root,reg,label,bone,tube,blob}=a;
+ const B=0xEDE3CF,M=0xD9534F,N=0xF5C542,AR=0xE0303A,VN=0x3B6FE0;
+ const cl=reg(bone(V(-1.6,2.7,.1),V(-.05,2.75,0),.09,B),"Bones","Clavicle","S-shaped bone; the plexus divisions pass behind its middle third.");root.add(cl);
+ const hu=reg(bone(V(0,2.55,0),V(0,-.5,0),.13,B),"Bones","Humerus","Arm bone. Radial nerve runs in its spiral groove; axillary nerve wraps the surgical neck.");root.add(hu);label("Humerus",hu,V(.35,-1.6,0));
+ const ra=reg(bone(V(.2,-.6,.05),V(.28,-3.3,.15),.08,B),"Bones","Radius","Lateral forearm bone.");root.add(ra);
+ const ul=reg(bone(V(-.2,-.55,-.05),V(-.15,-3.3,0),.085,B),"Bones","Ulna","Medial forearm bone; ulnar nerve passes behind the medial epicondyle.");root.add(ul);
+ const hand=reg(blob(V(.05,-3.75,.08),[.42,.42,.12],B),"Bones","Hand (carpals & metacarpals)","");root.add(hand);
+ const de=reg(blob(V(.08,2.3,0),[.42,.6,.42],M),"Muscles","Deltoid","Abducts the arm — supplied by the axillary nerve (C5–C6). Paralysed in Erb's palsy.");root.add(de);label("Deltoid",de,V(.4,.3,0));
+ const bi=reg(blob(V(0,1.0,.24),[.2,.85,.2],M),"Muscles","Biceps brachii","Elbow flexor and forearm supinator — musculocutaneous nerve (C5–C6).");root.add(bi);label("Biceps",bi,V(.1,.2,.3));
+ const tr=reg(blob(V(0,1.1,-.25),[.22,.9,.2],0xC0463F),"Muscles","Triceps brachii","Elbow extensor — radial nerve.");root.add(tr);
+ const ff=reg(blob(V(.02,-1.5,.12),[.3,.95,.2],M),"Muscles","Forearm flexors","Mostly median nerve; FCU and medial FDP by ulnar nerve.");root.add(ff);
+ const roots=[[-1.9,3.6],[-1.95,3.35],[-2,3.1],[-2.05,2.85],[-2.1,2.6]];const names=["C5","C6","C7","C8","T1"];
+ roots.forEach(([x,y],i)=>{const t=reg(tube([V(x,y,-.1),V(-1.3,y-.15*(i-2)*.3-.15,0),V(-.7,2.35,-.02),V(-.25,2.05,0)],.035,N,0x7a5a00),"Nerves","Root "+names[i],"Ventral ramus of "+names[i]+".");root.add(t);label(names[i],t,V(x-.15,y+.08,-.1))});
+ const med=reg(tube([V(-.25,2.05,0),V(-.08,1,.12),V(0,-.4,.2),V(.05,-2,.18),V(.05,-3.5,.18)],.04,N,0x7a5a00),"Nerves","Median nerve","Lateral + medial cords (C5–T1). Carpal tunnel syndrome; 'ape hand' if high lesion.");root.add(med);label("Median",med,V(.12,-1.2,.25));
+ const uln=reg(tube([V(-.25,2.05,0),V(-.25,1,-.05),V(-.3,-.45,-.15),V(-.2,-2,0),V(-.15,-3.5,.05)],.04,N,0x7a5a00),"Nerves","Ulnar nerve","Medial cord (C8–T1). Behind medial epicondyle — 'funny bone'. Claw hand when injured.");root.add(uln);label("Ulnar",uln,V(-.35,-.3,0));
+ const rad=reg(tube([V(-.25,2.05,0),V(-.1,1.6,-.25),V(.2,1.0,-.2),V(.25,.2,.0),V(.35,-1.2,.05),V(.35,-3.3,.1)],.04,N,0x7a5a00),"Nerves","Radial nerve","Posterior cord (C5–T1). Spiral groove — wrist drop if injured in mid-shaft humerus fracture.");root.add(rad);label("Radial",rad,V(.35,.6,0));
+ const ax=reg(tube([V(-.25,2.05,0),V(-.05,1.9,-.2),V(.2,2.0,-.15),V(.3,2.15,.05)],.032,N,0x7a5a00),"Nerves","Axillary nerve","Posterior cord (C5–C6). Wraps the surgical neck; supplies deltoid and teres minor.");root.add(ax);
+ const mc=reg(tube([V(-.25,2.05,0),V(-.1,1.7,.15),V(0,1.1,.35),V(.15,-.3,.2)],.032,N,0x7a5a00),"Nerves","Musculocutaneous nerve","Lateral cord (C5–C7). Pierces coracobrachialis, supplies biceps and brachialis.");root.add(mc);
+ const art=reg(tube([V(-2.2,2.5,.15),V(-1.2,2.55,.1),V(-.3,2.0,.08),V(-.1,.5,.12),V(0,-.6,.15),V(.25,-2,.2),V(.25,-3.4,.2)],.05,AR),"Arteries","Subclavian → axillary → brachial → radial artery","The cords are named by their position around the 2nd part of the axillary artery.");root.add(art);label("Axillary a.",art,V(-.6,2.15,.1));
+ const art2=reg(tube([V(0,-.6,.15),V(-.15,-2,.12),V(-.12,-3.4,.12)],.04,AR),"Arteries","Ulnar artery","");root.add(art2);
+ const ce=reg(tube([V(.3,-3.4,.25),V(.4,-1.5,.25),V(.38,.2,.25),V(.35,1.6,.3),V(.0,2.5,.3),V(-.6,2.6,.3)],.04,VN),"Veins","Cephalic vein","Superficial lateral vein, ends in the deltopectoral groove.");root.add(ce);
+ const ba=reg(tube([V(-.2,-3.4,.15),V(-.32,-1.5,.1),V(-.32,0,.05),V(-.3,1.2,0)],.04,VN),"Veins","Basilic vein","Superficial medial vein.");root.add(ba);
+ root.position.y=-.1;root.scale.setScalar(.9)},
+knee(a){const{V,root,reg,label,bone,tube,blob,mat}=a;const B=0xEDE3CF,L=0xE9F0F5,MEN=0x7FD3E0;
+ const fe=reg(bone(V(0,4.2,0),V(0,.35,0),.28,B),"Bones","Femur","Thigh bone; lateral and medial condyles articulate with the tibia.");root.add(fe);label("Femur",fe,V(.5,-1.6,0));
+ const fc1=reg(blob(V(-.42,.35,0),[.42,.42,.55],B),"Bones","Medial femoral condyle","");const fc2=reg(blob(V(.42,.35,0),[.42,.42,.55],B),"Bones","Lateral femoral condyle","ACL attaches to the posteromedial aspect of the lateral condyle.");root.add(fc1,fc2);
+ const tib=new THREE.Group();root.add(tib);
+ const tb=reg(bone(V(0,-.25,0),V(0,-4,0),.26,B),"Bones","Tibia","Shin bone. ACL attaches to the anterior intercondylar area.");tib.add(tb);label("Tibia",tb,V(.5,-2,0));
+ const pl=reg(new THREE.Mesh(new THREE.CylinderGeometry(.85,.75,.22,32),mat(B)),"Bones","Tibial plateau","");pl.position.y=-.2;tib.add(pl);
+ const fi=reg(bone(V(.75,-.55,-.1),V(.6,-3.9,-.1),.09,B),"Bones","Fibula","Lateral leg bone; LCL attaches to its head.");tib.add(fi);
+ const pa=reg(blob(V(0,.75,.75),[.32,.4,.14],B),"Bones","Patella","Sesamoid bone in the quadriceps tendon.");root.add(pa);label("Patella",pa,V(0,.3,.15));
+ const mm=reg(new THREE.Mesh(new THREE.TorusGeometry(.4,.07,10,40,Math.PI*1.5),mat(MEN)),"Menisci","Medial meniscus","C-shaped, attached to the MCL — injured in the unhappy triad.");mm.rotation.x=Math.PI/2;mm.rotation.z=-Math.PI*.25;mm.position.set(-.4,-.06,0);tib.add(mm);
+ const lm=reg(new THREE.Mesh(new THREE.TorusGeometry(.36,.07,10,40,Math.PI*1.7),mat(MEN)),"Menisci","Lateral meniscus","More circular and mobile.");lm.rotation.x=Math.PI/2;lm.rotation.z=Math.PI*.6;lm.position.set(.42,-.06,0);tib.add(lm);
+ const ligs={};let angle=0,torn=false,drawer=0;
+ const defs={ACL:[V(.2,.3,-.2),V(-.08,-.1,.3),"Anterior cruciate ligament","Prevents anterior tibial translation. Lachman (most sensitive), pivot shift (most specific)."],PCL:[V(-.2,.3,.15),V(.05,-.1,-.4),"Posterior cruciate ligament","Prevents posterior tibial translation — dashboard injury."],MCL:[V(-.82,.55,0),V(-.78,-.9,.05),"Medial collateral ligament","Resists valgus stress; attached to the medial meniscus."],LCL:[V(.82,.55,0),V(.75,-.6,-.1),"Lateral collateral ligament","Resists varus stress; femur to fibular head."]};
+ function _unused(){for(const k in defs){const[f,t,n,i]=defs[k];if(ligs[k]){root.remove(ligs[k]);ligs[k].geometry.dispose();layers.Ligaments.splice(layers.Ligaments.indexOf(ligs[k]),1);pickables.splice(pickables.indexOf(ligs[k]),1)}
+  const tw=t.clone().add(V(0,0,drawer)).applyAxisAngle(V(1,0,0),angle);const isT=k==="ACL"&&torn;const mid=f.clone().lerp(tw,.5).add(V(0,isT?-.05:0,0));
+  const m=reg(tube(isT?[f,f.clone().lerp(mid,.7)]:[f,mid,tw],k==="ACL"||k==="PCL"?.07:.06,isT?0xF04444:(k==="ACL"?0xF5A524:L),isT?0x550000:0x332200),"Ligaments",n+(isT?" (torn)":""),i);m.userData.baseOp=1;root.add(m);ligs[k]=m;if(!ligs[k+"L"]){ligs[k+"L"]=label(k,{visible:true,material:{opacity:1},getWorldPosition:v=>v.copy(ligs[k].geometry.parameters.path.getPoint(.5))})}}}
+ a.layers.Ligaments=a.layers.Ligaments||[];
+ const realRebuild=()=>{for(const k in defs){if(ligs[k]){ligs[k].visible=false;ligs[k].userData.dead=true}}const keep={};for(const k in defs){const[f,t,n,i]=defs[k];const tw=t.clone().add(V(0,0,drawer)).applyAxisAngle(V(1,0,0),angle);const isT=k==="ACL"&&torn;const mid=f.clone().lerp(tw,.5);
+   const m=reg(tube(isT?[f,f.clone().lerp(mid,.75)]:[f,mid,tw],k==="ACL"||k==="PCL"?.07:.06,isT?0xF04444:(k==="ACL"?0xF5A524:L),isT?0x550000:0x332200),"Ligaments",n+(isT?" (torn)":""),i);m.userData.baseOp=1;root.add(m);if(ligs[k]){root.remove(ligs[k]);ligs[k].geometry.dispose()}ligs[k]=m;const arr=a.layers.Ligaments;const idx=arr.indexOf(m);arr.length=0;arr.push(...Object.keys(defs).map(x=>ligs[x]).filter(Boolean))}
+   for(const k in defs)if(!keep[k]&&!ligs[k+"L"])ligs[k+"L"]=label(k,{get visible(){return ligs[k].visible},material:{opacity:1},getWorldPosition:v=>v.copy(ligs[k].geometry.parameters.path.getPoint(.5)).add(V(0,0,.25))})};
+ a.range("Knee flexion",0,120,0,v=>{angle=v*Math.PI/180;tib.rotation.x=angle;tib.position.z=0;realRebuild();a.status(v+"° flexion"+(torn&&drawer?" · anterior drawer positive":""))});
+ a.button("Simulate ACL tear",b=>{torn=!torn;b.textContent=torn?"Restore ACL":"Simulate ACL tear";realRebuild();a.status(torn?"ACL torn — tibia can translate forward":"ACL intact")});
+ a.button("Lachman test",()=>{let t=0;const iv=setInterval(()=>{t+=.08;drawer=Math.sin(Math.min(t,Math.PI))*(torn?.35:.06);tib.position.z=drawer;tib.position.y=0;const ang=angle;tib.rotation.x=ang;realRebuild();a.status(torn?"Soft end-feel, excess anterior translation → positive Lachman":"Firm end-feel → negative Lachman");if(t>=Math.PI){clearInterval(iv);drawer=0;tib.position.z=0;realRebuild()}},40)});
+ root.position.y=.1;root.scale.setScalar(.85)},
+heart(a){const{V,root,reg,label,tube,blob}=a;const RB=0x5B7BE6,RR=0xD8454F;
+ const ch={RA:reg(blob(V(-.75,.7,.1),[.62,.62,.6],RB),"Chambers","Right atrium","Receives deoxygenated blood from the venae cavae."),LA:reg(blob(V(.7,.85,-.35),[.58,.55,.55],RR),"Chambers","Left atrium","Receives oxygenated blood from pulmonary veins."),RV:reg(blob(V(-.45,-.5,.35),[.78,1.0,.62],RB),"Chambers","Right ventricle","Pumps blood to the lungs through the pulmonary valve."),LV:reg(blob(V(.45,-.65,-.05),[.85,1.15,.8],RR),"Chambers","Left ventricle","Thickest wall; pumps blood into the aorta (~70 mL per beat at rest).")};
+ Object.entries(ch).forEach(([k,m])=>{root.add(m);label(k,m,V(0,0,.7))});
+ const ao=reg(tube([V(.25,.2,0),V(.2,1.6,0),V(-.2,2.3,-.3),V(-.9,2.0,-.6),V(-1.0,.8,-.8)],.24,0xE05660),"Vessels","Aorta","Receives blood during ventricular ejection; aortic valve closure gives S2.");root.add(ao);label("Aorta",ao,V(-.1,2.4,-.3));
+ const pt=reg(tube([V(-.3,.4,.4),V(-.15,1.5,.5),V(.5,1.9,.3),V(1.2,1.8,0)],.2,0x6E8BEA),"Vessels","Pulmonary trunk","Carries deoxygenated blood to the lungs.");root.add(pt);
+ const svc=reg(tube([V(-.85,2.4,0),V(-.85,1.2,.05)],.17,0x4A66C8),"Vessels","Superior vena cava","");root.add(svc);
+ const dots=[];for(let i=0;i<14;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xffffff}));root.add(d);dots.push(d)}
+ const P=[["Atrial systole",0,.12],["Isovolumetric contraction — S1 (all valves closed)",.12,.18],["Ventricular ejection",.18,.45],["Isovolumetric relaxation — S2 (all valves closed)",.45,.52],["Rapid & reduced filling",.52,1]];
+ let speed=.25;a.range("Speed",5,100,25,v=>speed=v/100);
+ a.onUpdate(t=>{const ph=((t*speed)%1+1)%1;const p=P.find(x=>ph>=x[1]&&ph<x[2]);a.status(p[0]+" · "+Math.round(ph*800)+" ms of 800");
+  const at=ph<.12?1-.16*Math.sin(ph/.12*Math.PI):1;const vs=ph>=.12&&ph<.52?1-.18*Math.sin((ph-.12)/.4*Math.PI):1+.03*Math.sin((ph-.52)/.48*Math.PI);
+  ch.RA.scale.set(.62*at,.62*at,.6*at);ch.LA.scale.set(.58*at,.55*at,.55*at);ch.RV.scale.set(.78*vs,1*vs,.62*vs);ch.LV.scale.set(.85*vs,1.15*vs,.8*vs);
+  const ej=ph>=.18&&ph<.45;dots.forEach((d,i)=>{d.visible=ej;if(ej){const u=((ph-.18)/.27+i/14)%1;d.position.copy((i%2?pt:ao).geometry.parameters.path.getPoint(u));d.material.color.setHex(i%2?0x9fb4ff:0xffb0b0)}})});
+ root.position.y=-.3},
+sarcomere(a){const{V,root,reg,label,mat}=a;
+ const z1=reg(new THREE.Mesh(new THREE.BoxGeometry(.08,2.4,2.4),mat(0x9AA7C4)),"Z-lines","Z-line","Boundary of the sarcomere; actin anchors here. Z-to-Z distance shortens on contraction.");const z2=z1.clone();z2.material=z1.material.clone();reg(z2,"Z-lines","Z-line","Boundary of the sarcomere.");root.add(z1,z2);label("Z-line",z1,V(0,1.4,0));label("Z-line",z2,V(0,1.4,0));
+ const mline=reg(new THREE.Mesh(new THREE.BoxGeometry(.04,2.2,2.2),mat(0x8B5CF6,{opacity:.5})),"Myosin","M-line","Centre of the sarcomere; anchors myosin.");root.add(mline);label("M-line",mline,V(0,1.3,0));
+ const myo=[],actL=[],actR=[];const pos=[[0,0],[0,.75],[0,-.75],[.65,.38],[-.65,.38],[.65,-.38],[-.65,-.38]];
+ pos.forEach(([y,z])=>{const g=new THREE.Group();const core=reg(new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,3,12),mat(0xE07B39)),"Myosin","Myosin (thick filament)","Defines the A band — its length never changes.");core.rotation.z=Math.PI/2;g.add(core);
+  for(let i=-6;i<=6;i++){if(Math.abs(i)<1)continue;const h=new THREE.Mesh(new THREE.ConeGeometry(.05,.18,6),mat(0xF2A65A));h.position.set(i*.22,.12*(i%2?1:-1),0);h.rotation.z=(i<0?-1:1)*Math.PI*.3;g.add(h)}
+  g.position.set(0,y,z);root.add(g);myo.push(g)});
+ const apos=[[.38,.38],[-.38,.38],[.38,-.38],[-.38,-.38],[0,.95],[0,-.95],[.95,0],[-.95,0]];
+ apos.forEach(([y,z])=>{const l=reg(new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.2,8),mat(0x2DD4F0)),"Actin","Actin (thin filament)","With troponin & tropomyosin. Slides toward the M-line during contraction.");l.rotation.z=Math.PI/2;const r=l.clone();r.material=l.material.clone();reg(r,"Actin","Actin (thin filament)","Slides toward the M-line during contraction.");l.position.set(0,y,z);r.position.set(0,y,z);root.add(l,r);actL.push(l);actR.push(r)});
+ label("Actin",actL[0],V(0,.35,0));label("Myosin",myo[1].children[0],V(0,.35,0));
+ let c=0,autoC=true;a.range("Contraction",0,100,0,v=>{c=v/100;autoC=false;place()});
+ a.button("Animate",b=>{autoC=!autoC;b.textContent=autoC?"Pause":"Animate"});
+ function place(){const half=2.6-1.0*c;z1.position.x=-half;z2.position.x=half;actL.forEach(l=>l.position.x=-half+1.1);actR.forEach(r=>r.position.x=half-1.1);
+  const I=(half-1.5)*2,H=Math.max(0,3-2*(2.2-(half-1.5))*1);const sl=(half*2*1.0).toFixed(2);
+  a.status("Sarcomere "+(half*0.77).toFixed(2)+" µm · A band constant · I band "+Math.max(0,(half-1.5)*0.77*2).toFixed(2)+" · H zone "+Math.max(0,(3-2*(2.2-(half-1.5)))*0.3).toFixed(2))}
+ a.onUpdate(t=>{if(autoC){c=(Math.sin(t*1.2)+1)/2;place()}myo.forEach((g,i)=>g.children.forEach((h,j)=>{if(j>0)h.rotation.y=Math.sin(t*6+j+i)*.4*(autoC?1:0)}))});
+ root.rotation.y=.3},
+brain(a){const{V,root,reg,label,mat,tube}=a;
+ function hemi(side){const g=new THREE.SphereGeometry(1,48,36);const col=[],p=g.attributes.position,c=new THREE.Color();
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+   if(z>.25&&y>-.2)c.setHex(0x5FA8F5);else if(z<-.55)c.setHex(0xF0A04B);else if(y<-.15&&Math.abs(x)>.2)c.setHex(0x55C78E);else c.setHex(0xB48CF2);col.push(c.r,c.g,c.b)}
+  g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));const m=new THREE.Mesh(g,mat(0xffffff,{vertexColors:true,roughness:.8}));m.scale.set(.95,1.1,1.65);m.position.set(side*.98,.9,0);return m}
+ const L=reg(hemi(-1),"Cerebrum","Left hemisphere","Blue = frontal (motor, Broca's area in dominant side), purple = parietal (sensation), green = temporal (hearing, memory), orange = occipital (vision).");const Rh=reg(hemi(1),"Cerebrum","Right hemisphere","Non-dominant hemisphere lesions often cause left-sided neglect.");root.add(L,Rh);
+ label("Frontal",L,V(-.6,.6,1.3));label("Parietal",Rh,V(.4,1.0,-.3));label("Occipital",Rh,V(.3,.2,-1.7));label("Temporal",Rh,V(.95,-.45,.4));
+ const cb=reg(a.blob(V(0,-.55,-1.25),[1.15,.55,.6],0xD98CB3),"Brainstem","Cerebellum","Coordination and balance — ataxia when damaged.");root.add(cb);
+ const bs=reg(new THREE.Mesh(new THREE.CylinderGeometry(.32,.22,1.9,20),mat(0xC9A7E0)),"Brainstem","Brainstem","Midbrain, pons and medulla — origin of CN III–XII.");bs.position.set(0,-.9,-.35);root.add(bs);label("Brainstem",bs,V(.45,-.5,0));
+ const cn=[["I Olfactory","Smell",V(0,.35,1.55),V(0,.0,2.2)],["II Optic","Vision",V(0,.1,1.0),V(0,-.2,1.9)],["III Oculomotor","Most eye movements, eyelid, pupil",V(0,-.1,-.1),V(0,-.5,1.5)],["IV Trochlear","Superior oblique (SO4)",V(0,-.2,-.35),V(.1,-.7,1.4)],["V Trigeminal","Facial sensation, chewing",V(0,-.55,-.2),V(.1,-1.0,1.3)],["VI Abducens","Lateral rectus (LR6)",V(0,-.85,-.15),V(.1,-1.2,1.2)],["VII Facial","Facial expression — Bell's palsy",V(0,-.95,-.2),V(.1,-1.45,1.0)],["VIII Vestibulocochlear","Hearing & balance",V(0,-1.0,-.25),V(.2,-1.55,.7)],["IX Glossopharyngeal","Swallowing, taste post. 1/3",V(0,-1.25,-.25),V(.2,-1.8,.6)],["X Vagus","Voice, swallowing, parasympathetic",V(0,-1.4,-.3),V(.2,-2.1,.4)],["XI Accessory","Trapezius & SCM",V(0,-1.6,-.35),V(.2,-2.35,.1)],["XII Hypoglossal","Tongue movement",V(0,-1.75,-.3),V(.2,-2.4,.5)]];
+ const hues=[0xFFD166,0xF4F1DE,0x06D6A0,0x118AB2,0xEF476F,0x8AC926,0xFF924C,0x52A675,0xC77DFF,0xFF595E,0x4CC9F0,0xFFCA3A];
+ cn.forEach(([n,f,s,e],i)=>{const m=reg(tube([s,s.clone().lerp(e,.5).add(V(.5,0,0)),e.clone().add(V(.75,0,0))],.04,hues[i],0x222222),"Cranial nerves","CN "+n,f);root.add(m);if(i%2===0||i===11)label(n.split(" ")[0],m,e.clone().add(V(.9,0,0)))});
+ let mca=false;
+ a.button("Show MCA territory (stroke)",b=>{mca=!mca;b.textContent=mca?"Hide MCA territory":"Show MCA territory (stroke)";[L].forEach(h=>{const c=h.geometry.attributes.color,p=h.geometry.attributes.position;const col=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(mca&&x<-.35&&y>-.5&&y<.75&&z>-.6&&z<.7){col.setHex(0xFF3B3B)}else{if(z>.25&&y>-.2)col.setHex(0x5FA8F5);else if(z<-.55)col.setHex(0xF0A04B);else if(y<-.15&&Math.abs(x)>.2)col.setHex(0x55C78E);else col.setHex(0xB48CF2)}c.setXYZ(i,col.r,col.g,col.b)}c.needsUpdate=true});a.status(mca?"Left MCA territory: right face/arm weakness + aphasia (dominant hemisphere)":"Lobes coloured by region")});
+ a.status("Tap a nerve or lobe to isolate it");root.position.y=.2},
+lever(a){const{V,root,reg,label,mat}=a;
+ const beam=reg(new THREE.Mesh(new THREE.BoxGeometry(6,.16,.5),mat(0xEDE3CF)),"Lever","Lever arm (bone)","The rigid bar — in the body, a bone.");root.add(beam);
+ const ful=reg(new THREE.Mesh(new THREE.ConeGeometry(.35,.7,4),mat(0x8B5CF6)),"Lever","Fulcrum (joint axis)","The axis of rotation — in the body, a joint.");root.add(ful);const lf=label("Fulcrum",ful,V(0,-.6,0));
+ const load=reg(new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),mat(0xE0505A)),"Forces","Load (resistance)","Segment weight plus any external weight.");root.add(load);label("Load",load,V(0,.55,0));
+ const effArrow=new THREE.ArrowHelper(V(0,1,0),V(0,0,0),1.6,0x22D39A,.4,.25),loadArrow=new THREE.ArrowHelper(V(0,-1,0),V(0,0,0),1.4,0xFF6B6B,.4,.25);root.add(effArrow,loadArrow);
+ const effM=reg(new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),mat(0x22D39A)),"Forces","Effort (muscle force)","Applied at the muscle insertion.");root.add(effM);label("Effort",effM,V(0,.35,0));
+ const cfg={1:{f:0,l:-2.4,e:2.4,ex:"1st class — head nodding (atlanto-occipital joint), triceps at elbow"},2:{f:-2.8,l:0,e:2.8,ex:"2nd class — heel raise on tiptoes"},3:{f:-2.8,l:2.8,e:-1.4,ex:"3rd class — biceps flexing the elbow (most common)"}};
+ let cls=1,shift=0,t=0;
+ function place(){const c=cfg[cls];const lpos=c.l+(cls===2?shift:0)*0+shift*(cls!==2?0:1);const L=cls===3?c.l:c.l;ful.position.set(c.f,-.43,0);load.position.set(L,.38,0);loadArrow.position.set(L,.7+1.4,0);effM.position.set(c.e,-.0,0);
+  effArrow.position.set(c.e,-1.8,0);effArrow.setDirection(V(0,1,0));if(cls===1){effArrow.position.set(c.e,1.8,0);effArrow.setDirection(V(0,-1,0))}
+  const ea=Math.abs(c.e-c.f),la=Math.abs(L-c.f);a.status(c.ex+" · MA = "+ea.toFixed(1)+" ÷ "+la.toFixed(1)+" = "+(ea/la).toFixed(2))}
+ [1,2,3].forEach(n=>a.button("Class "+n,()=>{cls=n;place()}));
+ a.range("Effort position",-28,28,24,v=>{cfg[cls].e=v/10;if(Math.abs(cfg[cls].e-cfg[cls].f)<.3)cfg[cls].e=cfg[cls].f+.3;place()});
+ a.onUpdate(tt=>{beam.rotation.z=Math.sin(tt*1.4)*.06;});
+ place();root.position.y=.3}
+};
+
+/* ======================= AI ======================= */
+async function ask(prompt,opts={}){if(!sample)throw{code:"unavailable",message:"AI is not available in this view."};return sample(prompt,Object.assign({modelTier:"default"},opts))}
+function aiUnavailable(){return'<p class="small mute">AI features light up when you open PhysioVerse on claude.ai and allow it to use Claude.</p>'}
+const TOPIC_SCHEMA=`Return ONLY JSON with keys: title (string), oneLine (string, max 18 words), urdu (string, simple Roman Urdu for Pakistani students, 2-4 sentences), clinical {issue, presentation, rehab} (physiotherapy-focused), mnemonics [ {type:"Funny"|"Story"|"Visual", text, meaning} ] x3, notes [6 short bullet strings], mindmap {center, branches:[{n, k:[3-4 strings]}] x4}, flow [5-7 step strings], flashcards [[question, answer] x5], mcqs [{q, o:[4 options], a:index 0-3, e:explanation, l:"Easy"|"Medium"|"Hard", k:"Concept"|"Clinical"|"Scenario"} x5], past [3 exam-style long questions], tips [3 strings], viva [3 strings], revision [5 very short strings]. Accurate, textbook-consistent DPT-level content.`;
+async function generateTopic(title,subjName){const v=await sample.json(`You are a DPT (Doctor of Physical Therapy) professor writing study content for the topic "${title}" in the subject "${subjName}". ${TOPIC_SCHEMA}`,{modelTier:"default"});
+ if(!v||!v.oneLine||!Array.isArray(v.mcqs))throw{message:"The AI answer was incomplete. Try again."};v.title=title;v.model=guessModel(title);v.ai=true;return v}
+function guessModel(t){t=t.toLowerCase();if(/knee|acl|menisc|patell/.test(t))return"knee";if(/heart|cardiac|ecg|coronary/.test(t))return"heart";if(/muscle|sarcomere|contraction|neuromuscular/.test(t))return"sarcomere";if(/brain|stroke|cranial|parkinson|palsy|neuro|spinal/.test(t))return"brain";if(/lever|torque|force|biomech|moment/.test(t))return"lever";if(/upper limb|shoulder|arm|elbow|plexus|hand|wrist|carpal|cubital|erb/.test(t))return"arm";return"none"}
+
+/* ======================= VIEWS ======================= */
+const view=()=>$("#view");
+function setNav(r){document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.dataset.r===r))}
+
+function vHome(){setNav("home");const L=level();const due=dueCards().length;const done=Object.keys(S.done).length;
+ const att=Object.keys(S.mcq).length,cor=Object.values(S.mcq).filter(v=>v).length;const acc=att?Math.round(cor/att*100):0;
+ const sa=Object.entries(S.subjAcc).map(([id,v])=>({s:SUBJECTS.find(x=>x.id===id),p:Math.round(v.c/v.t*100),t:v.t})).filter(x=>x.s&&x.t>=2).sort((a,b)=>a.p-b.p);
+ const weak=sa.filter(x=>x.p<70).slice(0,3),strong=sa.filter(x=>x.p>=70).slice(-3).reverse();
+ const cont=Object.keys(T)[0];const lastId=S.lastTopic&&getTopic(S.lastTopic)?S.lastTopic:cont;
+ view().innerHTML=`
+ <section class="glass hero">
+  <div><span class="chip">Your DPT study space</span><h1 style="margin:14px 0 12px">Learn every topic visually — in under 2 minutes.</h1>
+   <p>3D models, one-line concepts, Urdu explanations, mnemonics, flashcards and an AI tutor for all five years of the DPT syllabus.</p>
+   <div class="row" style="margin-top:18px"><a class="btn pri" href="#topic-${lastId}">Continue: ${esc(getTopic(lastId).title)}</a><a class="btn" href="#subjects">Browse 30 subjects</a></div></div>
+  <div class="fig3" id="heroFig" style="height:clamp(300px,40vh,420px)"></div>
+ </section>
+ <div class="grid g4" style="margin-top:16px">
+  <div class="glass card row" style="gap:16px"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Level progress ${L.pct.toFixed(0)}%"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#lg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(L.pct/100*314).toFixed(1)} 314" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-family="Sora" font-weight="700" font-size="26" fill="currentColor">${L.n}</text><text x="60" y="78" text-anchor="middle" font-size="12" fill="currentColor" opacity=".7">LEVEL</text></svg><div class="stat"><b>${S.xp}</b><span>XP · ${500-S.xp%500} to next level</span></div></div>
+  <div class="glass card stat"><b>${S.streak}</b><span>day study streak</span></div>
+  <div class="glass card stat"><b>${done}</b><span>topics completed</span></div>
+  <div class="glass card stat"><b>${att?acc+"%":"—"}</b><span>quiz accuracy (${att} answered)</span></div>
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="glass card"><div class="row"><h3 style="flex:1">Flashcards due today</h3><span class="chip p">${due} due</span></div><p class="mute small">Spaced repetition schedules each card for when you're about to forget it.</p><a class="btn pri" href="#review" ${due?"":"aria-disabled='true'"}>${due?"Start review":"All caught up"}</a></div>
+  <div class="glass card"><h3>Weak & strong areas</h3>
+   ${sa.length?`<p class="small mute" style="margin:6px 0">Based on your MCQ answers per subject.</p>${weak.map(x=>`<div style="margin:8px 0"><div class="row small"><span style="flex:1">${esc(x.s.name)}</span><b style="color:var(--bad)">${x.p}%</b></div><div class="bar"><i style="width:${x.p}%;background:var(--bad)"></i></div></div>`).join("")}${strong.map(x=>`<div style="margin:8px 0"><div class="row small"><span style="flex:1">${esc(x.s.name)}</span><b style="color:var(--ok)">${x.p}%</b></div><div class="bar"><i style="width:${x.p}%"></i></div></div>`).join("")}`:`<p class="mute small">Answer a few MCQs and your weak and strong subjects will appear here.</p>`}</div>
+ </div>
+ <div class="sec"><h2>AI Study Planner</h2></div>
+ <div class="glass card" id="planner"></div>
+ <div class="sec"><h2>Achievements</h2><a href="#ranks" class="btn sm">See all & leaderboard</a></div>
+ <div class="grid g3">${BADGES.slice(0,6).map(badgeHTML).join("")}</div>
+ <div class="sec"><h2>Featured topics</h2></div>
+ <div class="grid g3">${Object.entries(T).map(([id,t])=>`<a class="glass subj" href="#topic-${id}"><span class="chip">${esc(subjectOf(t.title)?.name||"")}</span><h3>${esc(t.title)}</h3><span class="mute small">${esc(t.oneLine)}</span>${S.done[id]?'<span class="chip" style="background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)">Completed</span>':""}</a>`).join("")}</div>`;
+ viewer($("#heroFig"),"arm");planner()}
+function badgeHTML([id,name,desc]){const got=S.badges[id];return`<div class="badge ${got?"":"lock"}"><div class="bi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 8 5-3 5 3-1.5-8"/></svg></div><div><b>${esc(name)}</b><div class="small mute">${esc(desc)}${got?" · earned "+esc(got):""}</div></div></div>`}
+function planner(){const el=$("#planner");if(!el)return;
+ el.innerHTML=`<div class="grid g3" style="align-items:end"><label class="field">Exam date<input type="date" id="pDate" value="${addDays(today(),21)}"></label><label class="field">Hours per day<input type="number" id="pHrs" min="1" max="12" value="3"></label><label class="field">Year<select id="pYear">${[1,2,3,4,5].map(y=>`<option value="${y}">${YEARS[y]}</option>`).join("")}</select></label></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="pGo">Build my study plan</button><span class="small mute">Uses your weak areas and the year's subjects.</span></div>
+ <div class="ai-out" id="pOut" style="margin-top:14px">${S.plan?esc(S.plan):""}</div>${sample?"":aiUnavailable()}`;
+ $("#pGo").onclick=async()=>{const y=+$("#pYear").value,subs=SUBJECTS.filter(s=>s.year===y);const days=Math.max(1,dayDiff(today(),$("#pDate").value));const weak=Object.entries(S.subjAcc).filter(([,v])=>v.t>=2&&v.c/v.t<.7).map(([id])=>SUBJECTS.find(s=>s.id===id)?.name).filter(Boolean);
+  const out=$("#pOut");out.innerHTML='<span class="spin"></span> Planning…';
+  try{const r=await ask(`Create a concise day-by-day study plan for a DPT student. Exam in ${days} days, ${$("#pHrs").value} hours/day. Subjects and topics: ${subs.map(s=>s.name+": "+s.topics.join(", ")).join(" | ")}. Weak areas: ${weak.join(", ")||"none yet"}. Group days into weeks, include spaced revision days, a mock-test day and a last-night revision day. Plain text, short lines, no markdown symbols like # or **.`,{onText:({text})=>{out.textContent=text}});S.plan=r.text;out.textContent=r.text;save();addXP(10,"Study plan created")}catch(e){out.textContent=e.message||"Could not build a plan right now."}}}
+
+function vSubjects(){setNav("subjects");
+ view().innerHTML=`<h1>Subjects</h1><p class="mute" style="margin:8px 0 0">All 30 subjects across five years. Topics marked purple were generated by AI on your device; green ones are complete.</p>`+
+ [1,2,3,4,5].map(y=>`<div class="yr">${YEARS[y]}</div><div class="grid g3">${SUBJECTS.filter(s=>s.year===y).map(s=>{const p=subjProgress(s);return`<a class="glass subj" href="#subject-${s.id}"><div class="row"><div class="ic" style="background:${s.color}">${esc(s.name.split(" ").filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join(""))}</div><div style="flex:1"><h3>${esc(s.name)}</h3><span class="small mute">${s.topics.length} topics</span></div></div><div class="bar"><i style="width:${p}%"></i></div><span class="small mute">${p}% complete</span></a>`}).join("")}</div>`).join("")}
+
+function vSubject(id){setNav("subjects");const s=SUBJECTS.find(x=>x.id===id);if(!s)return vSubjects();
+ view().innerHTML=`<a href="#subjects" class="small">← All subjects</a><div class="row" style="margin:10px 0 6px"><div class="ic" style="width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:${s.color};color:#fff;font-family:Sora;font-weight:700">${s.year}</div><div><h1>${esc(s.name)}</h1><span class="mute">${YEARS[s.year]} · ${subjProgress(s)}% complete</span></div></div>
+ <div class="glass list" style="margin-top:18px">${s.topics.map(t=>{const tid=topicIdFor(t);const has=getTopic(tid);return`<a class="ti" href="#topic-${tid}"><span class="dot ${S.done[tid]?"ok":has&&has.ai?"ai":""}"></span><span style="flex:1;font-weight:600">${esc(t)}</span>${T[tid]?'<span class="chip">Full lesson</span>':has?'<span class="chip p">AI lesson</span>':'<span class="chip p">Generate with AI</span>'}</a>`}).join("")}</div>
+ <div class="sec"><h2>Add a topic from your syllabus</h2></div>
+ <form class="glass card row" id="addT"><label class="field" style="flex:1">Topic name<input id="newT" placeholder="e.g. Rotator Cuff Muscles" required></label><button class="btn pri" style="align-self:end">Create lesson with AI</button></form>${sample?"":aiUnavailable()}`;
+ $("#addT").onsubmit=e=>{e.preventDefault();const t=$("#newT").value.trim();if(!t)return;if(!s.topics.includes(t))s.topics.push(t);location.hash="topic-"+topicIdFor(t)}}
+
+let tab="learn";
+function vTopic(id){setNav("subjects");killViewers();let t=getTopic(id);
+ const title=t?t.title:(SUBJECTS.flatMap(s=>s.topics).find(x=>topicIdFor(x)===id)||id.replace(/-/g," "));const subj=subjectOf(title)||SUBJECTS[0];
+ S.lastTopic=t?id:S.lastTopic;
+ if(!t){view().innerHTML=`<a href="#subject-${subj.id}" class="small">← ${esc(subj.name)}</a><h1 style="margin:10px 0">${esc(title)}</h1>
+  <div class="glass card"><h3>This lesson hasn't been built yet</h3><p class="mute">PhysioVerse AI can write the full lesson — one-line concept, Urdu explanation, clinical correlation, mnemonics, mind map, flow chart, flashcards, MCQs, past-paper style questions, exam tips and revision notes — in about 30 seconds.</p><button class="btn pri" id="gen" ${sample?"":"disabled"}>Generate full lesson</button><div id="genOut" class="small mute" style="margin-top:10px"></div>${sample?"":aiUnavailable()}</div>`;
+  const g=$("#gen");if(g)g.onclick=async()=>{g.disabled=true;$("#genOut").innerHTML='<span class="spin"></span> Writing your lesson…';try{const v=await generateTopic(title,subj.name);S.aiTopics[id]=v;checkBadges();save();addXP(15,"Lesson generated");vTopic(id)}catch(e){$("#genOut").textContent=(e&&e.message)||"Generation failed — try again.";g.disabled=false}};return}
+ const tabs=[["learn","Learn"],["3d","3D Model"],["notes","Visual Notes"],["mnemonics","Mnemonics"],["cards","Flashcards"],["mcq","MCQs"],["exam","Exam Prep"],["videos","Videos"],["tutor","AI Tutor"]];
+ view().innerHTML=`<a href="#subject-${subj.id}" class="small">← ${esc(subj.name)}</a>
+ <div class="row" style="margin:10px 0 0;align-items:flex-start"><div style="flex:1"><div class="row"><span class="chip">${esc(subj.name)}</span>${t.ai?'<span class="chip p">AI-generated — check against your textbook</span>':""}</div><h1 style="margin-top:10px">${esc(t.title)}</h1></div>
+ <button class="btn ${S.done[id]?"":"pri"}" id="doneBtn">${S.done[id]?"Completed ✓":"Mark complete +50 XP"}</button></div>
+ <div class="tabs" role="tablist">${tabs.map(([k,n])=>`<button role="tab" data-t="${k}" class="${tab===k?"on":""}" aria-selected="${tab===k}">${n}</button>`).join("")}</div>
+ <div id="tbody"></div>`;
+ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});renderTab(id,t,subj)});
+ $("#doneBtn").onclick=()=>{if(S.done[id])return;S.done[id]=today();addXP(50,"Topic completed");$("#doneBtn").textContent="Completed ✓";$("#doneBtn").classList.remove("pri")};
+ save();renderTab(id,t,subj)}
+
+function renderTab(id,t,subj){killViewers();const b=$("#tbody");const ur=S.urdu;
+ if(tab==="learn"){const urBlock=`<div><h3 style="margin-bottom:8px">Urdu explanation</h3><div class="urdu">${esc(t.urdu)}</div>${tts?`<button class="btn sm" id="spkU" style="margin-top:8px">Listen</button>`:""}</div>`;
+  b.innerHTML=`<div class="grid g2"><div style="display:flex;flex-direction:column;gap:16px"><div><h3 style="margin-bottom:8px">One-line concept</h3><div class="oneline">${esc(t.oneLine)}</div></div>${ur?urBlock:""}
+   <div class="glass card"><h3>Why it matters for a physiotherapist</h3><div style="margin-top:12px;display:grid;gap:10px"><div><span class="chip">Clinical issue</span><div style="margin-top:4px;font-weight:700">${esc(t.clinical.issue)}</div></div><div><span class="chip p">Presentation</span><div style="margin-top:4px">${esc(t.clinical.presentation)}</div></div><div><span class="chip" style="background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)">Rehab approach</span><div style="margin-top:4px">${esc(t.clinical.rehab)}</div></div></div></div>
+   ${ur?"":urBlock}</div>
+   <div>${t.model!=="none"?`<div class="fig3" id="f3"></div><p class="small mute" style="margin-top:6px">Drag to rotate · scroll or pinch to zoom · tap a structure to isolate it.</p>`:`<div class="glass card"><h3>Flow chart</h3><div class="flow" style="margin-top:12px">${t.flow.map(esc).map(s=>`<div>${s}</div>`).join("<i></i>")}</div></div>`}</div></div>`;
+  if(t.model!=="none")viewer($("#f3"),t.model);
+  const sp=$("#spkU");if(sp)sp.onclick=()=>tts.speak(t.urdu).catch(()=>{})}
+ else if(tab==="3d"){b.innerHTML=t.model!=="none"?`<div class="fig3" id="f3" style="height:clamp(380px,62vh,640px)"></div><p class="small mute" style="margin-top:6px">Toggle layers at the top, use the controls at the bottom, tap any structure for details.</p>`:`<div class="glass card empty">No 3D model for this topic yet. Open the <a href="#lab">3D Lab</a> to explore all models.</div>`;if(t.model!=="none")viewer($("#f3"),t.model)}
+ else if(tab==="notes"){const C=["#0EA5C6","#7C5CE6","#E0577A","#16A37A"];
+  b.innerHTML=`<div class="glass card"><h3>Mind map</h3><div class="mm" style="margin-top:14px"><div class="mmc">${esc(t.mindmap.center)}</div>${t.mindmap.branches.map((x,i)=>`<div class="mmb" style="--c:${C[i%4]}"><b>${esc(x.n)}</b><ul>${x.k.map(k=>`<li>${esc(k)}</li>`).join("")}</ul></div>`).join("")}</div></div>
+  <div class="grid g2" style="margin-top:16px"><div class="glass card"><h3>Flow chart</h3><div class="flow" style="margin-top:12px">${t.flow.map(s=>`<div>${esc(s)}</div>`).join("<i></i>")}</div></div>
+  <div class="glass card"><h3>Visual notes</h3><ul class="notes">${t.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul><h3 style="margin-top:18px">Revision notes</h3><div class="row" style="margin-top:8px">${t.revision.map(r=>`<span class="chip">${esc(r)}</span>`).join("")}</div></div></div>`}
+ else if(tab==="mnemonics"){b.innerHTML=`<div class="grid g3">${t.mnemonics.map((m,i)=>`<div class="glass card"><span class="chip ${i%2?"p":""}">${esc(m.type)} mnemonic</span>${mnArt(i)}<div style="font-family:Sora;font-size:20px;font-weight:700;margin:10px 0">${esc(m.text)}</div><div class="mute">${esc(m.meaning)}</div></div>`).join("")}</div>
+  <div class="sec"><h2>AI Mnemonic Generator</h2></div><div class="glass card"><div class="row"><label class="field" style="flex:1">What do you need to remember?<input id="mnIn" value="${esc(t.title)}"></label><select id="mnType" class="btn" aria-label="Mnemonic style" style="align-self:end"><option>Funny</option><option>Story</option><option>Visual</option></select><button class="btn pri" id="mnGo" style="align-self:end">Generate</button></div><div class="ai-out" id="mnOut" style="margin-top:12px"></div>${sample?"":aiUnavailable()}</div>`;
+  $("#mnGo").onclick=async()=>{const o=$("#mnOut");o.innerHTML='<span class="spin"></span>';try{await ask(`Create 3 ${$("#mnType").value.toLowerCase()} mnemonics to help a Pakistani DPT student remember: "${$("#mnIn").value}". For each give the mnemonic, what each letter/part stands for, and a one-line visual image to picture. Keep it accurate and memorable. Plain text, no markdown.`,{onText:({text})=>o.textContent=text});addXP(5)}catch(e){o.textContent=e.message||"Unavailable"}}}
+ else if(tab==="cards"){cardSession(b,t.flashcards.map((c,i)=>({key:id+"#"+i,tid:id,q:c[0],a:c[1]})),t.title)}
+ else if(tab==="mcq"){mcqSession(b,t.mcqs,id,subj,t)}
+ else if(tab==="exam"){b.innerHTML=`<div class="grid g2"><div class="glass card"><h3>Past-paper style questions</h3><ol>${t.past.map(q=>`<li style="margin:8px 0">${esc(q)}</li>`).join("")}</ol></div><div class="glass card"><h3>Exam tips</h3><ul>${t.tips.map(q=>`<li style="margin:8px 0">${esc(q)}</li>`).join("")}</ul></div><div class="glass card"><h3>Viva questions</h3><ul>${t.viva.map(q=>`<li style="margin:8px 0">${esc(q)}</li>`).join("")}</ul><button class="btn pri" id="vivaGo" style="margin-top:8px">Start AI viva simulator</button></div><div class="glass card"><h3>Last-night revision</h3><div class="row" style="margin-top:8px">${t.revision.map(r=>`<span class="chip p">${esc(r)}</span>`).join("")}</div><button class="btn" id="caseGo" style="margin-top:14px">Generate a clinical case</button><div class="ai-out" id="caseOut" style="margin-top:10px"></div></div></div><p class="sample-note">Questions are written in the style of DPT exams; they are not taken from a specific university's papers.</p>`;
+  $("#vivaGo").onclick=()=>{tab="tutor";document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t==="tutor"));renderTab(id,t,subj);setTimeout(()=>{const m=document.querySelector('.modes button[data-m="viva"]');if(m)m.click()},50)};
+  $("#caseGo").onclick=async()=>{const o=$("#caseOut");o.innerHTML='<span class="spin"></span>';try{await ask(`Write a realistic physiotherapy clinical case for a DPT student on "${t.title}": patient profile, history, examination findings, then 3 questions (diagnosis, key assessment, PT plan) followed by model answers under a line "Answers:". Plain text, no markdown.`,{onText:({text})=>o.textContent=text});addXP(5)}catch(e){o.textContent=e.message||"Unavailable"}}}
+ else if(tab==="videos"){const q=encodeURIComponent(t.title);const V=[["Urdu","Urdu explanation",t.title+" in Urdu physiotherapy","Beginner","#7C5CE6"],["English","English lecture",t.title+" physiotherapy lecture","Intermediate","#0EA5C6"],["3D","3D animation",t.title+" 3D animation","All levels","#16A37A"]];
+  b.innerHTML=`<div class="grid g3">${V.map(([l,n,s,lv,c])=>`<a class="glass vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s)}" target="_blank" rel="noopener"><div class="thumb" style="background:linear-gradient(135deg,${c},#071026)"><span class="chip lang" style="background:rgba(255,255,255,.2);color:#fff">${l}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="rgba(255,255,255,.2)"/><path d="M10 8l6 4-6 4z" fill="#fff"/></svg></div><div class="card"><b>${esc(t.title)} — ${n}</b><div class="small mute" style="margin-top:4px">Level: ${lv} · opens curated YouTube results</div></div></a>`).join("")}</div><p class="sample-note">Video cards open YouTube searches. Connect your institution's video library here to show instructor, duration and view counts.</p>`}
+ else if(tab==="tutor"){tutorUI(b,t)}
+}
+function mnArt(i){const a=[`<svg viewBox="0 0 200 70" width="100%" height="70" aria-hidden="true"><circle cx="35" cy="35" r="24" fill="var(--cyanS)"/><path d="M25 30q5-6 10 0M35 30q5-6 10 0M25 44q10 10 20 0" stroke="var(--cyan)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M75 35h110" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/></svg>`,`<svg viewBox="0 0 200 70" width="100%" height="70" aria-hidden="true"><rect x="12" y="12" width="46" height="46" rx="10" fill="var(--purS)"/><path d="M24 26h22M24 35h22M24 44h14" stroke="var(--pur)" stroke-width="3" stroke-linecap="round"/><path d="M75 35h110" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/></svg>`,`<svg viewBox="0 0 200 70" width="100%" height="70" aria-hidden="true"><path d="M14 52q20-40 44 0" stroke="var(--cyan)" stroke-width="4" fill="none"/><circle cx="36" cy="22" r="7" fill="var(--pur)"/><path d="M75 35h110" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 6"/></svg>`];return a[i%3]}
+
+/* ---------- Flashcards with spaced repetition (Leitner) ---------- */
+const BOX=[0,1,3,7,14,30];
+function cardSession(b,cards,title){let i=0,flipped=false;const t0=today();
+ const order=cards.slice().sort((x,y)=>((S.cards[x.key]||{due:""}).due>(S.cards[y.key]||{due:""}).due?1:-1));
+ function draw(){if(!order.length){b.innerHTML=`<div class="glass card empty">No cards here yet.</div>`;return}
+  if(i>=order.length){b.innerHTML=`<div class="glass card empty"><h3>Session complete</h3><p>You reviewed ${order.length} cards. Next reviews are scheduled automatically.</p><button class="btn pri" id="again">Review again</button></div>`;$("#again").onclick=()=>{i=0;draw()};return}
+  const c=order[i],st=S.cards[c.key];
+  b.innerHTML=`<div class="row" style="justify-content:space-between;max-width:560px;margin:0 auto 10px"><span class="small mute">${esc(title)} · card ${i+1} of ${order.length}</span><span class="chip">${st?"Box "+st.box+" · due "+esc(st.due):"New card"}</span></div>
+  <div class="fc ${flipped?"flip":""}" id="fc"><div class="fci"><button class="fcs" aria-label="Show answer"><small>Question</small>${esc(c.q)}</button><div class="fcs b"><small>Answer</small>${esc(c.a)}</div></div></div>
+  <div class="row" style="justify-content:center;margin-top:16px">${flipped?`<button class="btn" data-r="0">Again</button><button class="btn" data-r="1">Good</button><button class="btn pri" data-r="2">Easy</button>`:`<button class="btn pri" id="flip">Show answer</button>`}</div>`;
+  const f=()=>{flipped=true;draw()};const fb=$("#flip");if(fb)fb.onclick=f;b.querySelector(".fcs").onclick=f;
+  b.querySelectorAll("[data-r]").forEach(x=>x.onclick=()=>{const r=+x.dataset.r;const cur=S.cards[c.key]||{box:0};const box=r===0?1:Math.min(5,cur.box+(r===2?2:1));S.cards[c.key]={box,due:addDays(t0,BOX[box])};S.reviews++;i++;flipped=false;addXP(r===0?2:5);draw()})}
+ draw()}
+function vReview(){setNav("home");killViewers();const due=dueCards();view().innerHTML=`<a href="#home" class="small">← Home</a><h1 style="margin:10px 0 18px">Today's review</h1><div id="rv"></div>`;cardSession($("#rv"),due,"All subjects")}
+
+/* ---------- MCQs ---------- */
+function mcqSession(b,list,id,subj,t){let lvl="All",kind="All";
+ function draw(){const L=list.filter(m=>(lvl==="All"||m.l===lvl)&&(kind==="All"||m.k===kind));
+  b.innerHTML=`<div class="row" style="margin-bottom:12px"><div class="modes" role="group" aria-label="Difficulty">${["All","Easy","Medium","Hard"].map(x=>`<button data-l="${x}" class="${lvl===x?"on":""}">${x}</button>`).join("")}</div><div class="modes" role="group" aria-label="Type">${["All","Concept","Clinical","Scenario"].map(x=>`<button data-k="${x}" class="${kind===x?"on":""}">${x}</button>`).join("")}</div></div>
+  <div class="grid" style="gap:14px">${L.map((m,i)=>{const key=id+"#"+list.indexOf(m);return`<div class="glass card mcq" data-key="${key}" data-i="${list.indexOf(m)}"><div class="row small"><span class="chip">${esc(m.l)}</span><span class="chip p">${esc(m.k)}</span></div><p style="font-weight:700;margin:10px 0 4px">${i+1}. ${esc(m.q)}</p>${m.o.map((o,j)=>`<button class="opt" data-j="${j}">${String.fromCharCode(65+j)}. ${esc(o)}</button>`).join("")}<div class="exp" hidden></div></div>`}).join("")||'<div class="glass card empty">No questions match these filters.</div>'}</div>
+  <div class="glass card" style="margin-top:16px"><h3>AI Quiz Generator</h3><p class="small mute">Get 5 fresh questions at the level you choose.</p><div class="row"><select id="qL" class="btn" aria-label="Difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select><button class="btn pri" id="qGo">Generate 5 more MCQs</button><span id="qSt" class="small mute"></span></div>${sample?"":aiUnavailable()}</div>`;
+  b.querySelectorAll("[data-l]").forEach(x=>x.onclick=()=>{lvl=x.dataset.l;draw()});b.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{kind=x.dataset.k;draw()});
+  b.querySelectorAll(".mcq").forEach(card=>{const m=list[+card.dataset.i];card.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{if(card.dataset.ans)return;card.dataset.ans=1;const j=+o.dataset.j,ok=j===m.a;card.querySelectorAll(".opt")[m.a].classList.add("ok");if(!ok)o.classList.add("no");const ex=card.querySelector(".exp");ex.hidden=false;ex.textContent=(ok?"Correct. ":"Not quite. ")+m.e;
+    S.mcq[card.dataset.key]=ok;const sa=S.subjAcc[subj.id]||{c:0,t:0};sa.t++;if(ok)sa.c++;S.subjAcc[subj.id]=sa;addXP(ok?10:2,ok?"Correct answer":"")})});
+  const g=$("#qGo");if(g)g.onclick=async()=>{g.disabled=true;$("#qSt").innerHTML='<span class="spin"></span> Writing questions…';try{const v=await sample.json(`Write 5 ${$("#qL").value} single-best-answer MCQs for DPT students on "${t.title}", mixing concept, clinical and scenario questions. Return ONLY a JSON array of {q, o:[4 options], a:index 0-3, e:short explanation, l:"${$("#qL").value}", k:"Concept"|"Clinical"|"Scenario"}. Must be accurate.`);if(Array.isArray(v)){v.filter(m=>m&&m.q&&Array.isArray(m.o)&&m.o.length===4&&m.a>=0&&m.a<4).forEach(m=>list.push(m));if(t.ai)save();draw();toast("5 new questions added")}}catch(e){$("#qSt").textContent=e.message||"Could not generate";g.disabled=false}}}
+ draw()}
+
+/* ---------- AI Tutor ---------- */
+const MODES={en:["Simple English","Explain simply in clear English, like to a first-year DPT student. Use short paragraphs."],ur:["Urdu","Explain in simple Roman Urdu (Pakistani student-friendly), keeping medical terms in English."],clin:["Clinical","Explain the clinical relevance for a physiotherapist: assessment, presentation, and rehab approach."],exam:["Exam","Explain as an exam answer: definition, key points as numbered lines, a diagram suggestion, and what examiners look for."],vis:["Visual","Explain visually: describe a simple diagram or flowchart in text using arrows (→) and indentation the student can draw."],viva:["Viva simulator","Act as a strict but kind DPT viva examiner. Ask ONE question at a time about the topic, wait for the student's answer, then grade it briefly (score /10), correct mistakes, and ask the next harder question."]};
+function tutorUI(b,t){let mode=S.urdu?"ur":"en";const hist=[];const topic=t?t.title:"";
+ b.innerHTML=`<div class="glass card"><div class="row"><h3 style="flex:1">AI Tutor${topic?" · "+esc(topic):""}</h3>${tts?'<span class="small mute">Tap Listen on an answer for voice</span>':""}</div>
+ <div class="modes" role="group" aria-label="Explanation mode">${Object.entries(MODES).map(([k,[n]])=>`<button data-m="${k}" class="${mode===k?"on":""}">${n}</button>`).join("")}</div>
+ <div class="chat" id="chat" aria-live="polite"><div class="msg a">${topic?`Assalam o Alaikum! Ask me anything about ${esc(topic)} — or tap a quick prompt below.`:"Assalam o Alaikum! Ask me any DPT question — anatomy, physiology, rehab protocols, exam prep."}</div></div>
+ <div class="row" style="margin-top:10px">${["Explain this topic simply","Give me a 2-minute summary","What do examiners ask about this?","Make a clinical scenario"].map(p=>`<button class="btn sm qp">${p}</button>`).join("")}</div>
+ <form class="composer" id="cmp"><label for="ci" style="position:absolute;left:-9999px">Your question</label><textarea id="ci" rows="2" placeholder="Type your question… (English or Urdu)"></textarea><button class="btn pri">Send</button></form>${sample?"":aiUnavailable()}</div>`;
+ const chat=$("#chat");
+ b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{mode=x.dataset.m;b.querySelectorAll("[data-m]").forEach(y=>y.classList.toggle("on",y===x));if(mode==="viva"){hist.length=0;send("Start my viva now.")}});
+ b.querySelectorAll(".qp").forEach(x=>x.onclick=()=>send(x.textContent));
+ $("#cmp").onsubmit=e=>{e.preventDefault();const v=$("#ci").value.trim();if(v){$("#ci").value="";send(v)}};
+ $("#ci").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("#cmp").requestSubmit()}};
+ async function send(q){const u=document.createElement("div");u.className="msg u";u.textContent=q;chat.appendChild(u);const a=document.createElement("div");a.className="msg a";a.innerHTML='<span class="spin"></span>';chat.appendChild(a);chat.scrollTop=chat.scrollHeight;
+  hist.push({role:"user",content:q});
+  const sys=`You are PhysioVerse AI, a warm, accurate tutor for Doctor of Physical Therapy students in Pakistan.${topic?" Current topic: "+topic+".":""} Mode: ${MODES[mode][1]} Keep answers under 220 words unless asked for more. Plain text only, no markdown symbols (#, **). If unsure, say so.`;
+  const msgs=hist.map((m,i)=>i===0?{role:"user",content:sys+"\n\nStudent: "+m.content}:m);
+  try{const r=await ask(msgs,{cache:false,onText:({text})=>{a.textContent=text;chat.scrollTop=chat.scrollHeight}});a.textContent=r.text;hist.push({role:"assistant",content:r.text});S.tutorAsks++;addXP(3);
+   if(tts){const sb=document.createElement("button");sb.className="btn sm";sb.style.marginTop="8px";sb.textContent="Listen";sb.onclick=()=>tts.speak(r.text.slice(0,2000)).catch(()=>{});a.appendChild(document.createElement("br"));a.appendChild(sb)}}
+  catch(e){a.textContent=e&&e.code==="rate_limited"?"Too many questions at once — wait a moment and try again.":(e&&e.message)||"The tutor is unavailable right now.";hist.pop()}}}
+function vTutor(){setNav("tutor");killViewers();view().innerHTML=`<h1 style="margin-bottom:14px">AI Tutor</h1><div id="tb"></div>`;tutorUI($("#tb"),null)}
+
+/* ---------- 3D Lab ---------- */
+function vLab(){setNav("lab");killViewers();const keys=Object.keys(MODELS);let cur=S.labModel||"arm";
+ view().innerHTML=`<h1>3D Lab</h1><p class="mute" style="margin:8px 0 16px">Rotate, zoom, isolate structures, hide layers and run animations. Physiology and biomechanics animations included.</p>
+ <div class="tabs" role="tablist">${keys.map(k=>`<button role="tab" data-k="${k}" class="${k===cur?"on":""}" aria-selected="${k===cur}">${MODELS[k]}</button>`).join("")}<button role="tab" data-k="nerve">Nerve Conduction</button><button role="tab" data-k="gait">Gait Cycle</button></div>
+ <div id="labBody"></div>`;
+ const go=k=>{cur=k;S.labModel=MODELS[k]?k:S.labModel;save();document.querySelectorAll(".tabs button").forEach(b=>{b.classList.toggle("on",b.dataset.k===k);b.setAttribute("aria-selected",b.dataset.k===k)});killViewers();stopAnim();const lb=$("#labBody");
+  if(k==="nerve"){S.seen3d.nerve=1;lb.innerHTML=nerveHTML();runNerve()}else if(k==="gait"){S.seen3d.gait=1;lb.innerHTML=gaitHTML();runGait()}else{lb.innerHTML=`<div class="fig3" id="lab3" style="height:clamp(400px,66vh,680px)"></div>`;viewer($("#lab3"),k)}checkBadges()};
+ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>go(b.dataset.k));go(cur)}
+let animRaf=0;function stopAnim(){cancelAnimationFrame(animRaf)}
+function nerveHTML(){return`<div class="glass card"><div class="row"><h3 style="flex:1">Saltatory conduction along a myelinated axon</h3><label class="row small"><input type="checkbox" id="myel" checked> Myelinated</label></div>
+ <svg id="nsvg" viewBox="0 0 800 220" width="100%" role="img" aria-label="Animated action potential travelling along an axon"><rect x="20" y="96" width="760" height="28" rx="14" fill="var(--line)"/><g id="myelin">${Array.from({length:7},(_,i)=>`<rect x="${40+i*106}" y="86" width="88" height="48" rx="20" fill="var(--purS)" stroke="var(--pur)"/>`).join("")}</g><circle id="ap" cx="30" cy="110" r="14" fill="var(--cyan)"/><text x="400" y="190" text-anchor="middle" fill="currentColor" font-size="15" id="ntext">Action potential jumps node to node (nodes of Ranvier)</text><text x="30" y="60" fill="currentColor" font-size="13" opacity=".7">Dendrite / soma</text><text x="770" y="60" text-anchor="end" fill="currentColor" font-size="13" opacity=".7">Axon terminal</text></svg>
+ <p class="mute small">Myelin forces depolarisation to occur only at nodes of Ranvier, so the impulse "jumps" — up to ~120 m/s in large myelinated fibres vs ~0.5–2 m/s in unmyelinated C fibres. Demyelination (e.g. multiple sclerosis, Guillain–Barré) slows or blocks conduction.</p></div>`}
+function runNerve(){const ap=$("#ap");let x=30,last=performance.now();const nodes=Array.from({length:8},(_,i)=>34+i*106);let ni=0,hold=0;
+ const step=now=>{animRaf=requestAnimationFrame(step);const dt=(now-last)/1000;last=now;const my=$("#myel");if(!my)return;$("#myelin").style.display=my.checked?"":"none";
+  if(my.checked){hold+=dt;if(hold>.35){hold=0;ni=(ni+1)%nodes.length;x=nodes[ni]}$("#ntext").textContent="Saltatory: depolarisation only at the nodes of Ranvier → fast"}
+  else{x+=dt*90;if(x>770)x=30;$("#ntext").textContent="Continuous conduction: every patch of membrane depolarises → slow"}ap.setAttribute("cx",x)};animRaf=requestAnimationFrame(step)}
+function gaitHTML(){return`<div class="glass card"><div class="row"><h3 style="flex:1">Gait cycle — one stride of the right leg (cyan)</h3><span class="chip" id="gphase">Initial contact</span></div>
+ <svg id="gsvg" viewBox="0 0 600 340" width="100%" role="img" aria-label="Animated walking stick figure showing gait phases"><line x1="0" y1="310" x2="600" y2="310" stroke="var(--line)" stroke-width="3"/><g id="fig"></g></svg>
+ <div class="bar" style="margin-top:8px"><i id="gbar" style="width:0%"></i></div><div class="row small mute" style="justify-content:space-between;margin-top:4px"><span>Stance phase · 60%</span><span>Swing phase · 40%</span></div>
+ <p class="small mute" style="margin-top:10px">Stance: initial contact → loading response → mid-stance → terminal stance → pre-swing. Swing: initial swing → mid-swing → terminal swing. Hamstrings work eccentrically in terminal swing; quadriceps eccentrically in loading response.</p></div>`}
+function runGait(){const fig=$("#fig");const ph=[[0,"Initial contact"],[.02,"Loading response"],[.12,"Mid-stance"],[.31,"Terminal stance"],[.5,"Pre-swing"],[.62,"Initial swing"],[.75,"Mid-swing"],[.87,"Terminal swing"]];
+ const hip=p=>20*Math.cos(2*Math.PI*p)+5,knee=p=>{const s=5+15*Math.exp(-((p-.15)**2)/.004)+55*Math.exp(-((p-.72)**2)/.012);return s};
+ const leg=(hx,hy,p,col)=>{const h=hip(p)*Math.PI/180,k=knee(p)*Math.PI/180;const kx=hx+90*Math.sin(h),ky=hy+90*Math.cos(h);const ax=kx+90*Math.sin(h-k),ay=ky+90*Math.cos(h-k);return`<polyline points="${hx},${hy} ${kx.toFixed(1)},${ky.toFixed(1)} ${ax.toFixed(1)},${ay.toFixed(1)} ${(ax+26).toFixed(1)},${ay.toFixed(1)}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="6" fill="${col}"/>`};
+ const t0=performance.now();const step=now=>{animRaf=requestAnimationFrame(step);const p=(Math.max(0,now-t0)/2400)%1;if(!$("#fig"))return;
+  const hy=130-4*Math.cos(4*Math.PI*p);fig.innerHTML=`<line x1="300" y1="${hy}" x2="300" y2="${hy-80}" stroke="currentColor" stroke-width="9" stroke-linecap="round"/><circle cx="300" cy="${hy-102}" r="20" fill="none" stroke="currentColor" stroke-width="7"/>${leg(300,hy,(p+.5)%1,"var(--mute)")}${leg(300,hy,p,"var(--cyan)")}`;
+  const cur=ph.filter(x=>p>=x[0]).pop();$("#gphase").textContent=cur[1];$("#gbar").style.width=(p*100).toFixed(1)+"%";$("#gbar").style.background=p<.6?"var(--cyan)":"var(--pur)"};animRaf=requestAnimationFrame(step)}
+
+/* ---------- Exam Survival ---------- */
+function vExam(){setNav("exam");killViewers();const all=Object.entries(T).map(([id,t])=>({id,t})).concat(Object.entries(S.aiTopics).map(([id,t])=>({id,t})));
+ view().innerHTML=`<span class="chip p">Exam survival mode</span><h1 style="margin:10px 0 6px">Everything you need the night before.</h1><p class="mute">High-yield concepts, commonly asked questions, one-page notes and viva tricks — from every lesson you have.</p>
+ <div class="grid g3" style="margin-top:16px">
+  <div class="glass card"><h3>Commonly asked questions</h3><ol>${all.flatMap(x=>x.t.past.slice(0,1).map(q=>`<li style="margin:8px 0">${esc(q)} <a href="#topic-${x.id}" class="small">open</a></li>`)).join("")}</ol></div>
+  <div class="glass card"><h3>High-yield concepts</h3><div class="row" style="margin-top:8px">${all.flatMap(x=>x.t.revision.slice(0,3)).map(r=>`<span class="chip">${esc(r)}</span>`).join("")}</div></div>
+  <div class="glass card"><h3>Viva tricks</h3><ul><li>Start every answer with a one-line definition.</li><li>Give one clinical example for every structure.</li><li>Say "I'm not sure, but I think…" rather than guessing silently.</li><li>Draw in the air or on paper — examiners love diagrams.</li><li>Link anatomy → function → lesion → PT management.</li></ul></div>
+ </div>
+ <div class="sec"><h2>Last-night revision: one-page notes</h2></div>
+ <div class="grid g2">${all.map(x=>`<div class="glass card"><div class="row"><h3 style="flex:1">${esc(x.t.title)}</h3><a class="btn sm" href="#topic-${x.id}">Study</a></div><p style="margin:8px 0;font-weight:600">${esc(x.t.oneLine)}</p><ul class="small">${x.t.notes.slice(0,4).map(n=>`<li>${esc(n)}</li>`).join("")}</ul><div class="row">${x.t.mnemonics.slice(0,1).map(m=>`<span class="chip p">${esc(m.text)}</span>`).join("")}</div></div>`).join("")}</div>
+ <div class="sec"><h2>AI one-page notes for any subject</h2></div>
+ <div class="glass card"><div class="row"><select id="exS" class="btn" aria-label="Subject">${SUBJECTS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select><button class="btn pri" id="exGo">Generate one-page notes</button></div><div class="ai-out" id="exOut" style="margin-top:12px"></div>${sample?"":aiUnavailable()}</div>
+ <p class="sample-note">"Commonly asked" questions follow typical DPT exam patterns; they are not drawn from a specific university's papers.</p>`;
+ $("#exGo").onclick=async()=>{const s=SUBJECTS.find(x=>x.id===$("#exS").value);const o=$("#exOut");o.innerHTML='<span class="spin"></span>';try{await ask(`Write one-page last-night revision notes for the DPT subject "${s.name}" covering: ${s.topics.join(", ")}. For each topic: one-line definition, 3 must-know points, 1 mnemonic, 1 likely exam question. End with 5 viva tricks. Plain text with short lines, no markdown symbols.`,{onText:({text})=>o.textContent=text});addXP(10,"Notes generated")}catch(e){o.textContent=e.message||"Unavailable"}}}
+
+/* ---------- Ranks ---------- */
+async function vRanks(){setNav("ranks");killViewers();
+ view().innerHTML=`<h1>Achievements & leaderboard</h1><div class="grid g4" style="margin-top:16px"><div class="glass card stat"><b>${level().n}</b><span>level</span></div><div class="glass card stat"><b>${S.xp}</b><span>total XP</span></div><div class="glass card stat"><b>${Object.keys(S.badges).length}/${BADGES.length}</b><span>badges</span></div><div class="glass card stat"><b>${S.reviews}</b><span>cards reviewed</span></div></div>
+ <div class="sec"><h2>Badges</h2></div><div class="grid g3">${BADGES.map(badgeHTML).join("")}</div>
+ <div class="sec"><h2>Leaderboard</h2></div><div class="glass card" id="lb"><span class="spin"></span> Loading…</div>
+ <div class="glass card small mute" style="margin-top:16px">How XP works: +50 complete a topic · +10 correct MCQ · +5 flashcard (Good/Easy) · +3 tutor question · +15 AI lesson. Levels every 500 XP. Your streak grows each day you earn XP.</div>`;
+ const el=$("#lb");if(!db){el.innerHTML=`<p class="mute">The shared leaderboard appears when PhysioVerse is opened on claude.ai by signed-in classmates. Your own XP is saved on this device.</p>`;return}
+ try{const snap=await db.collection("leaderboard").orderBy("xp","desc").limit(20).get();const rows=(snap.docs||snap||[]).map(d=>({id:d.id,...(typeof d.data==="function"?d.data():(d.data||d))}));
+  const ps=userCap?await userCap.profiles(rows.map(r=>r.id)):{};
+  el.innerHTML=rows.length?`<div class="scroll"><table class="lb"><thead><tr><th>#</th><th>Student</th><th>Level</th><th>Streak</th><th style="text-align:right">XP</th></tr></thead><tbody>${rows.map((r,i)=>`<tr${r.id===uid?' style="background:var(--cyanS)"':""}><td>${i+1}</td><td>${esc((ps[r.id]&&ps[r.id].name)||"Student")}${r.id===uid?" (you)":""}</td><td>${esc(r.level)}</td><td>${esc(r.streak)}</td><td class="n">${esc(r.xp)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">No one on the board yet — earn some XP to be first.</p>`}
+ catch(e){el.innerHTML=`<p class="mute">Leaderboard is unavailable right now.</p>`}}
+
+/* ======================= SEARCH ======================= */
+const allTopics=()=>{const out=[];SUBJECTS.forEach(s=>s.topics.forEach(t=>out.push({t,s,id:topicIdFor(t)})));return out};
+$("#q").addEventListener("input",e=>{const v=e.target.value.trim().toLowerCase(),r=$("#sres");if(!v){r.hidden=true;return}
+ const hits=allTopics().filter(x=>x.t.toLowerCase().includes(v)||x.s.name.toLowerCase().includes(v)).slice(0,10);
+ r.innerHTML=hits.length?hits.map(h=>`<a href="#topic-${h.id}"><b>${esc(h.t)}</b><div class="small mute">${esc(h.s.name)}${getTopic(h.id)?"":" · generate with AI"}</div></a>`).join(""):`<div class="empty small">No match. Open a subject to add this topic and generate it with AI.</div>`;r.hidden=false});
+$("#q").addEventListener("blur",()=>setTimeout(()=>$("#sres").hidden=true,200));
+$("#lgEn").onclick=()=>{S.urdu=false;save();paintTop();route()};
+$("#lgUr").onclick=()=>{S.urdu=true;checkBadges();save();paintTop();route()};
+
+/* ======================= ROUTER ======================= */
+function route(){stopAnim();killViewers();const h=location.hash.slice(1)||"home";$("#q").value="";$("#sres").hidden=true;
+ if(h.startsWith("topic-"))vTopic(h.slice(6));else if(h.startsWith("subject-"))vSubject(h.slice(8));
+ else({home:vHome,subjects:vSubjects,lab:vLab,exam:vExam,tutor:vTutor,ranks:vRanks,review:vReview}[h]||vHome)();
+ window.scrollTo(0,0)}
+window.addEventListener("hashchange",()=>{if(!location.hash.startsWith("#topic-"))tab="learn";route()});
+paintTop();route();
+
+/* ======================= CAPABILITIES ======================= */
+(async()=>{try{if(!window.claude||!claude.use)return;
+ claude.use("sample").then(s=>{if(s){sample=s;route()}});
+ claude.use("tts").then(x=>{tts=x});
+ const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);userCap=u;
+ if(d&&u){db=d;const me=await u.id();uid=me;
+  try{const doc=await db.doc("data/users/"+uid+"/state").get();const data=doc&&(typeof doc.data==="function"?doc.data():(doc.data||doc));if(data&&data.json){const remote=JSON.parse(data.json);if((remote.xp||0)>=(S.xp||0)){S=Object.assign({},blank,remote);try{localStorage.setItem("pv-state",JSON.stringify(S))}catch(e){}paintTop();route()}else save()}else save()}catch(e){}}
+}catch(e){}})();
+}
+</script>
+</body>
+</html>

@@ -805,24 +805,62 @@ function play(host,qs,o){o=Object.assign({perQ:20,lives:0,bot:false,adaptive:fal
   $("#again").onclick=()=>play(host,o.adaptive?qs:shuffle(qs.slice()),o)}
  show()}
 
+/* ---------- Free offline tutor (no API) ---------- */
+const STOP=new Set("a an the is are was of to in on for and or what why how which who when where does do did explain tell me about define describe give list name with by from it its this that be can kya hai hain ka ki ke ko se mein me aur batao bataen samjhao please simple simply summary".split(" "));
+const toks=s=>(s||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+function lessonText(L){return[L.title,L.oneLine,L.quick,(L.notes||[]).join(" "),(L.flashcards||[]).map(c=>c.join(" ")).join(" "),(L.revision||[]).join(" "),L.clinical?Object.values(L.clinical).join(" "):""].join(" ").toLowerCase()}
+const SOFT=new Set("test tests special injury injuries syndrome management rehab rehabilitation exercise exercises treatment assessment disorder disorders disease anatomy basics introduction physiotherapy therapy physical clinical care".split(" "));let LIDX=null;function lidx(){if(LIDX&&LIDX.n===Object.keys(T).length)return LIDX;const items=Object.entries(T).filter(([k,L])=>L&&L.title).map(([k,L])=>{const wc={};toks(lessonText(L)).forEach(w=>wc[w]=(wc[w]||0)+1);return{k,L,tt:toks(L.title),wc}});LIDX={n:Object.keys(T).length,items};return LIDX}
+function findLessons(q,n=3){const w=toks(q);if(!w.length)return[];const ql=q.toLowerCase(),items=lidx().items;const idf={};w.forEach(x=>{const df=items.filter(it=>it.wc[x]).length;idf[x]=Math.log(1+items.length/(1+df))});return items.map(it=>{let sc=0;if(ql.includes(it.L.title.toLowerCase()))sc+=40;w.forEach(x=>{const f=idf[x];if(it.tt.includes(x))sc+=(SOFT.has(x)?1.5:6)*f;else if(it.tt.some(t=>t.startsWith(x)||x.startsWith(t)&&t.length>3))sc+=3*f;const m=it.wc[x]||0;sc+=Math.min(m,4)*f*.6})
+ ;return{...it,sc}}).filter(x=>x.sc>5).sort((a,b)=>b.sc-a.sc).slice(0,n)}
+function bestCard(q,L){const w=toks(q);let best=null,bs=0;(L.flashcards||[]).forEach(c=>{const ct=toks(c[0]);const sc=w.filter(x=>ct.includes(x)).length/Math.max(3,ct.length);if(sc>bs){bs=sc;best=c}});return bs>=.34?best:null}
+const pick=a=>a&&a.length?a[Math.floor(Math.random()*a.length)]:"";
+function offlineAnswer(q,topicKey,mode){const ql=q.toLowerCase();let L=topicKey&&T[topicKey];const hits=findLessons(q,4);
+ const generic=/explain this simply|2-minute summary|what do examiners ask|make a clinical scenario|explain the practical/i.test(q);
+ if(!L||(!generic&&hits[0]&&hits[0].sc>=20&&hits[0].k!==topicKey&&!ql.includes((L.title||"").toLowerCase())))L=hits[0]?hits[0].L:L;
+ if(!L)return{text:"Mujhe is sawal ka lesson nahi mila. Topic ka naam likh kar poochein (jaise \"ACL injury special tests\" ya \"Erb's palsy kya hai\"), ya search bar istemal karein.",rel:[]};
+ const out=[],c=L.clinical||{},roman=mode==="roman"||mode==="urdu"||mode==="hindi";
+ const card=bestCard(q,L);if(card&&!generic)out.push("Answer: "+card[1]+".","Context: "+L.oneLine);
+ if(/simpl|easy|asan|asaan|beginner/.test(ql)||mode==="beg"){out.push(L.oneLine,L.urdu||"");}
+ else if(/summary|summar|khulasa|revis|2-minute/.test(ql)){out.push(L.quick,"Key points: "+(L.revision||L.notes||[]).join("; ")+".")}
+ else if(/exam|viva|examiner|paper|marks|long q|short q/.test(ql)||mode==="exam"){out.push("Long questions: "+(L.past||[]).join(" | "),"Short questions: "+(L.short||[]).join(" | "),"Viva: "+(L.viva||[]).join(" | "),"Exam tips: "+(L.tips||[]).join("; "))}
+ else if(/scenario|case|clinical|patient|mareez/.test(ql)||mode==="clin"){const m=pick((L.mcqs||[]).filter(x=>/^A |^An |patient|year/i.test(x.q))||L.mcqs)||pick(L.mcqs);
+  out.push("Clinical scenario: "+(c.presentation||"")+".","Problem: "+(c.issue||"")+".","Physio approach: "+(c.rehab||""));if(m)out.push("Try this: "+m.q+" ("+m.o.map((o,i)=>"ABCD"[i]+") "+o).join("  ")+")  Answer: "+"ABCD"[m.a]+". "+m.e)}
+ else if(/practical|steps|procedure|how to|treat|rehab|management/.test(ql)){out.push("Sequence: "+(L.flow||[]).join(" → ")+".","In practice: "+(c.rehab||""),"Key notes: "+(L.notes||[]).slice(0,4).join("; ")+".")}
+ else if(/mnemonic|yaad|remember|memor/.test(ql)){out.push((L.mnemonics||[]).map(m=>m.text+" = "+m.meaning).join("\n"))}
+ else if(/mcq|quiz|test me/.test(ql)){const m=pick(L.mcqs);if(m)out.push(m.q+"\n"+m.o.map((o,i)=>"ABCD"[i]+") "+o).join("\n")+"\n\nAnswer: "+"ABCD"[m.a]+". "+m.e)}
+ else if(!card){out.push(L.oneLine,L.quick,"Key points: "+(L.notes||[]).slice(0,4).join("; ")+".")}
+ if(roman&&L.urdu&&!out.includes(L.urdu))out.push("Roman Urdu: "+L.urdu);
+ const rel=hits.filter(h=>h.L!==L).slice(0,3).map(h=>h.k);
+ return{text:"📘 "+L.title+"\n\n"+out.filter(Boolean).join("\n\n"),rel,key:Object.keys(T).find(k=>T[k]===L)}}
+function offlineViva(st,ans){const L=st.L;let fb="";if(st.cur&&ans){const exp=toks(st.cur[1]),got=toks(ans);const hit=exp.filter(x=>got.some(g=>g===x||g.startsWith(x.slice(0,5)))).length;const sc=Math.round(10*hit/Math.max(1,Math.min(exp.length,6)));const g=Math.min(10,sc);
+  fb=`Score: ${g}/10. ${g>=8?"Excellent!":g>=5?"Good, but add more detail.":"Needs work."}\nModel answer: ${st.cur[1]}\n\n`;st.total+=g;st.n++}
+ const pool=[...(L.flashcards||[]),...(L.mcqs||[]).map(m=>[m.q.replace(/:$/,"?"),m.o[m.a]+". "+m.e])].filter(c=>!st.asked.includes(c[0]));
+ if(!pool.length||st.n>=6)return fb+`Viva finished. Average ${st.n?Math.round(st.total/st.n):0}/10. Tap Viva again for a new round.`;
+ st.cur=pick(pool);st.asked.push(st.cur[0]);return fb+`Question ${st.n+1} (${L.title}): ${st.cur[0]}`}
 /* ---------- AI tutor ---------- */
 const PERSONAS={prof:["Professor","a distinguished physiotherapy professor"],ther:["Therapist","an experienced clinical physiotherapist"],ment:["Mentor","a warm senior mentor"],coach:["Exam Coach","a sharp exam coach focused on scoring marks"],clin:["Clinical Trainer","a clinical trainer who teaches assessment and treatment skills"],res:["Research Supervisor","a research supervisor who explains evidence levels and study designs"]};
 const MODES={beg:["Beginner","Explain for a first-year student with one everyday analogy."],norm:["Normal","Clear, complete, well-structured explanation."],exam:["Exam","Exam-answer format: definition, numbered key points, a diagram suggestion, what examiners want."],clin:["Clinical","Focus on assessment, presentation, special tests and the rehab approach."],res:["Research","Mention study types, evidence levels and guideline recommendations; say when evidence is uncertain; never invent citations."],hindi:["हिंदी","Answer in easy Hindi (Devanagari script); keep medical terms in English."],urdu:["اردو","Answer in easy Urdu script; keep medical terms in English."],roman:["Roman Urdu","Answer in simple Roman Urdu; keep medical terms in English."],viva:["Viva simulator","Act as a viva examiner: ask ONE question at a time, wait for the answer, grade it out of 10, correct mistakes, then ask a harder one."]};
-function tutorUI(b,t){let per="prof",mode=S.lang==="hindi"?"hindi":S.lang==="urdu"?"urdu":S.lang==="roman"?"roman":"norm";const hist=[],topic=t?t.title:"";
+function tutorUI(b,t){let viva=null,per="prof",mode=S.lang==="hindi"?"hindi":S.lang==="urdu"?"urdu":S.lang==="roman"?"roman":"norm";const hist=[],topic=t?t.title:"";
  b.innerHTML=`<div class="glass card"><div class="row"><h3 style="flex:1">AI Professor${topic?" · "+esc(topic):""}</h3>${tts?'<span class="small mute">Voice tutor: tap Listen on any answer</span>':""}</div>
  <div class="small mute" style="margin-top:8px">Persona</div><div class="modes" id="per">${Object.entries(PERSONAS).map(([k,[n]])=>`<button data-p="${k}" class="${per===k?"on":""}">${n}</button>`).join("")}</div>
  <div class="small mute">Mode</div><div class="modes" id="mod">${Object.entries(MODES).map(([k,[n]])=>`<button data-m="${k}" class="${mode===k?"on":""}">${n}</button>`).join("")}</div>
  <div class="chat" id="chat" aria-live="polite"><div class="msg a">${topic?`Assalam o Alaikum! Ask me anything about ${esc(topic)}, or tap a quick prompt.`:"Assalam o Alaikum! Ask any DPT question: anatomy, physiology, special tests, rehab protocols, radiology, research or exam prep."}</div></div>
  <div class="row" style="margin-top:10px">${["Explain this simply","2-minute summary","What do examiners ask?","Make a clinical scenario","Explain the practical"].map(p=>`<button class="btn sm qp">${p}</button>`).join("")}</div>
- <form class="composer" id="cmp"><label for="ci" style="position:absolute;left:-9999px">Your question</label><textarea id="ci" rows="2" placeholder="Type your question in English, Urdu or Hindi…"></textarea><button class="btn pri">Send</button></form>${aiReady()?"":aiUnavailable()}</div>`;
+ ${aiReady()?"":'<p class="small" style="margin-top:8px">🟢 <b>Free offline tutor</b>: answers come from the 329 built-in lessons. No key, no cost, works offline. Try "ACL special tests", "mnemonic for brachial plexus", "make a clinical scenario" or the Viva mode.</p>'}<form class="composer" id="cmp"><label for="ci" style="position:absolute;left:-9999px">Your question</label><textarea id="ci" rows="2" placeholder="Type your question in English, Urdu or Hindi…"></textarea><button class="btn pri">Send</button></form></div>`;
  const chat=b.querySelector("#chat");
  b.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{per=x.dataset.p;b.querySelectorAll("[data-p]").forEach(y=>y.classList.toggle("on",y===x))});
- b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{mode=x.dataset.m;b.querySelectorAll("[data-m]").forEach(y=>y.classList.toggle("on",y===x));if(mode==="viva"){hist.length=0;send("Start my viva now"+(topic?" on "+topic:"")+".")}});
+ b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{mode=x.dataset.m;b.querySelectorAll("[data-m]").forEach(y=>y.classList.toggle("on",y===x));if(mode==="viva"){hist.length=0;viva=null;send("Start my viva now"+(topic?" on "+topic:"")+".")}});
  b.querySelectorAll(".qp").forEach(x=>x.onclick=()=>send(x.textContent+(topic?" ("+topic+")":"")));
  b.querySelector("#cmp").onsubmit=e=>{e.preventDefault();const v=b.querySelector("#ci").value.trim();if(v){b.querySelector("#ci").value="";send(v)}};
  b.querySelector("#ci").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();b.querySelector("#cmp").requestSubmit()}};
  async function send(q){const u=document.createElement("div");u.className="msg u";u.textContent=q;chat.appendChild(u);const a=document.createElement("div");a.className="msg a"+(mode==="urdu"?" ur":mode==="hindi"?" hi":"");a.innerHTML='<span class="spin"></span>';chat.appendChild(a);chat.scrollTop=chat.scrollHeight;
-  if(!aiReady()){a.innerHTML=aiUnavailable();return}
+  if(!aiReady()){const tk=t?Object.keys(T).find(k=>T[k]===t):"";let txt,rel=[],k2;
+   if(mode==="viva"){if(!viva&&!t&&/^Start my viva/.test(q)){viva={wait:1};txt="Viva mode on. Kis topic ka viva dena hai? Topic ka naam likhein (jaise \"ACL Injury\" ya \"Brachial Plexus\")."}
+    else if(!viva||viva.wait||/^Start my viva/.test(q)){const L=t||((findLessons(q,1)[0]||{}).L);if(!L){txt="Ye topic nahi mila. Doosra naam likhein.";viva={wait:1}}else{viva={L,asked:[],n:0,total:0,cur:null};txt="Offline viva on "+L.title+" (6 questions). Apne lafzon mein jawab likhein.\n\n"+offlineViva(viva,"")}}else txt=offlineViva(viva,q)}
+   else{const r=offlineAnswer(q,tk,mode);txt=r.text;rel=r.rel;k2=r.key}
+   a.textContent=txt;if(k2&&!t){const l=document.createElement("div");l.innerHTML=`<a class="btn sm" style="margin-top:8px" href="#topic-${k2}">Open full lesson</a>`;a.appendChild(l)}
+   if(rel.length){const d=document.createElement("div");d.className="small";d.style.marginTop="8px";d.innerHTML="Related: "+rel.map(k=>`<a href="#topic-${k}">${esc(T[k].title)}</a>`).join(" · ");a.appendChild(d)}
+   S.tutorAsks++;addXP(3);chat.scrollTop=chat.scrollHeight;return}
   hist.push({role:"user",content:q});const sys=`You are DPT Visual Academy's AI tutor, acting as ${PERSONAS[per][1]}, teaching Doctor of Physical Therapy students in Pakistan.${topic?" Current topic: "+topic+".":""} Mode: ${MODES[mode][1]} Keep answers under 230 words unless asked for more. Plain text only, no markdown symbols. If unsure, say so.`;
   const msgs=hist.map((m,i)=>i===0?{role:"user",content:sys+"\n\nStudent: "+m.content}:m);
   try{const r=await ask(msgs,{cache:false,onText:({text})=>{a.textContent=text;chat.scrollTop=chat.scrollHeight}});a.textContent=r.text;hist.push({role:"assistant",content:r.text});S.tutorAsks++;addXP(3);

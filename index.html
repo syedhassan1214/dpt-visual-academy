@@ -674,6 +674,11 @@ select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(
 .hx-badge{animation-delay:.1s}.hx-sub{animation-delay:.75s}.hx-cta{animation-delay:.9s}.hx-meta{animation-delay:1.05s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 
+
+/* Reduced motion: never leave entrance-animated content hidden */
+html.rm .hx-sub,html.rm .hx-cta,html.rm .hx-meta,html.rm .hx-badge,html.rm .hx h1 .w,html.rm .rv{opacity:1!important;transform:none!important;filter:none!important}
+html.rm .dr *,html.rm .draw path.ln{stroke-dashoffset:0!important}
+@media (prefers-reduced-motion:reduce){.hx-sub,.hx-cta,.hx-meta,.hx-badge,.hx h1 .w,.rv{opacity:1!important;transform:none!important;filter:none!important}.dr *,.draw path.ln{stroke-dashoffset:0!important}}
 /* ---------- Dashboard ---------- */
 .os-head{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:24px 0 26px}
 .os-head h1{font-size:clamp(34px,4.4vw,58px);letter-spacing:-.045em}@media(max-width:760px){.os-head{flex-direction:column;align-items:flex-start}.os-head>div{width:100%}}

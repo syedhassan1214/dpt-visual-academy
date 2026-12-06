@@ -966,7 +966,7 @@ const CLOUD={on:!IN_CLAUDE,until:0,
    if(r.status===402||r.status===429){let t="";try{t=await r.text()}catch(e){}const m=t.match(/wait (\d+) second/i)||t.match(/every (\d+) second/i);this.until=Date.now()+((m?+m[1]:45)+1)*1000;continue}
    if(!r.ok)throw{status:r.status};let j;try{j=await r.json()}catch(e){throw{bad:true}}
    const c=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!c||!String(c).trim())throw{empty:true};
-   this.until=Date.now()+46000;return String(c)}
+   this.until=Date.now()+46000;return String(c).replace(/\*\*(.+?)\*\*/g,"$1").replace(/__(.+?)__/g,"$1").replace(/^#{1,6}\s*/gm,"").replace(/^\s*\*\s+/gm,"• ").replace(/^\s*-\s+/gm,"• ").trim()}
   throw{rate:true}}};
 function genReady(){return!!sample||(CLOUD.on&&navigator.onLine!==false)}
 async function ask(input,opts={}){

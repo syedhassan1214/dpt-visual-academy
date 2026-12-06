@@ -4,221 +4,623 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DPT Visual Academy</title>
-<meta name="description" content="Visual-first, AI-powered learning for the full Doctor of Physical Therapy curriculum: 3D anatomy, simulators, Urdu, Hindi and English explanations.">
-<meta name="theme-color" content="#071026">
+<meta name="description" content="DPT Visual Academy: the complete Doctor of Physical Therapy curriculum as a free, visual learning platform — 3D anatomy, 390+ lessons, clinical cases, OSCE stations, mock papers and an offline AI tutor. Designed & developed by Syed Hassan.">
+<meta name="author" content="Syed Hassan">
+<meta property="og:title" content="DPT Visual Academy">
+<meta property="og:description" content="Master the human body. Then learn to heal it. Free visual DPT learning platform.">
+<meta name="theme-color" content="#05060A">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: calm, clinical, encouraging — a study companion, not a toy.
-   IDEA: a night-time anatomy lab: dark glass panels over a deep blue bench, specimens lit in cyan.
-   PICTURE: live 3D specimens (three.js) sit at the heart of every topic and the lab.
-   COLOUR & TYPE: deep blue ground, medical cyan lead, one purple accent; Sora headings, Manrope body.
-   LAYOUT: app shell — side rail + content; rail becomes a bottom bar on phones. */
-:root{color-scheme:light dark;
---bg:light-dark(#EEF3FA,#071026);--bg2:light-dark(#E2EAF5,#0B1736);
---panel:light-dark(rgba(255,255,255,.78),rgba(18,32,68,.62));--panel2:light-dark(#fff,#13234A);
---line:light-dark(rgba(11,30,70,.12),rgba(140,180,255,.14));
---ink:light-dark(#0B1A3A,#E8F0FF);--mute:light-dark(#4A5A7A,#9DB0D6);
---cyan:light-dark(#0786A3,#2DD4F0);--cyanS:light-dark(rgba(7,134,163,.12),rgba(45,212,240,.13));
---pur:light-dark(#6D3FE0,#A78BFA);--purS:light-dark(rgba(109,63,224,.12),rgba(167,139,250,.15));
---ok:light-dark(#0E8A55,#34D399);--bad:light-dark(#C2361F,#F87171);--warn:light-dark(#A15C00,#FBBF24);
---sh:light-dark(0 8px 30px rgba(20,40,90,.10),0 10px 40px rgba(0,0,0,.35))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* =====================================================================
+   DPT VISUAL ACADEMY — Design System v2 ("Clinical Luminance")
+   Direction: a precision instrument for learning medicine. Graphite night,
+   luminous spectral accents (sky → iris → rose), editorial serif moments,
+   mono micro-labels. Light mode: porcelain paper with ink.
+   Type: Inter Tight (display) · Inter (UI) · Instrument Serif (editorial) · JetBrains Mono (labels)
+   Spacing: 4-pt scale. Radius: 10 / 16 / 24 / 32. Container 1240.
+   ===================================================================== */
+:root{color-scheme:dark;
+--bg:#05060A;--bg2:#0A0C12;--bg3:#10131B;
+--panel:rgba(255,255,255,.035);--panel2:#0D1017;--panel3:#131722;
+--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
+--ink:#EDEFF5;--ink2:#C9CEDA;--mute:#8A90A2;--faint:#5C6274;
+--cyan:#4FD1FF;--pur:#8B7CFF;--rose:#FF6FB5;--lime:#B5F36B;--amber:#FFB547;
+--cyanS:rgba(79,209,255,.12);--purS:rgba(139,124,255,.14);--roseS:rgba(255,111,181,.12);
+--ok:#3DDC97;--bad:#FF6B6B;--warn:#FFB547;
+--grad:linear-gradient(110deg,#4FD1FF 0%,#8B7CFF 48%,#FF6FB5 100%);
+--grad2:linear-gradient(135deg,rgba(79,209,255,.18),rgba(139,124,255,.14) 50%,rgba(255,111,181,.12));
+--sh:0 1px 0 rgba(255,255,255,.04) inset,0 30px 60px -30px rgba(0,0,0,.6);
+--sh2:0 40px 120px -40px rgba(79,120,255,.35);
+--display:"Inter Tight","Inter",system-ui,sans-serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--serif:"Instrument Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+--r1:10px;--r2:16px;--r3:24px;--r4:32px;--wrap:1240px;--nav:68px}
+:root[data-theme=light]{color-scheme:light;
+--bg:#F6F5F1;--bg2:#EFEEE8;--bg3:#E7E5DE;
+--panel:rgba(255,255,255,.66);--panel2:#FFFFFF;--panel3:#F3F2EE;
+--line:rgba(12,14,24,.09);--line2:rgba(12,14,24,.16);
+--ink:#0B0D14;--ink2:#2A2F3D;--mute:#5B6173;--faint:#8B90A0;
+--cyan:#0479B8;--pur:#5442D6;--rose:#D4317F;--lime:#4C8A12;--amber:#B86E00;
+--cyanS:rgba(4,121,184,.09);--purS:rgba(84,66,214,.09);--roseS:rgba(212,49,127,.08);
+--ok:#0E8A55;--bad:#C93636;--warn:#A86200;
+--grad:linear-gradient(110deg,#0479B8 0%,#5442D6 50%,#D4317F 100%);
+--grad2:linear-gradient(135deg,rgba(4,121,184,.10),rgba(84,66,214,.08) 50%,rgba(212,49,127,.06));
+--sh:0 1px 2px rgba(12,14,24,.04),0 24px 48px -28px rgba(12,14,24,.22);
+--sh2:0 40px 100px -40px rgba(84,66,214,.30)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,var(--purS),transparent 60%),radial-gradient(900px 500px at 0% 0%,var(--cyanS),transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,h4{font-family:Sora,Manrope,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(28px,4vw,42px)}h2{font-size:clamp(22px,2.6vw,28px)}h3{font-size:18px}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"cv11","ss01"}
+::selection{background:color-mix(in srgb,var(--pur) 40%,transparent)}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.04;margin:0;text-wrap:balance;letter-spacing:-.025em;font-weight:650}
+h1{font-size:clamp(34px,4.8vw,64px);letter-spacing:-.04em}
+h2{font-size:clamp(26px,3.2vw,44px);letter-spacing:-.035em}
+h3{font-size:18px;letter-spacing:-.015em;font-weight:620}
+h4{font-size:15px}
+p{margin:.6em 0}
+em.s,.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-a{color:var(--cyan)}
-.mute{color:var(--mute)}.small{font-size:13px}
+a{color:var(--cyan);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+.mute{color:var(--mute)}.small{font-size:13px}.faint{color:var(--faint)}
 pre,.scroll{overflow-x:auto}
-body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:radial-gradient(40% 35% at 20% 20%,var(--cyanS),transparent 70%),radial-gradient(35% 30% at 80% 10%,var(--purS),transparent 70%),radial-gradient(45% 40% at 60% 90%,var(--cyanS),transparent 70%);animation:aur 26s ease-in-out infinite alternate;pointer-events:none}
-@keyframes aur{to{transform:translate3d(4%,-3%,0) rotate(6deg)}}
-#bgnet{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5}
+[style*="Sora"]{font-family:var(--display)!important}
 .ur{font-family:"Noto Nastaliq Urdu",serif;direction:rtl;text-align:right;line-height:2.3;font-size:19px}
-.hi{font-family:"Noto Sans Devanagari",Manrope,sans-serif;line-height:1.85;font-size:18px}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-.shell{display:flex;min-height:100vh}
-.rail{flex:0 0 232px;padding:20px 14px;border-right:1px solid var(--line);background:var(--panel);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px;z-index:5}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
-.brand b{font-family:Sora;font-size:18px}.brand span{color:var(--cyan)}
-.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--mute);text-decoration:none;font-weight:600;min-height:44px}
-.nav a:hover{background:var(--cyanS);color:var(--ink)}
-.nav a.on{background:linear-gradient(90deg,var(--cyanS),transparent);color:var(--ink);box-shadow:inset 2px 0 0 var(--cyan)}
-.nav svg{width:20px;height:20px;flex:none}
-.railfoot{margin-top:auto;padding:12px;border-radius:14px;background:var(--purS);font-size:13px}
-.lvbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--pur));border-radius:9px}
-main{flex:999 1 560px;padding:clamp(16px,3vw,36px);padding-bottom:110px;max-width:1320px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-.top .grow{flex:1}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap}
-.tog{display:inline-flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:14px;min-height:44px}
-.tog button{border:0;border-radius:999px;padding:6px 12px;background:transparent;min-height:32px}.tog button.on{background:var(--cyan);color:#fff}
-.search{flex:1 1 220px;max-width:420px;position:relative}
-.search input{width:100%;padding:11px 14px 11px 40px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:16px;min-height:44px}
-.search svg{position:absolute;left:12px;top:12px;width:18px;color:var(--mute)}
-.sres{position:absolute;top:50px;left:0;right:0;background:var(--panel2);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh);z-index:20;max-height:360px;overflow:auto}
-.sres a{display:block;padding:10px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}.sres a:hover{background:var(--cyanS)}
-@media(max-width:860px){
- .shell{flex-direction:column}
- .rail{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px;border-right:0;border-top:1px solid var(--line);gap:0}
- .brand,.railfoot,.rail>a.small{display:none}.nav{display:flex;width:100%;overflow-x:auto;scrollbar-width:none}
- .nav a{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:0 0 70px;text-align:center;justify-content:center}.nav a.on{box-shadow:inset 0 2px 0 var(--cyan)}
- .nav a .hide-s{display:none}
-}
-</style>
-<canvas id="bgnet" aria-hidden="true"></canvas>
-<div class="shell">
-<nav class="rail" aria-label="Main">
- <div class="brand">
-  <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2DD4F0"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lg)"/><path d="M12 28c3-9 5-14 8-14s5 5 8 14M15 21h10" stroke="#071026" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
-  <b>DPT Visual <span>Academy</span></b>
- </div>
- <div class="nav" id="nav">
-  <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
-  <a href="#subjects" data-r="subjects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span>Curriculum</span></a>
-  <a href="#body" data-r="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 7v7M7 9h10M12 14l-3 7M12 14l3 7"/></svg><span>3D Body</span></a>
-  <a href="#clinic" data-r="clinic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h6v16H4zM14 4h6v16h-6zM7 8v.01M17 8v.01"/></svg><span>Libraries</span></a>
-  <a href="#lab" data-r="lab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 3h6M10 3v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-10V3"/></svg><span>Labs</span></a>
-  <a href="#ai" data-r="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg><span>AI Tutor</span></a>
-  <a href="#arena" data-r="arena"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2"/></svg><span>Arena</span></a>
-  <a href="#hub" data-r="hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6.5A2.5 2.5 0 0 1 4 18.5"/><path d="M9 8h6M9 12h6"/></svg><span>Study Hub</span></a>
-  <a href="#exam" data-r="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span>Exam Hub</span></a>
-  <a href="#research" data-r="research"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6M11 8v6"/></svg><span>Research</span></a>
-  <a href="#ranks" data-r="ranks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Ranks</span></a>
- </div>
- <a href="#prefs" class="small" style="padding:6px 12px;color:var(--mute)">Preferences</a>
- <div class="railfoot"><b id="rfLevel">Level 1</b> · <span id="rfXp">0 XP</span><div class="lvbar"><i id="rfBar" style="width:0%"></i></div></div>
-</nav>
-<main id="main">
- <div class="top">
-  <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><label for="q" class="sr" style="position:absolute;left:-9999px">Search topics</label><input id="q" placeholder="Search topics, notes, flashcards, cases, 3D structures…" autocomplete="off"><div class="sres" id="sres" hidden></div></div>
-  <div class="grow"></div>
-  <span class="pill" title="Study streak"><svg width="16" height="16" viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true"><path d="M12 2s5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 1-3s0 3 2 3c0-4 2-10 2-10z"/></svg><span id="tStreak">0</span> day streak</span>
-  <span class="pill" title="Experience points"><svg width="16" height="16" viewBox="0 0 24 24" fill="#A78BFA" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg><span id="tXp">0</span> XP</span>
-  <label class="tog" for="lang" style="padding-right:12px">Language <select id="lang" style="border:0;background:transparent;font-weight:700;min-height:32px;color:inherit"><option value="pro">English</option><option value="simple">Simple English</option><option value="hindi">हिंदी Hindi</option><option value="urdu">اردو Urdu</option><option value="roman">Roman Urdu</option></select></label>
- </div>
- <div id="view"><p class="mute">Loading PhysioVerse…</p></div>
-</main>
-</div>
+.hi{font-family:"Noto Sans Devanagari",var(--sans);line-height:1.85;font-size:18px}
+.gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mono{font-family:var(--mono)}
+.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:inline-flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:18px;height:1px;background:currentColor;opacity:.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-<style>
-.glass{background:var(--panel);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--sh)}
-.card{padding:20px}
+/* ---------- Ambient background ---------- */
+.ambient{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.ambient i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;mix-blend-mode:screen}
+.ambient i:nth-child(1){width:52vw;height:52vw;left:-12vw;top:-18vw;background:radial-gradient(circle,rgba(79,209,255,.35),transparent 65%);animation:drift1 28s ease-in-out infinite alternate}
+.ambient i:nth-child(2){width:46vw;height:46vw;right:-14vw;top:-6vw;background:radial-gradient(circle,rgba(139,124,255,.35),transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
+.ambient i:nth-child(3){width:40vw;height:40vw;left:30vw;bottom:-22vw;background:radial-gradient(circle,rgba(255,111,181,.22),transparent 65%);animation:drift1 36s ease-in-out infinite alternate-reverse}
+:root[data-theme=light] .ambient i{mix-blend-mode:multiply;opacity:.28}
+.ambient::after{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);opacity:.5}
+.grain{position:fixed;inset:-50%;z-index:-1;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes drift1{to{transform:translate3d(8vw,6vh,0) scale(1.1)}}@keyframes drift2{to{transform:translate3d(-6vw,10vh,0) scale(.92)}}
+#bgnet{display:none}
+
+/* ---------- Top navigation ---------- */
+.topbar{position:sticky;top:0;z-index:40;height:var(--nav);display:flex;align-items:center;gap:18px;padding:0 max(20px,calc((100vw - var(--wrap))/2));background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:saturate(1.6) blur(18px);-webkit-backdrop-filter:saturate(1.6) blur(18px);border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+.topbar.scrolled{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand b{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.brand b span{color:var(--mute);font-weight:500}
+.brand svg{flex:none}
+.mainnav{display:flex;gap:2px;align-items:center;flex:1;justify-content:center;overflow:hidden}
+.mainnav a{flex:none;position:relative;padding:8px 13px;border-radius:999px;color:var(--mute);text-decoration:none;font-weight:550;font-size:14px;transition:color .2s,background .2s;white-space:nowrap}
+.mainnav a:hover{color:var(--ink);background:var(--panel)}
+.mainnav a.on{color:var(--ink);background:var(--panel)}
+.mainnav a.on::after{content:"";position:absolute;left:50%;bottom:2px;width:16px;height:2px;margin-left:-8px;border-radius:2px;background:var(--grad)}
+.mainnav svg,.mainnav .lbl-s{display:none}
+.tb-right{display:flex;align-items:center;gap:8px;flex:none}
+.kbtn{display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 10px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute);font-size:13.5px;transition:border-color .2s,color .2s}
+.kbtn:hover{border-color:var(--line2);color:var(--ink)}
+.kbtn kbd{font-family:var(--mono);font-size:11px;padding:2px 6px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--mute)}
+.ibtn{width:38px;height:38px;display:grid;place-items:center;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);transition:border-color .2s,transform .2s}
+.ibtn:hover{border-color:var(--line2)}.ibtn:active{transform:scale(.94)}
+.ibtn svg{width:17px;height:17px}
+.xpchip{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-family:var(--mono);font-size:12px;color:var(--ink2);white-space:nowrap}
+.xpchip i{width:6px;height:6px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.langsel{width:auto;max-width:108px;height:38px;border-radius:999px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:13px;color:var(--ink2)}
+.menu{position:fixed;top:calc(var(--nav) + 8px);right:max(16px,calc((100vw - var(--wrap))/2));width:min(560px,calc(100vw - 32px));z-index:60;padding:14px;border-radius:var(--r3);background:color-mix(in srgb,var(--panel2) 92%,transparent);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line2);box-shadow:0 40px 80px -20px rgba(0,0,0,.5);display:grid;grid-template-columns:1fr 1fr;gap:4px;transform-origin:top right;animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+.menu[hidden]{display:none}
+.menu a{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;text-decoration:none;color:var(--ink)}
+.menu a:hover{background:var(--panel3)}
+.menu a b{display:block;font-weight:600;font-size:14px}.menu a span{display:block;font-size:12.5px;color:var(--mute);line-height:1.4}
+.menu a .mi{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--grad2);border:1px solid var(--line)}
+.menu a .mi svg{width:17px;height:17px;color:var(--ink)}
+.menu .prof{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--grad2);border:1px solid var(--line);margin-bottom:6px;font-size:13px}
+.lvbar{height:5px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px;flex:1}.lvbar i{display:block;height:100%;background:var(--grad);border-radius:9px}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(-6px)}}
+@media(max-width:1560px){.xpchip{display:none}}@media(max-width:1280px){.mainnav a{padding:8px 9px;font-size:13.5px}.mainnav a[data-r=blog]{display:none}}@media(max-width:1120px){.mainnav a[data-r=lab]{display:none}}
+@media(max-width:980px){.mainnav{display:none}.langsel{display:none}}
+
+/* mobile dock */
+.dock{display:none}
+@media(max-width:980px){
+ .dock{position:fixed;left:12px;right:12px;bottom:12px;z-index:45;display:flex;justify-content:space-around;padding:6px;border-radius:22px;background:color-mix(in srgb,var(--panel2) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line2);box-shadow:0 20px 40px -10px rgba(0,0,0,.5)}
+ .dock a,.dock button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:16px;font-size:10.5px;font-weight:600;color:var(--mute);text-decoration:none;border:0;background:none}
+ .dock a.on{color:var(--ink);background:var(--panel3)}
+ .dock svg{width:20px;height:20px}
+ main{padding-bottom:110px!important}
+ .kbtn span{display:none}.kbtn kbd{display:none}.kbtn{width:38px;padding:0;justify-content:center}
+}
+
+/* ---------- Command palette ---------- */
+.cmdk{position:fixed;inset:0;z-index:80;display:grid;place-items:start center;padding-top:12vh;background:rgba(2,3,6,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fade .18s}
+.cmdk[hidden]{display:none}
+.cmdk-box{width:min(680px,calc(100vw - 24px));border-radius:22px;background:var(--panel2);border:1px solid var(--line2);box-shadow:0 50px 120px -20px rgba(0,0,0,.6);overflow:hidden;animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+.cmdk-in{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.cmdk-in svg{width:20px;color:var(--mute);flex:none}
+.cmdk-in input{flex:1;border:0;background:transparent;font-size:17px;outline:none;color:var(--ink)}
+.cmdk-in kbd{font-family:var(--mono);font-size:11px;padding:3px 7px;border-radius:6px;border:1px solid var(--line);color:var(--mute)}
+.sres{max-height:min(60vh,520px);overflow:auto;padding:8px}
+.sres:empty::before,.sres.idle::before{content:none}
+.sres a{display:block;padding:11px 14px;border-radius:12px;text-decoration:none;color:var(--ink)}
+.sres a:hover,.sres a.sel{background:var(--panel3)}
+.sres a b{font-weight:600}
+.cmdk-hint{padding:14px 18px;color:var(--mute);font-size:13px}
+.cmdk-sug{display:flex;flex-wrap:wrap;gap:8px;padding:6px 10px 14px}
+.cmdk-sug a{padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--ink2);text-decoration:none}
+.cmdk-sug a:hover{border-color:var(--line2);color:var(--ink)}
+@keyframes fade{from{opacity:0}}
+
+/* ---------- Layout ---------- */
+main{display:block;width:100%;max-width:var(--wrap);margin:0 auto;padding:clamp(20px,3vw,40px) 20px 80px}
+main.full{max-width:none;padding:0 0 80px}
+#view{min-height:60vh}
 .grid{display:grid;gap:16px}
-.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
-.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
-.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;text-decoration:none;color:var(--ink)}
-.btn:hover{border-color:var(--cyan)}
-.btn.pri{background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff;border:0}
-.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
-.btn[disabled]{opacity:.5;cursor:default}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--cyanS);color:var(--cyan);white-space:nowrap}
-.chip.p{background:var(--purS);color:var(--pur)}
-.stat b{display:block;font-family:Sora;font-size:30px;line-height:1.1}
-.stat span{font-size:13px;color:var(--mute)}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding:clamp(20px,3vw,36px);overflow:hidden}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.sec{margin:56px 0 18px;display:flex;align-items:end;gap:14px;flex-wrap:wrap}.sec h2{flex:1;font-size:clamp(22px,2.4vw,32px)}
+.yr{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:34px 0 12px}
+
+/* ---------- Surfaces ---------- */
+.glass{position:relative;background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 70%,transparent),color-mix(in srgb,var(--panel2) 40%,transparent));border:1px solid var(--line);border-radius:var(--r3);box-shadow:var(--sh);isolation:isolate}
+:root[data-theme=light] .glass{background:var(--panel2)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--cyan) 10%,transparent),transparent 45%)}
+.glass:hover::before{opacity:1}
+.card{padding:24px}
+a.glass{color:var(--ink);text-decoration:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s}
+a.glass:hover{transform:translateY(-3px);border-color:var(--line2)}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+.hr{height:1px;background:var(--line);margin:24px 0;border:0}
+
+/* ---------- Buttons ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel2) 60%,transparent);font-weight:600;font-size:14px;text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s,background .2s,box-shadow .3s;white-space:nowrap}
+.btn:hover{border-color:color-mix(in srgb,var(--ink) 30%,transparent);background:var(--panel3)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:transparent;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 20%,transparent),0 10px 30px -10px color-mix(in srgb,var(--pur) 70%,transparent)}
+.btn.pri:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent),0 14px 40px -8px color-mix(in srgb,var(--pur) 90%,transparent);background:var(--ink)}
+.btn.glow{background:var(--grad);color:#fff;border:0}
+.btn.sm{height:34px;padding:0 14px;font-size:13px}
+.btn.lg{height:52px;padding:0 26px;font-size:15.5px}
+.btn[disabled]{opacity:.45;cursor:default}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(3px)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;border:1px solid color-mix(in srgb,var(--cyan) 30%,transparent);background:var(--cyanS);color:var(--cyan);white-space:nowrap}
+.chip.p{border-color:color-mix(in srgb,var(--pur) 30%,transparent);background:var(--purS);color:var(--pur)}
+.chip.r{border-color:color-mix(in srgb,var(--rose) 30%,transparent);background:var(--roseS);color:var(--rose)}
+.chip.n{border-color:var(--line);background:transparent;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap}
+.tog{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-weight:600;font-size:13px;min-height:40px}
+.tog button{border:0;border-radius:999px;padding:6px 12px;background:transparent;min-height:32px}.tog button.on{background:var(--ink);color:var(--bg)}
+
+/* ---------- Data display ---------- */
+.stat b{display:block;font-family:var(--display);font-size:clamp(28px,3vw,40px);line-height:1;letter-spacing:-.04em;font-weight:650}
+.stat span{font-size:12.5px;color:var(--mute)}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:var(--grad)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--line2)}.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.ai{background:var(--pur)}
+.list a.ti{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:58px;transition:background .2s}
+.list a.ti:hover{background:var(--panel)}.list a.ti:last-child{border-bottom:0}
+.lb{width:100%;border-collapse:collapse}.lb td,.lb th{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left}.lb th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:500}.lb td.n{text-align:right;font-variant-numeric:tabular-nums}
+table{font-size:14px}
+.badge{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+.badge .bi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--grad);color:#fff}
+.badge.lock{opacity:.4}.badge.lock .bi{background:var(--line);color:var(--mute)}
+.ring{width:132px;height:132px}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:10px}.heat a{min-height:54px;border-radius:12px;padding:8px;font-size:11.5px;font-weight:600;text-decoration:none;display:flex;align-items:flex-end;line-height:1.2;border:1px solid var(--line)}
+.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:160px;align-items:end}.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px;color:var(--mute)}.bars i{display:block;width:62%;border-radius:8px 8px 3px 3px;background:var(--grad)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding:clamp(22px,3vw,40px);overflow:hidden}
 .hero p{font-size:17px;color:var(--mute);max-width:56ch}
 @media(max-width:900px){.hero{grid-template-columns:1fr}}
-.subj{display:flex;flex-direction:column;gap:10px;padding:18px;text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s}
-.subj:hover{transform:translateY(-3px);border-color:var(--cyan)}
-.subj .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:Sora;font-weight:700;color:#fff}
-.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--pur))}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.sec{margin:30px 0 14px;display:flex;align-items:end;gap:12px;flex-wrap:wrap}.sec h2{flex:1}
-.yr{font-family:Sora;font-weight:700;color:var(--mute);font-size:14px;margin:26px 0 10px}
-.list a.ti{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);min-height:56px}
-.list a.ti:hover{background:var(--cyanS)}.list a.ti:last-child{border-bottom:0}
-.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--line)}.dot.ok{background:var(--ok)}.dot.ai{background:var(--pur)}
-.empty{padding:28px;text-align:center;color:var(--mute)}
-</style>
+.subj{display:flex;flex-direction:column;gap:10px;padding:20px}
+.subj .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:700;color:#fff}
 
-<style>
-.tabs{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px;margin:18px 0;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
-.tabs button{flex:none;border:0;background:transparent;padding:10px 14px;border-radius:12px;font-weight:700;color:var(--mute);min-height:44px;scroll-snap-align:start;white-space:nowrap}
-.tabs button.on{background:var(--panel2);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.oneline{font-family:Sora;font-size:clamp(20px,2.4vw,26px);line-height:1.3;padding:22px 24px;border-radius:18px;background:linear-gradient(135deg,var(--cyanS),var(--purS));border:1px solid var(--line)}
-.urdu{font-size:18px;line-height:1.7;padding:18px 20px;border-radius:16px;background:var(--purS);border:1px solid var(--line)}
-.notes li{margin:6px 0}
-.fig3{position:relative;height:clamp(340px,52vh,560px);border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 40%,light-dark(#ffffff,#16285a),light-dark(#d9e4f3,#060d22));border:1px solid var(--line)}
+/* ---------- Forms ---------- */
+.field{display:flex;flex-direction:column;gap:7px;font-weight:550;font-size:13px;color:var(--ink2)}
+.field input,.field select,textarea,select,input[type=text],input[type=number],input[type=date],input:not([type]){padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel2) 80%,transparent);font-size:15px;min-height:42px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 4px var(--cyanS)}
+input[type=checkbox],input[type=radio]{accent-color:var(--pur);width:17px;height:17px;min-height:0}
+input[type=range]{accent-color:var(--pur)}
+.sample-note{font-size:12.5px;color:var(--mute);margin-top:10px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line2);border-top-color:var(--cyan);border-radius:50%;animation:sp .9s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;font-size:14px;z-index:90;animation:tin .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 20px 40px -10px rgba(0,0,0,.4)}
+@media(max-width:980px){.toast{bottom:100px}}
+@keyframes tin{from{opacity:0;transform:translate(-50%,14px) scale(.96)}}
+.ai-out{white-space:pre-wrap;line-height:1.7;color:var(--ink2)}
+
+/* ---------- Topic page ---------- */
+.tabs{position:sticky;top:calc(var(--nav) + 8px);z-index:20;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:5px;margin:22px 0;border-radius:999px;background:color-mix(in srgb,var(--panel2) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:0;background:transparent;padding:8px 15px;border-radius:999px;font-weight:550;font-size:13.5px;color:var(--mute);min-height:36px;white-space:nowrap;transition:color .2s,background .2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.oneline{font-family:var(--serif);font-style:italic;font-size:clamp(24px,2.8vw,34px);line-height:1.25;letter-spacing:-.01em;padding:28px 30px;border-radius:var(--r3);background:var(--grad2);border:1px solid var(--line)}
+.urdu{font-size:17px;line-height:1.75;padding:20px 22px;border-radius:var(--r2);background:var(--purS);border:1px solid var(--line)}
+.notes li{margin:8px 0}
+.fig3{position:relative;height:clamp(360px,56vh,600px);border-radius:var(--r3);overflow:hidden;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--pur) 16%,var(--bg2)),var(--bg) 70%);border:1px solid var(--line)}
+:root[data-theme=light] .fig3{background:radial-gradient(ellipse at 50% 35%,#FFFFFF,#E8E6DF 75%)}
 .fig3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-.lbl{position:absolute;transform:translate(-50%,-120%);font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(7,16,38,.72);border:1px solid rgba(45,212,240,.35);color:#fff;pointer-events:none;white-space:nowrap;backdrop-filter:blur(4px)}
-.v3ctl{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.lbl{position:absolute;transform:translate(-50%,-120%);font-family:var(--mono);font-size:10.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:rgba(5,6,10,.78);border:1px solid rgba(79,209,255,.35);color:#fff;pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px)}
+.v3ctl{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .v3ctl>*{pointer-events:auto}
-.v3ctl button,.v3b button{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;min-height:36px}
-.v3ctl button.on{background:var(--cyan);color:#fff;border-color:transparent}
-.v3b{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.v3b label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:var(--panel);padding:6px 10px;border-radius:10px;backdrop-filter:blur(10px)}
-.v3info{position:absolute;right:12px;top:58px;max-width:min(280px,70%);background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:var(--sh)}
-.v3stat{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:rgba(7,16,38,.8);color:#fff;font-weight:700;padding:6px 14px;border-radius:999px;font-size:14px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
-.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;position:relative}
-.mmc{grid-column:1/-1;justify-self:center;font-family:Sora;font-weight:700;font-size:20px;padding:14px 26px;border-radius:999px;background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff}
-.mmb{padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--c)}
-.mmb b{color:var(--c)}.mmb ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
-.flow{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:620px}
-.flow div{padding:14px 18px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:600;position:relative}
-.flow i{display:block;width:2px;height:22px;background:var(--cyan);margin:0 auto;position:relative}
-.flow i::after{content:"";position:absolute;bottom:-2px;left:-5px;border:6px solid transparent;border-top-color:var(--cyan)}
-.fc{perspective:1200px;max-width:560px;margin:0 auto}
-.fci{position:relative;height:260px;transition:transform .5s;transform-style:preserve-3d}
+.v3ctl button,.v3b button{border:1px solid var(--line2);background:color-mix(in srgb,var(--panel2) 80%,transparent);backdrop-filter:blur(10px);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;min-height:32px}
+.v3ctl button.on{background:var(--ink);color:var(--bg);border-color:transparent}
+.v3b{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.v3b label{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;background:color-mix(in srgb,var(--panel2) 80%,transparent);padding:6px 12px;border-radius:999px;backdrop-filter:blur(10px);border:1px solid var(--line)}
+.v3info{position:absolute;right:14px;top:60px;max-width:min(300px,70%);max-height:calc(100% - 130px);overflow:auto;background:color-mix(in srgb,var(--panel2) 92%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line2);border-radius:18px;padding:14px 16px;font-size:13.5px;box-shadow:var(--sh)}
+.v3stat{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;background:rgba(5,6,10,.8);color:#fff;font-weight:600;padding:6px 14px;border-radius:999px;font-size:13px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.compact .v3ctl,.compact .v3b,.compact .v3stat,.compact .lbl{display:none!important}
+.mm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;position:relative}
+.mmc{grid-column:1/-1;justify-self:center;font-family:var(--display);font-weight:650;font-size:20px;padding:14px 28px;border-radius:999px;background:var(--grad);color:#fff;letter-spacing:-.02em}
+.mmb{padding:16px;border-radius:var(--r2);background:var(--panel);border:1px solid var(--line);border-top:2px solid var(--c)}
+.mmb b{color:var(--c)}.mmb ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+.mmb summary{cursor:pointer;list-style:none}.mmb summary::-webkit-details-marker{display:none}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:640px}
+.flow div{padding:14px 18px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:550;position:relative}
+.flow i{display:block;width:1px;height:22px;background:linear-gradient(var(--cyan),var(--pur));margin:0 auto;position:relative}
+.flow i::after{content:"";position:absolute;bottom:-3px;left:-4px;border:4.5px solid transparent;border-top-color:var(--pur)}
+.flow div.hot{border-color:var(--cyan);box-shadow:0 0 0 4px var(--cyanS);transform:scale(1.02);transition:.3s}
+.fc{perspective:1400px;max-width:600px;margin:0 auto}
+.fci{position:relative;height:280px;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
 .fc.flip .fci{transform:rotateY(180deg)}
-.fcs{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;padding:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:20px;font-weight:600;border:1px solid var(--line);background:var(--panel2)}
-.fcs.b{transform:rotateY(180deg);background:linear-gradient(135deg,var(--cyanS),var(--purS)),var(--panel2)}
-.fcs small{position:absolute;top:14px;left:18px;font-size:12px;color:var(--mute);font-weight:700}
-.mcq .opt{display:block;width:100%;text-align:left;padding:12px 16px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--panel2);min-height:48px}
-.mcq .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
-.mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
-.exp{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--cyanS);font-size:15px}
+.fcs{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:var(--r3);padding:30px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:21px;font-weight:550;letter-spacing:-.01em;border:1px solid var(--line2);background:var(--panel2);box-shadow:var(--sh2)}
+.fcs.b{transform:rotateY(180deg);background:var(--grad2),var(--panel2)}
+.fcs small{position:absolute;top:16px;left:20px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.mcq .opt{display:block;width:100%;text-align:left;padding:13px 18px;margin:8px 0;border-radius:14px;border:1px solid var(--line);background:var(--panel);min-height:50px;transition:border-color .2s,background .2s,transform .15s}
+.mcq .opt:hover:not([disabled]){border-color:var(--line2);background:var(--panel3)}
+.mcq .opt:active{transform:scale(.995)}
+.mcq .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.mcq .opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.exp{margin-top:10px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);border-left:2px solid var(--cyan);font-size:14.5px}
 .vid{overflow:hidden;text-decoration:none;color:var(--ink);display:block}
 .thumb{aspect-ratio:16/9;display:grid;place-items:center;position:relative}
 .thumb svg{width:56px;height:56px}
 .thumb .lang{position:absolute;left:10px;top:10px}
-.chat{display:flex;flex-direction:column;gap:12px;max-height:56vh;overflow:auto;padding:4px}
-.msg{max-width:86%;padding:12px 16px;border-radius:16px;white-space:pre-wrap;line-height:1.55}
-.msg.u{align-self:flex-end;background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff;border-bottom-right-radius:4px}
-.msg.a{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
-.composer{display:flex;gap:8px;margin-top:12px}
-.composer textarea{flex:1;resize:none;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);font-size:16px;min-height:52px}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:58vh;overflow:auto;padding:6px}
+.msg{max-width:84%;padding:13px 17px;border-radius:20px;white-space:pre-wrap;line-height:1.6;font-size:14.5px}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:6px}
+.msg.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px}
+.composer{display:flex;gap:8px;margin-top:14px;padding:6px;border-radius:22px;border:1px solid var(--line2);background:var(--panel)}
+.composer textarea{flex:1;resize:none;padding:12px 14px;border-radius:16px;border:0!important;background:transparent!important;font-size:15px;min-height:48px;box-shadow:none!important}
 .modes{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.modes button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13.5px;min-height:36px}
-.modes button.on{background:var(--pur);border-color:var(--pur);color:#fff}
-.badge{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}
-.badge .bi{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--cyan),var(--pur));color:#fff}
-.badge.lock{opacity:.45}.badge.lock .bi{background:var(--line);color:var(--mute)}
-.ring{width:132px;height:132px}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);box-shadow:var(--sh);padding:12px 18px;border-radius:14px;font-weight:700;z-index:50;animation:tin .3s}
-@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}
-.lb td,.lb th{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}.lb td.n{text-align:right;font-variant-numeric:tabular-nums}
-.lb{width:100%;border-collapse:collapse}
-.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--cyan);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.ai-out{white-space:pre-wrap;line-height:1.6}
-.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
-.field input,.field select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:16px;min-height:44px}
-.sample-note{font-size:12.5px;color:var(--mute);margin-top:8px}
-</style>
+.modes button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 13px;font-weight:550;font-size:13px;min-height:34px;color:var(--ink2);transition:border-color .2s,background .2s}
+.modes button:hover{border-color:var(--line2)}
+.modes button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.bio .bc-inv{border-left:3px solid var(--rose)}.bio .bc-pay{border-left:3px solid var(--ok)}.bio .bc-end{border-left:3px solid var(--pur)}
+details>summary{cursor:pointer}
 
-<style>
-.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:10px}.heat a{min-height:54px;border-radius:10px;padding:6px 8px;font-size:11.5px;font-weight:700;text-decoration:none;display:flex;align-items:flex-end;line-height:1.2;border:1px solid var(--line)}
-.bars{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:160px;align-items:end}.bars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px}.bars i{display:block;width:70%;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--cyan),var(--pur))}
-.flow div.hot{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyanS);transform:scale(1.02);transition:.3s}
-.bio .bc-inv{border-left:4px solid #E0577A}.bio .bc-pay{border-left:4px solid var(--ok)}.bio .bc-end{border-left:4px solid var(--pur)}
-.mmb summary{cursor:pointer;list-style:none}.mmb summary::-webkit-details-marker{display:none}
-.v3info{max-height:calc(100% - 130px);overflow:auto}
-.compact .v3ctl,.compact .v3b,.compact .v3stat,.compact .lbl{display:none!important}
-.glass{animation:rise .45s both}
-.field select{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:16px;min-height:44px}
+/* ---------- Reveal on scroll ---------- */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* ---------- Footer ---------- */
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:64px max(20px,calc((100vw - var(--wrap))/2)) 34px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg2) 80%,transparent))}
+.foot-top{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:32px}
+.foot h4{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:500;margin-bottom:14px}
+.foot a{display:block;color:var(--ink2);text-decoration:none;font-size:14px;padding:4px 0}.foot a:hover{color:var(--ink)}
+.foot-big{font-family:var(--display);font-weight:700;letter-spacing:-.05em;font-size:clamp(38px,7.4vw,120px);line-height:.9;margin:56px 0 24px;background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 18%,transparent),transparent);-webkit-background-clip:text;background-clip:text;color:transparent;user-select:none;white-space:nowrap;overflow:hidden}
+.foot-bot{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.credit{display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font-size:13px}
+.credit i{width:26px;height:26px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:11px;color:#fff;font-family:var(--display)}
+.credit b{font-weight:650}
+@media(max-width:900px){.foot-top{grid-template-columns:1fr 1fr}.foot-top>div:first-child{grid-column:1/-1}}
+
+.lai{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;border:1px solid var(--line2);background:var(--grad2)}.lai>div{flex:1}.lai b{display:block;font-size:14px}.lai span:not(.chip):not(.dot):not(.spin){display:block;font-size:12.5px;color:var(--mute);margin-top:2px}.lai.on{border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+/* ======================= HOME ======================= */
+.home{margin-top:calc(-1 * clamp(20px,3vw,40px))}
+.hx{position:relative;min-height:calc(100svh - var(--nav));display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);align-items:center;gap:24px;padding:40px 0 90px}
+.hx-copy{position:relative;z-index:2}
+.hx h1{font-size:clamp(44px,5.7vw,88px);line-height:.95;letter-spacing:-.055em;font-weight:680}
+.hx h1 .serif{font-weight:400;letter-spacing:-.03em;display:block}
+.hx-sub{font-size:clamp(16px,1.4vw,19px);color:var(--mute);max-width:52ch;margin:26px 0 34px;line-height:1.6}
+.hx-cta{display:flex;gap:12px;flex-wrap:wrap}
+.hx-meta{display:flex;gap:26px;flex-wrap:wrap;margin-top:44px;font-size:13px;color:var(--mute)}
+.hx-meta b{display:block;font-family:var(--display);font-size:26px;color:var(--ink);letter-spacing:-.04em;font-weight:650}
+.hx-stage{position:relative;height:min(78vh,760px);min-height:460px;overflow:hidden}
+.hx-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.hx-stage canvas:active{cursor:grabbing}
+.hx-tag{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;font-family:var(--mono);font-size:11px;color:var(--ink2);transition:opacity .4s}
+.hx-tag i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 4px var(--cyanS),0 0 16px var(--cyan)}
+.hx-tag span{padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:color-mix(in srgb,var(--panel2) 75%,transparent);backdrop-filter:blur(8px)}
+.hx-hint{position:absolute;right:8px;bottom:8px;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+.hx-scroll{position:absolute;left:0;bottom:24px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.hx-scroll i{width:1px;height:34px;background:linear-gradient(var(--faint),transparent);animation:sd 2s ease-in-out infinite}
+@keyframes sd{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.hx-badge{display:inline-flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);font-size:13px;color:var(--ink2);margin-bottom:28px;text-decoration:none}
+.hx-badge b{padding:3px 9px;border-radius:999px;background:var(--grad);color:#fff;font-size:11px;font-weight:650;font-family:var(--mono);letter-spacing:.04em}
+@media(max-width:980px){.hx{grid-template-columns:1fr;min-height:auto;padding-top:28px;gap:0}.hx-stage{height:58vh;min-height:360px;margin:10px -20px 0}.hx-scroll{display:none}.hx-meta{margin-top:30px;gap:18px}.hx h1{font-size:clamp(40px,11vw,64px)}}
+
+/* marquee */
+.marq{position:relative;overflow:hidden;border-block:1px solid var(--line);padding:18px 0;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marq-t{display:flex;gap:44px;width:max-content;animation:mq 60s linear infinite}
+.marq:hover .marq-t{animation-play-state:paused}
+.marq a{font-family:var(--display);font-size:clamp(20px,2.4vw,30px);letter-spacing:-.03em;font-weight:600;color:var(--faint);text-decoration:none;white-space:nowrap;transition:color .2s}
+.marq a:hover{color:var(--ink)}
+.marq a::after{content:"✦";margin-left:44px;color:var(--line2);font-size:.6em;vertical-align:middle}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* section heads */
+.shead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:40px;align-items:end;margin:140px 0 44px}
+.shead h2{font-size:clamp(34px,4.6vw,64px);line-height:.98;letter-spacing:-.045em}
+.shead p{color:var(--mute);font-size:16.5px;margin:0;max-width:46ch}
+@media(max-width:860px){.shead{grid-template-columns:1fr;gap:16px;margin:96px 0 32px}}
+
+/* numbers */
+.nums{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);border-radius:var(--r3);overflow:hidden;margin-top:90px;background:var(--panel)}
+.nums div{padding:28px 24px;border-right:1px solid var(--line)}
+.nums div:last-child{border-right:0}
+.nums b{display:block;font-family:var(--display);font-size:clamp(30px,3.4vw,48px);letter-spacing:-.05em;line-height:1;font-weight:650}
+.nums span{font-size:12.5px;color:var(--mute)}
+@media(max-width:900px){.nums{grid-template-columns:repeat(3,1fr)}.nums div:nth-child(3n){border-right:0}.nums div:nth-child(-n+3){border-bottom:1px solid var(--line)}}
+
+/* knowledge constellation */
+.const{position:relative;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:28px;align-items:stretch}
+.const-map{position:relative;aspect-ratio:1/1;max-height:720px;width:100%;border-radius:var(--r4);border:1px solid var(--line);background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--pur) 10%,transparent),transparent 60%);overflow:hidden}
+.const-map svg{position:absolute;inset:0;width:100%;height:100%}
+.const-map .node{cursor:pointer}
+.const-map .node circle{transition:r .25s,fill .25s}
+.const-map .node text{font-family:var(--sans);font-size:11.5px;fill:var(--ink2);transition:fill .2s;pointer-events:none}
+.const-map .node:hover text,.const-map .node.on text{fill:var(--ink);font-weight:600}
+.const-map .edge{stroke:var(--line2);stroke-width:1;transition:stroke .3s,stroke-width .3s}
+.const-map .edge.on{stroke:var(--cyan);stroke-width:1.6}
+.const-side{display:flex;flex-direction:column;gap:14px}
+.const-card{flex:1;padding:28px;border-radius:var(--r4);border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.const-card .ill{height:150px;margin:-6px -6px 4px}
+.const-card h3{font-size:30px;letter-spacing:-.04em}
+.const-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.const-card li a{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--ink2);text-decoration:none;font-size:14px}
+.const-card li a:hover{color:var(--ink)}
+@media(max-width:900px){.const{grid-template-columns:1fr}.const-map{aspect-ratio:1/1.05}}
+
+/* journey (horizontal timeline) */
+.jr{position:relative;margin:0 calc(-1 * max(20px,(100vw - var(--wrap))/2));padding:0 max(20px,calc((100vw - var(--wrap))/2))}
+.jr-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:30px 0 22px;scrollbar-width:thin}
+.jr-track::-webkit-scrollbar{height:6px}.jr-track::-webkit-scrollbar-thumb{background:var(--line2);border-radius:9px}
+.jr-step{flex:0 0 min(330px,82vw);scroll-snap-align:start;position:relative;padding:26px;border-radius:var(--r3);border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink);transition:border-color .3s,transform .35s}
+.jr-step:hover{border-color:var(--line2);transform:translateY(-4px)}
+.jr-step::before{content:"";position:absolute;left:26px;right:-17px;top:-16px;height:1px;background:linear-gradient(90deg,var(--line2),var(--line))}
+.jr-step::after{content:"";position:absolute;left:22px;top:-20px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:1px solid var(--line2)}
+.jr-step.done::after{background:var(--ok);border-color:var(--ok);box-shadow:0 0 12px var(--ok)}
+.jr-step.cur::after{background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 0 5px var(--cyanS)}
+.jr-n{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.jr-step h3{font-size:24px;margin:10px 0 14px;letter-spacing:-.035em}
+.jr-step ul{list-style:none;margin:0 0 18px;padding:0;font-size:13.5px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
+.jr-step li::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--c,var(--cyan));margin-right:10px;vertical-align:2px}
+.jr-nav{display:flex;gap:8px;justify-content:flex-end}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:minmax(150px,auto);gap:14px}
+.bx{position:relative;overflow:hidden;border-radius:var(--r4);border:1px solid var(--line);background:var(--panel);padding:26px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;isolation:isolate;transition:border-color .3s,transform .4s cubic-bezier(.2,.8,.2,1)}
+.bx:hover{border-color:var(--line2);transform:translateY(-3px)}
+.bx::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;background:radial-gradient(500px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--pur) 12%,transparent),transparent 45%)}
+.bx:hover::before{opacity:1}
+.bx h3{font-size:clamp(20px,1.8vw,26px);letter-spacing:-.035em;margin-top:auto}
+.bx p{color:var(--mute);font-size:14px;margin:8px 0 0;max-width:42ch}
+.bx .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.bx .art{position:absolute;inset:0 0 34% 0;z-index:-1;pointer-events:none;opacity:.95}.b-a .art{inset:0 0 0 30%}
+.b-a{grid-column:span 4;grid-row:span 3;min-height:440px}
+.b-b{grid-column:span 2;grid-row:span 2}
+.b-c{grid-column:span 2;grid-row:span 1}
+.b-d{grid-column:span 2;grid-row:span 2}
+.b-e{grid-column:span 2;grid-row:span 2}
+.b-f{grid-column:span 2;grid-row:span 2}
+.b-g{grid-column:span 3;grid-row:span 1}
+.b-h{grid-column:span 3;grid-row:span 1}
+.b-a .fig3{position:absolute;inset:0 0 0 38%;border:0;border-radius:0;height:auto;background:transparent}
+.b-a .copy{position:relative;z-index:2;margin-top:auto;pointer-events:none}
+.b-a .copy a,.b-a .copy .btn{pointer-events:auto}
+@media(max-width:980px){.bento{grid-template-columns:1fr 1fr}.b-a{grid-column:1/-1;min-height:420px}.b-b,.b-c,.b-d,.b-e,.b-f,.b-g,.b-h{grid-column:span 1;grid-row:auto;min-height:200px}}
+@media(max-width:560px){.bento{grid-template-columns:1fr}.b-b,.b-c,.b-d,.b-e,.b-f,.b-g,.b-h{grid-column:1/-1}}
+
+/* case spotlight */
+.case{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-radius:var(--r4);border:1px solid var(--line);overflow:hidden;background:var(--panel)}
+.case-l{padding:clamp(26px,3vw,44px);background:var(--grad2);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.case-l blockquote{margin:0;font-family:var(--serif);font-style:italic;font-size:clamp(22px,2.4vw,32px);line-height:1.25;letter-spacing:-.01em}
+.case-r{padding:clamp(26px,3vw,44px)}
+.case-steps{display:flex;gap:6px;margin-bottom:18px}
+.case-steps i{flex:1;height:3px;border-radius:3px;background:var(--line)}
+.case-steps i.on{background:var(--grad)}
+@media(max-width:900px){.case{grid-template-columns:1fr}.case-l{border-right:0;border-bottom:1px solid var(--line)}}
+
+/* AI section */
+.aisec{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;align-items:center}
+.aiwin{border-radius:var(--r4);border:1px solid var(--line2);background:var(--panel2);box-shadow:var(--sh2);overflow:hidden}
+.aiwin-top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11px;color:var(--mute)}
+.aiwin-top i{width:10px;height:10px;border-radius:50%;background:var(--line2)}
+.aiwin-body{padding:20px;display:flex;flex-direction:column;gap:12px;min-height:320px}
+.aiwin .msg{font-size:14px}
+.typing::after{content:"▍";animation:blink 1s steps(1) infinite;margin-left:2px;color:var(--cyan)}
+@keyframes blink{50%{opacity:0}}
+.feat-list{list-style:none;padding:0;margin:26px 0;display:flex;flex-direction:column;gap:14px}
+.feat-list li{display:flex;gap:14px;align-items:flex-start;color:var(--ink2);font-size:15px}
+.feat-list li b{color:var(--ink);display:block}
+.feat-list .fi{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--grad2);border:1px solid var(--line);font-size:14px}
+@media(max-width:900px){.aisec{grid-template-columns:1fr}}
+
+/* dashboard preview */
+.dash{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.dash>*{border-radius:var(--r3);border:1px solid var(--line);background:var(--panel);padding:22px}
+.d1{grid-column:span 4}.d2{grid-column:span 8}.d3{grid-column:span 4}.d4{grid-column:span 4}.d5{grid-column:span 4}
+@media(max-width:900px){.dash>*{grid-column:1/-1!important}}
+.rings{display:flex;gap:18px;align-items:center}
+.rings svg{width:120px;height:120px;flex:none}
+
+/* blog / editorial */
+.posts{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.post-f{grid-row:span 3;min-height:440px;display:flex;flex-direction:column;justify-content:flex-end;padding:30px;border-radius:var(--r4);border:1px solid var(--line);text-decoration:none;color:var(--ink);position:relative;overflow:hidden;isolation:isolate}
+.post-f .cov{position:absolute;inset:0;z-index:-1}
+.post-f h3{font-size:clamp(26px,2.8vw,38px);letter-spacing:-.04em;line-height:1.02}
+.post-i{display:grid;grid-template-columns:110px 1fr;gap:18px;align-items:center;padding:14px;border-radius:var(--r3);border:1px solid var(--line);background:var(--panel);text-decoration:none;color:var(--ink);transition:border-color .3s}
+.post-i:hover{border-color:var(--line2)}
+.post-i .cov{aspect-ratio:1/1;border-radius:14px;overflow:hidden;position:relative}
+.post-i h4{font-family:var(--display);font-size:17px;letter-spacing:-.02em;line-height:1.2;font-weight:620}
+.post-meta{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+@media(max-width:860px){.posts{grid-template-columns:1fr}.post-f{grid-row:auto;min-height:340px}}
+.article{max-width:720px;margin:0 auto}
+.article h1{font-size:clamp(36px,5vw,62px);letter-spacing:-.045em;line-height:1}
+.article .lead{font-family:var(--serif);font-style:italic;font-size:clamp(20px,2vw,26px);color:var(--ink2);line-height:1.4;margin:22px 0}
+.article .body{font-size:17.5px;line-height:1.75;color:var(--ink2)}
+.article .body h2{font-size:28px;margin:44px 0 12px;color:var(--ink)}
+.article .body li{margin:6px 0}
+.article .cover{height:clamp(220px,34vw,380px);border-radius:var(--r4);overflow:hidden;margin:30px 0;position:relative;border:1px solid var(--line)}
+.readbar{position:fixed;left:0;top:0;height:2px;background:var(--grad);z-index:70;width:0}
+
+/* people */
+.founder{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:30px;border-radius:var(--r4);border:1px solid var(--line);background:var(--grad2)}
+.avatar{width:120px;height:120px;border-radius:32px;background:var(--grad);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:42px;color:#fff;letter-spacing:-.04em;box-shadow:var(--sh2)}
+@media(max-width:640px){.founder{grid-template-columns:1fr}}
+
+/* explore index */
+.xidx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:36px;align-items:start}
+.xlist{border-top:1px solid var(--line)}
+.xlist a{display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:baseline;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--faint);transition:color .2s,padding .3s}
+.xlist a b{font-family:var(--display);font-size:clamp(22px,2.6vw,36px);letter-spacing:-.04em;font-weight:620;line-height:1.05;color:inherit}
+.xlist a span{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.xlist a:hover,.xlist a.on{color:var(--ink);padding-left:12px}
+.xprev{position:sticky;top:calc(var(--nav) + 20px);border-radius:var(--r4);border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.xprev .ill{height:300px;border-bottom:1px solid var(--line)}
+.xprev .in{padding:26px}
+@media(max-width:900px){.xidx{grid-template-columns:1fr}.xprev{display:none}}
+
+/* discipline page */
+.dhero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:30px;align-items:center;min-height:min(70vh,640px);padding:30px 0 50px}
+.dhero h1{font-size:clamp(46px,7vw,100px);letter-spacing:-.055em;line-height:.92}
+.dhero .ill{height:min(56vh,520px);border-radius:var(--r4);border:1px solid var(--line);overflow:hidden;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 22%,transparent),transparent 65%)}
+@media(max-width:900px){.dhero{grid-template-columns:1fr}.dhero .ill{height:300px;order:-1}}
+.kmap{position:relative;border-radius:var(--r4);border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.kmap svg{display:block;width:100%;height:auto}
+.kmap a text{font-family:var(--sans);font-size:12px;fill:var(--ink2)}
+.kmap a:hover text{fill:var(--ink);font-weight:600}
+.kmap a:hover circle{stroke:var(--ink)}
+.path{position:relative;display:flex;flex-direction:column;gap:0;counter-reset:st}
+.path a{position:relative;display:grid;grid-template-columns:56px 1fr auto;gap:16px;align-items:center;padding:18px 18px 18px 0;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line);transition:background .2s}
+.path a:hover{background:var(--panel)}
+.path a .st{width:40px;height:40px;margin-left:8px;border-radius:12px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;border:1px solid var(--line2);background:var(--bg2);color:var(--mute);position:relative;z-index:1}
+.path a.done .st{background:var(--ok);border-color:var(--ok);color:#04110B}
+.path::before{content:"";position:absolute;left:27px;top:20px;bottom:20px;width:1px;background:linear-gradient(var(--c,var(--cyan)),transparent)}
+.path b{font-weight:600;font-size:15.5px}
+.path small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.hscroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin}
+.hscroll>*{flex:0 0 min(360px,84vw);scroll-snap-align:start}
+
+/* curriculum journey */
+.cj{position:relative;padding-left:0}
+.cj-year{display:grid;grid-template-columns:200px 1fr;gap:30px;padding:34px 0;border-top:1px solid var(--line)}
+.cj-year h3{font-size:44px;letter-spacing:-.05em;line-height:1}
+.cj-year .yl{position:sticky;top:calc(var(--nav) + 24px);align-self:start}
+.cj-sem{margin-bottom:22px}
+.cj-sem h4{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 10px}
+.cj-row{display:grid;grid-template-columns:14px 1fr 140px 60px;gap:16px;align-items:center;padding:14px 16px;border-radius:14px;text-decoration:none;color:var(--ink);transition:background .2s}
+.cj-row:hover{background:var(--panel)}
+.cj-row .sw{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.cj-row b{font-weight:600;font-size:15.5px}
+.cj-row small{color:var(--mute);font-size:12.5px;margin-left:8px}
+.cj-row .pc{font-family:var(--mono);font-size:12px;color:var(--mute);text-align:right}
+@media(max-width:760px){.cj-year{grid-template-columns:1fr;gap:10px}.cj-year .yl{position:static}.cj-row{grid-template-columns:12px 1fr 50px}.cj-row .bar{display:none}}
+
+/* subject page */
+.shero{position:relative;padding:44px;border-radius:var(--r4);border:1px solid var(--line);overflow:hidden;background:radial-gradient(800px 400px at 90% 0%,color-mix(in srgb,var(--c) 25%,transparent),transparent 60%),var(--panel);display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end}
+.shero h1{font-size:clamp(38px,5.4vw,76px);letter-spacing:-.05em;line-height:.95}
+@media(max-width:760px){.shero{grid-template-columns:1fr;padding:28px}}
+
+/* topic header */
+.thead{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin:6px 0 4px}
+.thead h1{font-size:clamp(38px,5.6vw,78px);letter-spacing:-.05em;line-height:.95}
+.crumbs{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:18px}
+.crumbs a{color:var(--mute);text-decoration:none}.crumbs a:hover{color:var(--ink)}
+@media(max-width:760px){.thead{grid-template-columns:1fr}.thead>.row{justify-content:flex-start!important}}
+
+/* page hero (generic) */
+.phero{padding:40px 0 30px}
+.phero h1{font-size:clamp(42px,6.4vw,92px);letter-spacing:-.055em;line-height:.93}
+.phero p{color:var(--mute);font-size:clamp(16px,1.4vw,19px);max-width:58ch;margin-top:20px}
+
+/* CTA band */
+.ctab{position:relative;margin:140px 0 0;padding:clamp(40px,6vw,90px);border-radius:var(--r4);overflow:hidden;border:1px solid var(--line2);text-align:center;isolation:isolate}
+.ctab::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(600px 300px at 20% 0%,rgba(79,209,255,.25),transparent 60%),radial-gradient(600px 300px at 80% 100%,rgba(255,111,181,.22),transparent 60%),radial-gradient(500px 300px at 50% 50%,rgba(139,124,255,.2),transparent 60%),var(--panel2)}
+.ctab h2{font-size:clamp(36px,5.4vw,76px);letter-spacing:-.05em;line-height:.95}
+
+/* resources */
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r4);overflow:hidden}
+.res a{display:flex;flex-direction:column;gap:8px;padding:26px;background:var(--bg);text-decoration:none;color:var(--ink);min-height:170px;transition:background .25s}
+.res a:hover{background:var(--panel2)}
+.res a b{font-family:var(--display);font-size:20px;letter-spacing:-.03em;font-weight:620}
+.res a span{color:var(--mute);font-size:14px}
+.res a em{margin-top:auto;font-style:normal;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)}
+
 </style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div><div class="grain" aria-hidden="true"></div>
+<a href="#view" class="sr-skip" style="position:absolute;left:-9999px">Skip to content</a>
+<header class="topbar">
+ <a class="brand" href="#home" aria-label="DPT Visual Academy home">
+  <svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4FD1FF"/><stop offset=".5" stop-color="#8B7CFF"/><stop offset="1" stop-color="#FF6FB5"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lgB)"/><path d="M20 8c-3.5 0-6 2.6-6 5.8 0 2.4 1.4 4 3 5v12.4c0 1.6 1.3 2.8 3 2.8s3-1.2 3-2.8V18.8c1.6-1 3-2.6 3-5C26 10.6 23.5 8 20 8z" fill="none" stroke="#05060A" stroke-width="2.4"/><path d="M14 24h12" stroke="#05060A" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <b>DPT Visual <span>Academy</span></b>
+ </a>
+ <nav class="mainnav" id="nav" aria-label="Main">
+  <a href="#home" data-r="home" style="display:none">Home</a>
+  <a href="#subjects" data-r="subjects">Curriculum</a>
+  <a href="#explore" data-r="explore">Disciplines</a>
+  <a href="#body" data-r="body">3D Body</a>
+  <a href="#lab" data-r="lab">Labs</a>
+  <a href="#hub" data-r="hub">Study Hub</a>
+  <a href="#exam" data-r="exam">Exams</a>
+  <a href="#ai" data-r="ai">AI Tutor</a>
+  <a href="#blog" data-r="blog">Journal</a>
+ </nav>
+ <div class="tb-right">
+  <button class="kbtn" data-cmdk aria-label="Search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Search</span><kbd>⌘K</kbd></button>
+  <span class="xpchip" title="Streak and XP"><i></i><span id="tStreak">0</span>d · <span id="tXp">0</span> XP</span>
+  <select id="lang" class="langsel" aria-label="Explanation language"><option value="pro">English</option><option value="simple">Simple English</option><option value="hindi">हिंदी</option><option value="urdu">اردو</option><option value="roman">Roman Urdu</option></select>
+  <button class="ibtn" id="themeBtn" aria-label="Toggle light or dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></button>
+  <button class="ibtn" id="menuBtn" data-menu aria-label="More" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
+ </div>
+</header>
+<div class="menu" id="pmenu" hidden>
+ <div class="prof"><div style="flex:1"><b id="rfLevel">Level 1</b> · <span id="rfXp">0 XP</span><div class="lvbar"><i id="rfBar" style="width:0%"></i></div></div><a href="#prefs" class="btn sm" style="padding:0 12px">Preferences</a></div>
+ <a href="#clinic"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v16H4zM14 4h6v16h-6z"/></svg></span><div><b>Libraries</b><span>Anatomy & clinical condition libraries</span></div></a>
+ <a href="#cases"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a6 6 0 0 0 12 0V3M12 15v3a3 3 0 0 0 6 0v-2"/></svg></span><div><b>Case bank</b><span>Diagnose real-style patient cases</span></div></a>
+ <a href="#arena"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6"/></svg></span><div><b>Arena</b><span>Timed, boss and battle quizzes</span></div></a>
+ <a href="#review"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg></span><div><b>Review cards</b><span>Spaced repetition for today</span></div></a>
+ <a href="#research"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19h16L14 9V3"/></svg></span><div><b>Research hub</b><span>Proposals, literature & statistics</span></div></a>
+ <a href="#resources"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6.5A2.5 2.5 0 0 1 4 18.5"/></svg></span><div><b>Resources</b><span>Notes, references & printables</span></div></a>
+ <a href="#community"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M18 20c0-2-1-3.5-2.5-4.3"/></svg></span><div><b>Community</b><span>Study circles & student stories</span></div></a>
+ <a href="#faculty"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5-9 5-9-5zM7 10v5c3 2 7 2 10 0v-5"/></svg></span><div><b>Faculty</b><span>Founder, contributors & standards</span></div></a>
+ <a href="#ranks"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/></svg></span><div><b>Ranks</b><span>Leaderboard & badges</span></div></a>
+ <a href="#blog"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg></span><div><b>Journal</b><span>Guides on exams, skills & careers</span></div></a><a href="#lab"><span class="mi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6L4 19h16L14 9V3"/></svg></span><div><b>Virtual labs</b><span>Nerve, gait, ECG & electrotherapy</span></div></a>
+</div>
+<div class="cmdk" id="cmdk" hidden role="dialog" aria-label="Search">
+ <div class="cmdk-box">
+  <div class="cmdk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><label for="q" style="position:absolute;left:-9999px">Search</label><input id="q" placeholder="Search 390+ lessons, notes, flashcards, 3D structures…" autocomplete="off"><kbd>ESC</kbd></div>
+  <div class="sres" id="sres" hidden></div>
+  <div id="cmdkSug"><div class="cmdk-hint">Jump to</div><div class="cmdk-sug"><a href="#subjects">Curriculum</a><a href="#explore">Disciplines</a><a href="#body">3D body</a><a href="#cases">Case bank</a><a href="#osce">OSCE stations</a><a href="#paper">Mock paper</a><a href="#ref">Quick reference</a><a href="#ai">AI tutor</a><a href="#topic-acl-injury">ACL injury</a><a href="#topic-stroke">Stroke</a><a href="#topic-brachial-plexus">Brachial plexus</a></div></div>
+ </div>
+</div>
+<main id="main"><div id="view"><div class="empty"><span class="spin"></span></div></div></main>
+<footer class="foot">
+ <div class="foot-top">
+  <div><a class="brand" href="#home"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="url(#lgB)"/><path d="M20 8c-3.5 0-6 2.6-6 5.8 0 2.4 1.4 4 3 5v12.4c0 1.6 1.3 2.8 3 2.8s3-1.2 3-2.8V18.8c1.6-1 3-2.6 3-5C26 10.6 23.5 8 20 8z" fill="none" stroke="#05060A" stroke-width="2.4"/><path d="M14 24h12" stroke="#05060A" stroke-width="2.4" stroke-linecap="round"/></svg><b>DPT Visual <span>Academy</span></b></a><p class="mute" style="max-width:34ch;margin-top:14px;font-size:14px">The complete Doctor of Physical Therapy curriculum as a free, visual, offline-ready learning platform.</p></div>
+  <div><h4>Learn</h4><a href="#subjects">Curriculum</a><a href="#explore">Disciplines</a><a href="#body">3D body</a><a href="#lab">Virtual labs</a><a href="#clinic">Libraries</a></div>
+  <div><h4>Practise</h4><a href="#hub">Study Hub</a><a href="#cases">Case bank</a><a href="#osce">OSCE stations</a><a href="#paper">Mock papers</a><a href="#exam">Exam Hub</a></div>
+  <div><h4>Platform</h4><a href="#ai">AI tutor</a><a href="#research">Research hub</a><a href="#blog">Journal</a><a href="#resources">Resources</a><a href="#community">Community</a></div>
+  <div><h4>About</h4><a href="#faculty">Faculty & team</a><a href="#prefs">Preferences</a><a href="https://github.com/syedhassan1214/dpt-visual-academy" target="_blank" rel="noopener">GitHub ↗</a></div>
+ </div>
+ <div class="foot-big" aria-hidden="true">DPT Visual Academy</div>
+ <div class="foot-bot"><span>© 2026 DPT Visual Academy · For education — not a substitute for clinical supervision.</span><span class="credit"><i>SH</i>Designed &amp; developed by <b>Syed Hassan</b></span></div>
+</footer>
+<nav class="dock" aria-label="Quick">
+ <a href="#home" data-r="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+ <a href="#subjects" data-r="subjects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg>Learn</a>
+ <a href="#body" data-r="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 7v7M7 9h10M12 14l-3 7M12 14l3 7"/></svg>3D</a>
+ <a href="#hub" data-r="hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v18H6.5A2.5 2.5 0 0 1 4 18.5"/></svg>Hub</a>
+ <a href="#ai" data-r="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z"/></svg>Tutor</a>
+ <button data-menu aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
+</nav>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
@@ -243,48 +645,48 @@ const SUBJECTS=[
 [3,"biomech-1","Biomechanics & Ergonomics I",3,["Lever Systems","Force Vectors","Torque & Moment Arm","Newton's Laws in Movement","Biomechanics of the Upper Limb"]],
 [3,"biochem-1","Biochemistry I",1,["Carbohydrates","Proteins & Amino Acids","Lipids","Enzymes","Vitamins & Minerals"]],
 [4,"neuroanatomy","Neuro Anatomy",2,["Cranial Nerves","Brain Lobes & Functions","Spinal Cord Anatomy","Ascending & Descending Tracts","Basal Ganglia","Cerebellum","Blood Supply of the Brain"]],
-[4,"biomech-2","Biomechanics & Ergonomics II",3,["Biomechanics of the Spine","Biomechanics of the Hip & Knee","Gait Biomechanics","Workplace Ergonomics","Lifting Biomechanics"]],
+[4,"biomech-2","Biomechanics & Ergonomics II",3,["Biomechanics of the Spine","Biomechanics of the Hip & Knee","Gait Biomechanics","Workplace Ergonomics","Lifting Biomechanics","Pathological Gait Patterns","Observational Gait Analysis"]],
 [4,"wellness","Health & Wellness",5,["Physical Activity Guidelines","Nutrition & Health","Sleep & Recovery","Stress Management"]],
 [4,"biochem-2","Biochemistry II",1,["Glycolysis","Krebs Cycle","Electron Transport Chain","Lipid Metabolism","ATP & Energy Systems"]],
 [4,"exercise-physiology","Exercise Physiology",1,["Energy Systems","Cardiovascular Response to Exercise","VO2 Max","Muscle Fatigue","Training Principles"]],
 [4,"genetics","Molecular Biology & Genetics",1,["DNA Structure & Replication","Protein Synthesis","Inheritance Patterns","Genetic Disorders in Rehab"]],
 [5,"path-micro-1","Pathology & Microbiology I",5,["Inflammation","Tissue Repair & Healing","Cell Injury","Hemodynamic Disorders","Bacteria Basics"]],
 [5,"pharm-1","Pharmacology & Therapeutics I",5,["Pharmacokinetics","Pharmacodynamics","NSAIDs","Analgesics & Opioids"]],
-[5,"electro-1","Physical Agents & Electrotherapy I",3,["Cryotherapy","Heat Therapy","TENS","IFT","Ultrasound Therapy"]],
-[5,"ther-ex","Therapeutic Exercises & Techniques",3,["ROM Exercises","Strengthening Principles","Stretching Techniques","PNF","Aerobic Conditioning"]],
+[5,"electro-1","Physical Agents & Electrotherapy I",3,["Cryotherapy","Heat Therapy","TENS","IFT","Ultrasound Therapy","Hydrotherapy","Paraffin Wax Bath","Infrared Therapy"]],
+[5,"ther-ex","Therapeutic Exercises & Techniques",3,["ROM Exercises","Strengthening Principles","Stretching Techniques","PNF","Aerobic Conditioning","Motor Learning Principles","Balance & Coordination Exercises","Relaxation Techniques","Suspension Therapy"]],
 [5,"biostat-1","Biostatistics I",5,["Types of Data","Descriptive Statistics","Normal Distribution","Graphs & Charts"]],
-[5,"behavioral","Behavioral Sciences",5,["Health Behaviour Models","Pain Psychology","Treatment Adherence","Stress & Coping"]],
-[5,"scp-1","Supervised Clinical Practice I",5,["Patient Assessment","Vital Signs","Goniometry","Manual Muscle Testing"]],
+[5,"behavioral","Behavioral Sciences",5,["Health Behaviour Models","Pain Psychology","Treatment Adherence","Stress & Coping","Pain Neuroscience","Central Sensitization","Fear-Avoidance Model"]],
+[5,"scp-1","Supervised Clinical Practice I",5,["Patient Assessment","Vital Signs","Goniometry","Manual Muscle Testing","Pain Assessment"]],
 [6,"path-micro-2","Pathology & Microbiology II",5,["Neoplasia","Osteoarthritis Pathology","Rheumatoid Arthritis Pathology","Atherosclerosis","Infection Control"]],
-[6,"pharm-2","Pharmacology & Therapeutics II",5,["Muscle Relaxants","Corticosteroids","Antihypertensives","Bronchodilators","Drugs in Neurology"]],
-[6,"electro-2","Physical Agents & Electrotherapy II",3,["NMES","Shortwave Diathermy","Microwave Diathermy","Laser Therapy","Iontophoresis"]],
+[6,"pharm-2","Pharmacology & Therapeutics II",5,["Muscle Relaxants","Corticosteroids","Antihypertensives","Bronchodilators","Drugs in Neurology","Anticoagulants"]],
+[6,"electro-2","Physical Agents & Electrotherapy II",3,["NMES","Shortwave Diathermy","Microwave Diathermy","Laser Therapy","Iontophoresis","Functional Electrical Stimulation","Electrodiagnosis (NCS & EMG)","Shockwave Therapy","Biofeedback","Traction"]],
 [6,"community","Community Medicine & Rehabilitation",5,["Epidemiology Basics","Community-Based Rehabilitation","Disability Prevention","Occupational Health"]],
 [6,"biostat-2","Biostatistics II",5,["Hypothesis Testing","t-test & ANOVA","Correlation & Regression","Chi-square Test","Using SPSS"]],
 [6,"scp-2","Supervised Clinical Practice II",5,["Clinical Reasoning","Special Tests Practice","Treatment Planning","Documentation (SOAP)"]],
 [7,"medicine-1","Medicine I",4,["Hypertension","Diabetes Mellitus","Ischemic Heart Disease","Rheumatic Disorders"]],
 [7,"surgery-1","Surgery I",3,["Fractures & Healing","Wound Healing & Surgical Care","Burns","Amputations"]],
-[7,"radiology","Radiology & Diagnostic Imaging",5,["X-ray Basics","Reading Fracture X-rays","MRI in MSK","CT Scan","Ultrasound Imaging"]],
-[7,"msk-pt","Musculoskeletal Physical Therapy",3,["Low Back Pain","Neck Pain","Frozen Shoulder","Osteoarthritis Knee","Tennis Elbow","Carpal Tunnel Syndrome"]],
+[7,"radiology","Radiology & Diagnostic Imaging",5,["X-ray Basics","Reading Fracture X-rays","MRI in MSK","CT Scan","Ultrasound Imaging","Spine X-ray Interpretation","Chest X-ray for Physiotherapists","Imaging Red Flags"]],
+[7,"msk-pt","Musculoskeletal Physical Therapy",3,["Low Back Pain","Neck Pain","Frozen Shoulder","Osteoarthritis Knee","Tennis Elbow","Carpal Tunnel Syndrome","Lumbar Disc Herniation","Spondylolisthesis","Ankylosing Spondylitis","Shoulder Impingement","Plantar Fasciitis","Patellofemoral Pain","Achilles Tendinopathy","Hip Osteoarthritis","Whiplash Injury","TMJ Dysfunction","Fibromyalgia","Scoliosis","De Quervain's Tenosynovitis"]],
 [7,"ebp","Evidence-Based Practice",5,["PICO Questions","Levels of Evidence","Critical Appraisal","Clinical Practice Guidelines"]],
 [7,"scp-3","Supervised Clinical Practice III",5,["Orthopedic Ward Rotation","Case Presentation","Outcome Measures","Home Exercise Programs"]],
-[8,"medicine-2","Medicine II",4,["COPD","Asthma","Chronic Kidney Disease","Obesity & Metabolic Syndrome"]],
+[8,"medicine-2","Medicine II",4,["COPD","Asthma","Chronic Kidney Disease","Obesity & Metabolic Syndrome","Deep Vein Thrombosis","Lymphedema"]],
 [8,"surgery-2","Surgery II",3,["Thoracic Surgery Care","Abdominal Surgery Care","Spinal Surgery","Joint Replacement"]],
-[8,"neuro-pt","Neurological Physical Therapy",2,["Stroke","Spinal Cord Injury","Parkinson's Disease","Multiple Sclerosis","Bell's Palsy","Guillain-Barre Syndrome"]],
+[8,"neuro-pt","Neurological Physical Therapy",2,["Stroke","Spinal Cord Injury","Parkinson's Disease","Multiple Sclerosis","Bell's Palsy","Guillain-Barre Syndrome","Traumatic Brain Injury","Peripheral Neuropathy","Vestibular Rehabilitation","Motor Neuron Disease","Neurodevelopmental Approaches"]],
 [8,"research-methods","Scientific Inquiry & Research Methodology",5,["Research Question","Study Designs","Sampling","Writing a Research Proposal","Ethics in Research"]],
 [8,"emergency","Emergency Procedures",5,["Basic Life Support (CPR)","First Aid","Managing Falls & Fractures","Medical Emergencies in Clinic"]],
 [8,"scp-4","Supervised Clinical Practice IV",2,["Neuro Ward Rotation","Gait Training","Balance Assessment","Transfers & Mobility"]],
-[9,"cardiopulmonary","Cardiopulmonary Physical Therapy",4,["Chest Physiotherapy","Pneumonia","Congestive Heart Failure","Cardiac Rehabilitation Phases","CABG Rehab"]],
+[9,"cardiopulmonary","Cardiopulmonary Physical Therapy",4,["Chest Physiotherapy","Pneumonia","Congestive Heart Failure","Cardiac Rehabilitation Phases","CABG Rehab","Bronchiectasis","Mechanical Ventilation Basics","ABG Interpretation","Peripheral Arterial Disease","Pulmonary Function Tests"]],
 [9,"prosthetics","Prosthetics & Orthotics",3,["Lower Limb Prosthetics","Upper Limb Prosthetics","Spinal Orthoses","Ankle-Foot Orthoses","Gait Deviations with Prostheses"]],
 [9,"decision-making","Clinical Decision Making",5,["Clinical Reasoning Models","ICF Framework","Red Flags Screening","Goal Setting (SMART)"]],
 [9,"differential","Differential Diagnosis",5,["Shoulder Pain Differential","Low Back Pain Differential","Knee Pain Differential","Visceral Referred Pain"]],
 [9,"manual-therapy","Manual Therapy",3,["Maitland Mobilization","Mulligan Concept","Soft Tissue Mobilization","Muscle Energy Technique","Manipulation Safety"]],
 [9,"professional","Professional Practice",5,["Scope of Practice","Professional Ethics","Clinic Management","Lifelong Learning"]],
 [9,"integumentary","Integumentary Physical Therapy",5,["Pressure Ulcers","Burns Rehabilitation","Scar Management","Diabetic Foot"]],
-[9,"cp-5","Clinical Practice V",4,["Cardiopulmonary Rotation","ICU Physiotherapy","OSCE Preparation"]],
-[10,"paeds-pt","Paediatric Physical Therapy",2,["Developmental Milestones","Cerebral Palsy","Erb's Palsy","Autism","Down Syndrome"]],
-[10,"geriatric-pt","Geriatric Physical Therapy",3,["Osteoporosis","Balance Disorders","Fall Prevention","Sarcopenia","Dementia & Exercise"]],
-[10,"sports-pt","Sports Physical Therapy",3,["ACL Injury","Meniscus Injury","Ankle Sprain","Hamstring Injury","Return-to-Play","Concussion"]],
-[10,"obgyn-pt","Gynecology & Obstetric Physical Therapy",5,["Antenatal Exercises","Postpartum Care","Pelvic Floor Dysfunction","Diastasis Recti","Urinary Incontinence"]],
+[9,"cp-5","Clinical Practice V",4,["Cardiopulmonary Rotation","ICU Physiotherapy","OSCE Preparation","Viva Preparation","OSPE Stations Guide"]],
+[10,"paeds-pt","Paediatric Physical Therapy",2,["Developmental Milestones","Cerebral Palsy","Erb's Palsy","Autism","Down Syndrome","Spina Bifida","Duchenne Muscular Dystrophy","Club Foot (CTEV)","Congenital Torticollis"]],
+[10,"geriatric-pt","Geriatric Physical Therapy",3,["Osteoporosis","Balance Disorders","Fall Prevention","Sarcopenia","Dementia & Exercise","Frailty","Hip Fracture Rehabilitation"]],
+[10,"sports-pt","Sports Physical Therapy",3,["ACL Injury","Meniscus Injury","Ankle Sprain","Hamstring Injury","Return-to-Play","Concussion","Patellar Tendinopathy","Groin Pain in Athletes","Taping & Strapping","Plyometric Training","Pitch-side First Aid"]],
+[10,"obgyn-pt","Gynecology & Obstetric Physical Therapy",5,["Antenatal Exercises","Postpartum Care","Pelvic Floor Dysfunction","Diastasis Recti","Urinary Incontinence","Pelvic Girdle Pain","Menopause & Exercise","Breast Cancer Rehabilitation"]],
 [10,"cp-6","Clinical Practice VI",5,["Pediatric Rotation","Sports Clinic Rotation","Logbook & Reflection"]],
 [10,"research-project","Research Project",5,["Choosing a Research Topic","Literature Review","Data Collection","Thesis Writing","Presenting Research"]]
 ].map(([sem,id,name,domain,topics],i)=>({sem,year:Math.ceil(sem/2),id,name,domain,topics,color:COLORS[i%6]}));
@@ -659,11 +1061,12 @@ function vTopic(id){setNav("subjects");killViewers();const t=getTopic(id),title=
  if(t){S.lastTopic=id;save()}
  if(!t&&!LESSONS_READY){view().innerHTML=`<div class="glass card empty"><span class="spin"></span> Loading lesson…</div>`;return}
  if(!t){view().innerHTML=`<a href="#subject-${subj.id}" class="small">← ${esc(subj.name)}</a><h1 style="margin:10px 0">${esc(title)}</h1>
-  <div class="glass card"><h3>Build this lesson</h3><p class="mute">The AI professor writes the full lesson in the same format as the built-in ones: one-line and 60-second explanations, learning objectives, Hindi and Roman Urdu, clinical application, mnemonics, mind map, flow chart, high-yield notes, viva, short and long questions, flashcards and MCQs. It takes about 30 seconds. You can then open the 3D models, PT hub, practical guide, revision modes and videos for it.</p><button class="btn pri" id="gen" ${aiReady()?"":'style="display:none"'}>Generate full lesson</button><a class="btn" style="margin-left:8px" href="https://www.youtube.com/results?search_query=${encodeURIComponent(title+" physiotherapy lecture")}" target="_blank" rel="noopener">Watch lectures now</a><div id="genOut" class="small mute" style="margin-top:10px"></div>${aiReady()?"":aiUnavailable()}</div>`;
-  const g=$("#gen");g.onclick=async()=>{g.disabled=true;$("#genOut").innerHTML='<span class="spin"></span> Writing your lesson…';try{S.aiTopics[id]=await generateTopic(title,subj.name);checkBadges();save();addXP(15,"Lesson generated");vTopic(id)}catch(e){$("#genOut").textContent=(e&&e.message)||"Generation failed. Try again.";g.disabled=false}};return}
- view().innerHTML=`<a href="#subject-${subj.id}" class="small">← ${esc(subj.name)}</a>
- <div class="row" style="margin:10px 0 0;align-items:flex-start"><div style="flex:1"><div class="row"><span class="chip">${esc(subj.name)}</span><span class="chip p">${SEMS[subj.sem]}</span>${t.ai?'<span class="chip p">AI-generated: check it against your textbook</span>':""}</div><h1 style="margin-top:10px">${esc(t.title)}</h1></div>
- <button class="btn" id="prBtn" title="Print notes or save as PDF">Print / PDF</button><button class="btn" id="psBtn" title="Full-screen teaching slides" style="margin:0 8px">Present</button><button class="btn ${S.done[id]?"":"pri"}" id="doneBtn">${S.done[id]?"Completed ✓":"Mark complete +50 XP"}</button></div>
+  ${aiReady()?`<div class="glass card"><h3>Build this lesson</h3><p class="mute">The AI professor writes the full lesson in the standard format.</p><button class="btn pri" id="gen">Generate full lesson</button><div id="genOut" class="small mute" style="margin-top:10px"></div></div>`:`<div class="glass card"><span class="eyebrow">Your own topic</span><h3 style="margin:10px 0 6px">You added this topic to your syllabus</h3><p class="mute">These built-in lessons cover it most closely:</p><div class="path">${findLessons(title,5).map((h,i)=>`<a href="#topic-${h.k}"><span class="st">${String(i+1).padStart(2,"0")}</span><div><b>${esc(h.L.title)}</b><small>${esc(trunc(h.L.oneLine,100))}</small></div><span class="mute">→</span></a>`).join("")||'<p class="mute">No close match yet.</p>'}</div><div class="row" style="margin-top:14px"><a class="btn" href="#ai">Ask the AI tutor</a><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(title+" physiotherapy lecture")}" target="_blank" rel="noopener">Watch lectures ↗</a></div></div>`}`;
+  const g=$("#gen");if(g)g.onclick=async()=>{g.disabled=true;$("#genOut").innerHTML='<span class="spin"></span> Writing your lesson…';try{S.aiTopics[id]=await generateTopic(title,subj.name);checkBadges();save();addXP(15,"Lesson generated");vTopic(id)}catch(e){$("#genOut").textContent=(e&&e.message)||"Generation failed. Try again.";g.disabled=false}};return}
+ const _ds=DISC.filter(d=>discTopics(d).includes(t.title)).slice(0,3);
+ view().innerHTML=`<div class="crumbs"><a href="#subjects">Curriculum</a><span>/</span><a href="#subject-${subj.id}">${esc(subj.name)}</a><span>/</span><span>${esc(trunc(t.title,40))}</span></div>
+ <div class="thead"><div><div class="row" style="margin-bottom:16px"><span class="chip">${SEMS[subj.sem]}</span>${_ds.map(d=>`<a class="chip n" href="#d-${d.k}">${esc(d.name.split(" &")[0])}</a>`).join("")}${S.done[id]?'<span class="chip" style="color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 10%,transparent)">Completed</span>':""}${t.ai?'<span class="chip p">AI-generated: check it against your textbook</span>':""}</div><h1>${esc(t.title)}</h1><p class="serif" style="font-size:clamp(19px,1.9vw,24px);color:var(--ink2);max-width:62ch;margin:16px 0 0;line-height:1.35">${esc(t.oneLine||"")}</p></div>
+ <div class="row" style="justify-content:flex-end"><button class="btn sm" id="prBtn" title="Print notes or save as PDF">Print / PDF</button><button class="btn sm" id="psBtn" title="Full-screen teaching slides">Present</button><button class="btn sm ${S.done[id]?"":"pri"}" id="doneBtn">${S.done[id]?"Completed ✓":"Mark complete · +50 XP"}</button></div></div>
  <div class="tabs" role="tablist">${TABS.map(([k,n])=>`<button role="tab" data-t="${k}" class="${tab===k?"on":""}" aria-selected="${tab===k}">${n}</button>`).join("")}</div><div id="tbody"></div>`;
  document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll(".tabs button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});renderTab(id,t,subj)});
  $("#prBtn").onclick=()=>printLesson(id);$("#psBtn").onclick=()=>presentLesson(id);$("#doneBtn").onclick=()=>{if(S.done[id])return;S.done[id]=today();dayStat("topics");addXP(50,"Topic completed");$("#doneBtn").textContent="Completed ✓";$("#doneBtn").classList.remove("pri")};
@@ -808,6 +1211,28 @@ function play(host,qs,o){o=Object.assign({perQ:20,lives:0,bot:false,adaptive:fal
   $("#again").onclick=()=>play(host,o.adaptive?qs:shuffle(qs.slice()),o)}
  show()}
 
+/* ---------- Free on-device AI (no keys, no cost). Silent fallback to the built-in tutor. ---------- */
+const LAI={state:"off",engine:null,kind:"",
+ async detect(){try{if(self.LanguageModel&&LanguageModel.availability){const a=await LanguageModel.availability();if(a&&a!=="unavailable")return"chrome"}}catch(e){}
+  try{if(navigator.gpu){const ad=await navigator.gpu.requestAdapter();if(ad)return"webgpu"}}catch(e){}return""},
+ async start(kind,onP){if(this.state==="ready")return true;this.state="loading";
+  try{if(kind==="chrome"){const s0=await LanguageModel.create();s0.destroy&&s0.destroy();
+    this.engine={chat:async(msgs,onText)=>{const s=await LanguageModel.create({initialPrompts:msgs.slice(0,-1).map(m=>({role:m.role,content:m.content}))});let out="";for await(const ch of s.promptStreaming(msgs[msgs.length-1].content)){out=ch.startsWith(out)?ch:out+ch;onText(out)}s.destroy&&s.destroy();return out}}}
+   else{const m=await import("https://esm.run/@mlc-ai/web-llm");const eng=await m.CreateMLCEngine("Qwen2.5-1.5B-Instruct-q4f16_1-MLC",{initProgressCallback:r=>onP&&onP(r.text||"",r.progress||0)});
+    this.engine={chat:async(msgs,onText)=>{let out="";const st=await eng.chat.completions.create({messages:msgs,stream:true,temperature:.4,max_tokens:550});for await(const c of st){out+=(c.choices&&c.choices[0]&&c.choices[0].delta&&c.choices[0].delta.content)||"";onText(out)}return out}}}
+   this.state="ready";this.kind=kind;try{localStorage.setItem("dva-lai",kind)}catch(e){}return true}catch(e){this.state="off";this.engine=null;try{localStorage.removeItem("dva-lai")}catch(x){}return false}}};
+function laiPanel(box){if(!box)return;const paint=(h)=>{box.innerHTML=h};
+ if(LAI.state==="ready"){paint(`<div class="lai on"><span class="dot ok"></span><div><b>On-device AI is on</b><span>Smarter answers, Hindi & Urdu — private, free, on your device.</span></div></div>`);return}
+ LAI.detect().then(kind=>{if(!kind||!document.body.contains(box))return;let pref="";try{pref=localStorage.getItem("dva-lai")}catch(e){}
+  const go=()=>{paint(`<div class="lai"><span class="spin"></span><div><b>Starting on-device AI…</b><span id="laiP">${kind==="webgpu"?"Downloading the model once (about 1 GB). Keep this tab open.":"Preparing Chrome's built-in AI."}</span></div></div>`);
+   LAI.start(kind,(t,p)=>{const el=box.querySelector("#laiP");if(el)el.textContent=(p?Math.round(p*100)+"% · ":"")+t.slice(0,90)}).then(ok=>{if(ok)laiPanel(box);else paint(`<div class="lai"><span class="dot"></span><div><b>Built-in tutor active</b><span>This device couldn't start on-device AI, so answers come from the built-in lessons.</span></div></div>`)})};
+  if(pref===kind){go();return}
+  paint(`<div class="lai"><span class="dot ai"></span><div><b>On-device AI <span class="chip p" style="margin-left:6px">Beta · free</span></b><span>${kind==="chrome"?"Your browser has built-in AI. Turn it on for smarter answers and Hindi/Urdu — no download, no account.":"Smarter answers, Hindi & Urdu, fully private. One-time download about 1 GB (use Wi-Fi). No account, no cost."}</span></div><button class="btn sm pri" id="laiGo">Turn on</button></div>`);box.querySelector("#laiGo").onclick=go})}
+async function laiAnswer(q,mode,t,hist,onText){const tk=t?Object.keys(T).find(k=>T[k]===t):"";const r=offlineAnswer(q,tk,mode);
+ const lang=mode==="roman"?" Reply in simple Roman Urdu.":mode==="urdu"?" Reply in Urdu (Nastaliq script).":mode==="hindi"?" Reply in simple Hindi (Devanagari).":mode==="beg"?" Explain very simply for a beginner.":mode==="exam"?" Focus on what examiners ask and how to answer.":mode==="clin"?" Focus on clinical application and a short patient scenario.":"";
+ const sys=`You are a kind, accurate physiotherapy professor teaching DPT students in Pakistan. Keep answers under 200 words, use short paragraphs or bullet points, and never invent drug doses.${lang} Use these lesson notes as your main source; if they don't cover the question, say so briefly and answer from standard physiotherapy knowledge.\n\nLESSON NOTES:\n${r.text.slice(0,1800)}`;
+ const out=await LAI.engine.chat([{role:"system",content:sys},...hist.slice(-4),{role:"user",content:q}],onText);return{out,r}}
+
 /* ---------- Free offline tutor (no API) ---------- */
 const STOP=new Set("a an the is are was of to in on for and or what why how which who when where does do did explain tell me about define describe give list name with by from it its this that be can kya hai hain ka ki ke ko se mein me aur batao bataen samjhao please simple simply summary".split(" "));
 const toks=s=>(s||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
@@ -849,8 +1274,8 @@ function tutorUI(b,t){let viva=null,per="prof",mode=S.lang==="hindi"?"hindi":S.l
  <div class="small mute">Mode</div><div class="modes" id="mod">${Object.entries(MODES).map(([k,[n]])=>`<button data-m="${k}" class="${mode===k?"on":""}">${n}</button>`).join("")}</div>
  <div class="chat" id="chat" aria-live="polite"><div class="msg a">${topic?`Assalam o Alaikum! Ask me anything about ${esc(topic)}, or tap a quick prompt.`:"Assalam o Alaikum! Ask any DPT question: anatomy, physiology, special tests, rehab protocols, radiology, research or exam prep."}</div></div>
  <div class="row" style="margin-top:10px">${["Explain this simply","2-minute summary","What do examiners ask?","Make a clinical scenario","Explain the practical"].map(p=>`<button class="btn sm qp">${p}</button>`).join("")}</div>
- ${aiReady()?"":'<p class="small" style="margin-top:8px">🟢 <b>Free offline tutor</b>: answers come from the 329 built-in lessons. No key, no cost, works offline. Try "ACL special tests", "mnemonic for brachial plexus", "make a clinical scenario" or the Viva mode.</p>'}<form class="composer" id="cmp"><label for="ci" style="position:absolute;left:-9999px">Your question</label><textarea id="ci" rows="2" placeholder="Type your question in English, Urdu or Hindi…"></textarea><button class="btn pri">Send</button></form></div>`;
- const chat=b.querySelector("#chat");
+ ${aiReady()?"":`<div id="laiBox" style="margin-top:12px"></div><p class="small mute" style="margin-top:8px">Free tutor built on ${Object.keys(T).length} lessons — no key, no cost, works offline. Try "ACL special tests", "mnemonic for brachial plexus", "make a clinical scenario" or Viva mode.</p>`}<form class="composer" id="cmp"><label for="ci" style="position:absolute;left:-9999px">Your question</label><textarea id="ci" rows="2" placeholder="Type your question in English, Urdu or Hindi…"></textarea><button class="btn pri">Send</button></form></div>`;
+ const chat=b.querySelector("#chat");laiPanel(b.querySelector("#laiBox"));
  b.querySelectorAll("[data-p]").forEach(x=>x.onclick=()=>{per=x.dataset.p;b.querySelectorAll("[data-p]").forEach(y=>y.classList.toggle("on",y===x))});
  b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{mode=x.dataset.m;b.querySelectorAll("[data-m]").forEach(y=>y.classList.toggle("on",y===x));if(mode==="viva"){hist.length=0;viva=null;send("Start my viva now"+(topic?" on "+topic:"")+".")}});
  b.querySelectorAll(".qp").forEach(x=>x.onclick=()=>send(x.textContent+(topic?" ("+topic+")":"")));
@@ -864,6 +1289,7 @@ function tutorUI(b,t){let viva=null,per="prof",mode=S.lang==="hindi"?"hindi":S.l
    a.textContent=txt;if(k2&&!t){const l=document.createElement("div");l.innerHTML=`<a class="btn sm" style="margin-top:8px" href="#topic-${k2}">Open full lesson</a>`;a.appendChild(l)}
    if(rel.length){const d=document.createElement("div");d.className="small";d.style.marginTop="8px";d.innerHTML="Related: "+rel.map(k=>`<a href="#topic-${k}">${esc(T[k].title)}</a>`).join(" · ");a.appendChild(d)}
    S.tutorAsks++;addXP(3);chat.scrollTop=chat.scrollHeight;if(note){const n=document.createElement("div");n.className="small mute";n.style.marginTop="6px";n.textContent=note;a.appendChild(n)}};
+  if(!aiReady()&&LAI.state==="ready"&&mode!=="viva"){try{a.textContent="";const {out,r}=await laiAnswer(q,mode,t,hist,txt=>{a.textContent=txt;chat.scrollTop=chat.scrollHeight});if(!out||!out.trim())throw 0;hist.push({role:"user",content:q},{role:"assistant",content:out});if(r.key){const l=document.createElement("div");l.innerHTML=`<a class="btn sm" style="margin-top:8px" href="#topic-${r.key}">Open lesson: ${esc(T[r.key]?T[r.key].title:"")}</a>`;a.appendChild(l)}S.tutorAsks++;addXP(3);return}catch(e){a.textContent="";offline();return}}
   if(!aiReady()){offline();return}
   hist.push({role:"user",content:q});const sys=`You are DPT Visual Academy's AI tutor, acting as ${PERSONAS[per][1]}, teaching Doctor of Physical Therapy students in Pakistan.${topic?" Current topic: "+topic+".":""} Mode: ${MODES[mode][1]} Keep answers under 230 words unless asked for more. Plain text only, no markdown symbols. If unsure, say so.`;
   const msgs=hist.map((m,i)=>i===0?{role:"user",content:sys+"\n\nStudent: "+m.content}:m);
@@ -1785,10 +2211,409 @@ function vHandouts(){setNav("hub");killViewers();const regs=[...new Set(EXER.map
    sel.map((id,i)=>{const e=EXER.find(x=>x[0]===id),dose=document.querySelector(`.hd[data-id="${id}"]`).value;return`<div class="ex"><h3>${i+1}. ${lang!=="ur"?esc(e[2]):""} ${lang!=="en"?`<span class="ur" style="float:right">${esc(e[4])}</span>`:""}</h3>${lang!=="ur"?`<p>${esc(e[3])}</p>`:""}${lang!=="en"?`<div class="ur">${esc(e[5])}</div>`:""}<p><b>Dose:</b> ${esc(dose)}</p></div>`}).join("");
   printDoc("Home exercises",body)}}
 
-function route(){stopAnim();killViewers();const h=location.hash.slice(1)||"home";$("#q").value="";$("#sres").hidden=true;
+/* ======================= PREMIUM SHELL & PAGES ======================= */
+const PX={hero:null,maps:[]};
+/* ---- theme ---- */
+function pTheme(){return document.documentElement.dataset.theme||"dark"}
+(function(){let t="dark";try{t=localStorage.getItem("dva-theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){}document.documentElement.dataset.theme=t})();
+function pToggleTheme(){const t=pTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("dva-theme",t)}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==="dark"?"#05060A":"#F6F5F1";if(PX.hero&&PX.hero.retheme)PX.hero.retheme()}
+/* ---- shell wiring ---- */
+(function(){
+ const tb=$(".topbar");addEventListener("scroll",()=>{tb&&tb.classList.toggle("scrolled",scrollY>8);const rb=$(".readbar");if(rb){const h=document.documentElement;rb.style.width=Math.min(100,scrollY/(h.scrollHeight-innerHeight)*100)+"%"}},{passive:true});
+ const menu=$("#pmenu"),mb=$("#menuBtn");const closeMenu=()=>{menu.hidden=true;mb&&mb.setAttribute("aria-expanded","false")};
+ document.querySelectorAll("[data-menu]").forEach(b=>b.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;b.setAttribute("aria-expanded",String(!menu.hidden))});
+ document.addEventListener("click",e=>{if(!menu.hidden&&!menu.contains(e.target))closeMenu()});
+ menu.addEventListener("click",e=>{if(e.target.closest("a"))closeMenu()});
+ $("#themeBtn").onclick=pToggleTheme;
+ const ck=$("#cmdk");window.pOpenK=()=>{ck.hidden=false;setTimeout(()=>$("#q").focus(),20)};window.pCloseK=()=>{ck.hidden=true};
+ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-cmdk]"))pOpenK()});
+ ck.addEventListener("click",e=>{if(e.target===ck||e.target.closest("a"))pCloseK()});
+ addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();ck.hidden?pOpenK():pCloseK()}else if(e.key==="/"&&!/input|textarea|select/i.test(document.activeElement.tagName)&&ck.hidden){e.preventDefault();pOpenK()}else if(e.key==="Escape"){if(!ck.hidden)pCloseK();if(!menu.hidden)closeMenu()}
+  else if(!ck.hidden&&(e.key==="ArrowDown"||e.key==="ArrowUp"||e.key==="Enter")){const as=[...$("#sres").querySelectorAll("a")];if(!as.length)return;let i=as.findIndex(a=>a.classList.contains("sel"));if(e.key==="Enter"){if(i>=0){e.preventDefault();as[i].click()}return}e.preventDefault();as.forEach(a=>a.classList.remove("sel"));i=e.key==="ArrowDown"?Math.min(as.length-1,i+1):Math.max(0,i-1);as[i].classList.add("sel");as[i].scrollIntoView({block:"nearest"})}});
+ $("#q").addEventListener("input",()=>{$("#cmdkSug").hidden=$("#q").value.trim().length>=2});
+ /* spotlight */
+ addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.closest(".glass,.bx");if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px")},{passive:true});
+ /* reveal */
+ const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{rootMargin:"0px 0px -6% 0px"});
+ window.pReveal=()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const els=$("#view").querySelectorAll(".rvx, #view > .glass, #view > .grid > *, #view > .sec, .bento > *, .jr-step, .nums > div, .shead, .posts > *, .res > a, .dash > *, .path > a, .cj-year, .xlist > a, .grid.g3 > .glass, .grid.g2 > .glass");let i=0;els.forEach(el=>{if(el.classList.contains("rv")||el.closest(".fig3"))return;const r=el.getBoundingClientRect();if(r.top<innerHeight*0.92)return;el.classList.add("rv");el.style.setProperty("--d",(i++%6)*0.06+"s");io.observe(el)})};
+ new MutationObserver(()=>{clearTimeout(window.__rvT);window.__rvT=setTimeout(pReveal,30)}).observe($("#view"),{childList:true});
+ /* service worker: always take the newest version */
+ if("serviceWorker" in navigator&&!IN_CLAUDE){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload()});navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}
+})();
+function pFull(on){$("#main").classList.toggle("full",!!on)}
+
+/* ---------------- Illustrations (custom SVG, animated) ---------------- */
+let pIllN=0;
+function ill(kind,c1,c2){const id="g"+(++pIllN);c1=c1||"#4FD1FF";c2=c2||"#8B7CFF";
+ const defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><radialGradient id="${id}r"><stop offset="0" stop-color="${c1}" stop-opacity=".35"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient></defs>`;
+ const S=`stroke="url(#${id})" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`,F=`fill="url(#${id})"`;
+ const glow=`<circle cx="200" cy="150" r="140" fill="url(#${id}r)"/>`;
+ const grid=[...Array(9)].map((_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="300" stroke="currentColor" stroke-opacity=".05"/>`).join("")+[...Array(7)].map((_,i)=>`<line x1="0" y1="${i*50}" x2="400" y2="${i*50}" stroke="currentColor" stroke-opacity=".05"/>`).join("");
+ const K={
+ bone:`<g class="dr" ${S}><path d="M120 92c-14-14-40-4-36 16 2 10 12 14 20 12l96 96c-2 8 2 18 12 20 20 4 30-22 16-36 14 14 40 4 36-16-2-10-12-14-20-12L148 76c2-8-2-18-12-20-20-4-30 22-16 36z" transform="translate(30 10)"/><circle cx="300" cy="80" r="26" stroke-dasharray="4 7"/><path d="M60 250h90M60 264h60"/></g>`,
+ heart:`<g class="dr" ${S}><path d="M200 250s-90-52-90-118c0-34 26-56 54-56 18 0 30 10 36 22 6-12 18-22 36-22 28 0 54 22 54 56 0 66-90 118-90 118z"/><path d="M40 170h70l14-40 22 80 18-56 10 16h52" stroke-width="2.4"/><path d="M290 170h70"/></g>`,
+ neuron:`<g class="dr" ${S}><circle cx="150" cy="150" r="30"/><path d="M150 120c-6-30-30-50-50-56M126 136c-30-8-56 4-70 16M128 168c-24 16-36 40-36 60M178 140c40-10 80-4 110 18 30 22 52 30 80 30"/><path d="M290 162l10-10M318 172l8-12M344 182l4-14" /><circle cx="368" cy="188" r="8"/></g><g ${F} opacity=".9"><circle cx="150" cy="150" r="9"/></g>`,
+ molecule:`<g class="dr" ${S}><circle cx="200" cy="150" r="22"/><circle cx="110" cy="96" r="14"/><circle cx="300" cy="96" r="14"/><circle cx="120" cy="226" r="16"/><circle cx="290" cy="220" r="18"/><circle cx="200" cy="50" r="10"/><path d="M182 138l-58-34M218 138l68-34M184 166l-50 48M220 164l52 44M200 128V60"/></g>`,
+ lever:`<g class="dr" ${S}><path d="M50 200l300-60"/><path d="M180 174l20-40 20 40z" ${F} stroke="none"/><rect x="60" y="150" width="40" height="40" rx="6"/><path d="M320 100v44M306 130l14 14 14-14"/><text x="66" y="230" font-family="monospace" font-size="12" fill="currentColor" opacity=".5" stroke="none">F × d = τ</text></g>`,
+ wave:`<g class="dr" ${S}><path d="M20 150c20 0 20-60 40-60s20 120 40 120 20-120 40-120 20 120 40 120 20-120 40-120 20 120 40 120 20-60 40-60 20 0 40 0"/><path d="M20 230h40v-30h40v30h40v-30h40v30h40v-30h40v30h40" stroke-width="1.6" opacity=".7"/></g>`,
+ xray:`<g class="dr" ${S}><rect x="90" y="40" width="220" height="220" rx="18" stroke-dasharray="6 6" opacity=".6"/><path d="M200 60v180M170 90c10-6 50-6 60 0M160 130c14-8 66-8 80 0M156 170c16-8 72-8 88 0M164 210c12-6 60-6 72 0"/><path d="M90 140h220" stroke-width="3" class="scanl"/></g>`,
+ runner:`<g class="dr" ${S}><circle cx="236" cy="62" r="18"/><path d="M226 90l-30 60 40 26-10 70M196 150l-48 20-30-12M216 112l52 22 30-24M236 176l52 18"/><path d="M40 260h320" stroke-dasharray="2 10"/></g>`,
+ lungs:`<g class="dr" ${S}><path d="M200 50v80M200 130c-10 10-24 14-40 16M200 130c10 10 24 14 40 16"/><path d="M180 100c-60 0-90 70-90 130 0 20 20 30 40 24 30-8 50-40 50-74z"/><path d="M220 100c60 0 90 70 90 130 0 20-20 30-40 24-30-8-50-40-50-74z"/></g>`,
+ brain:`<g class="dr" ${S}><path d="M200 70c-30-24-80-10-86 30-30 6-40 46-20 66-10 30 14 60 46 56 10 24 44 28 60 10 16 18 50 14 60-10 32 4 56-26 46-56 20-20 10-60-20-66-6-40-56-54-86-30z"/><path d="M200 70v160M160 110c14 6 22 20 20 36M240 110c-14 6-22 20-20 36M140 180c20-6 40 0 50 14M260 180c-20-6-40 0-50 14"/></g>`,
+ baby:`<g class="dr" ${S}><circle cx="200" cy="96" r="38"/><path d="M186 92h2M212 92h2M190 110c6 6 14 6 20 0"/><path d="M150 230c0-40 22-70 50-70s50 30 50 70"/><path d="M120 250c30 10 130 10 160 0" stroke-dasharray="3 8"/></g>`,
+ elder:`<g class="dr" ${S}><circle cx="190" cy="64" r="18"/><path d="M190 84c-8 30-4 60 8 90l-20 80M198 174l26 80M186 110l-30 30M196 116l40 20 14 40"/><path d="M250 176v84"/></g>`,
+ women:`<g class="dr" ${S}><circle cx="200" cy="110" r="52"/><path d="M200 162v90M166 214h68"/><path d="M200 58c-40 0-62 30-62 52" opacity=".5"/></g>`,
+ flask:`<g class="dr" ${S}><path d="M170 50h60M180 50v70l-60 110c-6 12 2 26 16 26h128c14 0 22-14 16-26l-60-110V50"/><path d="M142 196h116" opacity=".6"/><circle cx="180" cy="220" r="6"/><circle cx="214" cy="206" r="4"/><circle cx="232" cy="226" r="5"/></g>`,
+ scale:`<g class="dr" ${S}><path d="M200 50v200M140 250h120M90 90h220"/><path d="M90 90l-40 80h80zM310 90l-40 80h80z"/><path d="M50 170c10 20 70 20 80 0M270 170c10 20 70 20 80 0"/></g>`,
+ hand:`<g class="dr" ${S}><path d="M140 250v-80l-30-50c-6-12 8-22 18-12l32 40V70c0-14 22-14 22 0v80M182 140V56c0-14 22-14 22 0v84M204 140V66c0-14 22-14 22 0v78M226 146v-56c0-14 22-14 22 0v110c0 30-20 50-50 50h-58"/></g>`,
+ steps:`<g class="dr" ${S}><ellipse cx="130" cy="230" rx="22" ry="36"/><ellipse cx="190" cy="160" rx="22" ry="36"/><ellipse cx="250" cy="100" rx="22" ry="36"/><ellipse cx="310" cy="40" rx="18" ry="28" opacity=".5"/><path d="M60 270c80-20 200-120 300-240" stroke-dasharray="3 9" opacity=".6"/></g>`,
+ pill:`<g class="dr" ${S}><rect x="90" y="110" width="160" height="70" rx="35" transform="rotate(-20 170 145)"/><path d="M170 112l0 66" transform="rotate(-20 170 145)"/><circle cx="290" cy="200" r="34"/><path d="M268 200h44"/></g>`,
+ scope:`<g class="dr" ${S}><path d="M180 60l40 0 0 60-40 0zM190 120l-10 60h60l-10-60M160 250h120M200 180v70"/><circle cx="270" cy="150" r="24"/><path d="M240 150h-20"/></g>`,
+ dna:`<g class="dr" ${S}><path d="M140 40c120 50 0 110 120 160s0 60 0 60M260 40c-120 50 0 110-120 160s0 60 0 60"/><path d="M160 70h80M170 110h60M160 150h80M170 190h60M160 230h80" opacity=".6"/></g>`,
+ steth:`<g class="dr" ${S}><path d="M140 50v60c0 40 30 60 60 60s60-20 60-60V50"/><path d="M200 170v40c0 30 24 44 50 44s40-20 40-44v-30"/><circle cx="290" cy="166" r="18"/></g>`,
+ chat:`<g class="dr" ${S}><rect x="70" y="60" width="200" height="120" rx="24"/><path d="M110 180l-20 40 50-40"/><rect x="190" y="150" width="150" height="90" rx="22" opacity=".7"/><path d="M110 110h120M110 140h80"/></g>`,
+ book:`<g class="dr" ${S}><path d="M200 80c-30-20-80-24-120-16v170c40-8 90-4 120 16 30-20 80-24 120-16V64c-40-8-90-4-120 16zM200 80v170"/><path d="M110 110h60M110 140h60M230 110h60M230 140h60" opacity=".6"/></g>`};
+ return`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;color:var(--ink)" aria-hidden="true">${defs}${grid}${glow}${K[kind]||K.molecule}</svg>`}
+
+/* ---------------- Disciplines ---------------- */
+const DISC=[
+["anatomy","Anatomy","The map of the body: bones, joints, muscles, nerves, vessels and organs, layer by layer.","#4FD1FF","bone",/^Anatomy|Neuro Anatomy/,null,"lib-anat"],
+["physiology","Physiology","How cells, nerves, muscles, heart and lungs actually work, at rest and in exercise.","#FF6FB5","heart",/^Physiology|Exercise Physiology/],
+["biochemistry","Biochemistry & Genetics","Molecules of life, metabolism, energy systems and the genetics behind rehab conditions.","#B5F36B","molecule",/Biochemistry|Molecular Biology/],
+["kinesiology","Kinesiology","The science of human movement: planes, axes, contractions and joint mechanics.","#8B7CFF","runner",/Kinesiology/],
+["biomechanics","Biomechanics & Ergonomics","Forces, levers, torque and load on the spine and limbs, at work and in sport.","#FFB547","lever",/Biomechanics/],
+["pathology","Pathology & Medicine","Disease processes: inflammation, healing, neoplasia and the medical conditions you'll treat.","#FF6B6B","scope",/Pathology|^Medicine|Surgery/],
+["pharmacology","Pharmacology","Drugs your patients take and how they change assessment, exercise and safety.","#B5F36B","pill",/Pharmacology/],
+["neurology","Neurological Rehab","Stroke, SCI, Parkinson's, MS, TBI and the principles of neuroplasticity.","#8B7CFF","brain",/Neurological|Neuro Anatomy/,/stroke|spinal cord|parkinson|sclerosis|bell|guillain|neuro|vestibular|motor neuron|brain injury|motor learning/i],
+["orthopedics","Orthopaedics","Fractures, dislocations, joint replacement, spine and peripheral joint conditions.","#4FD1FF","bone",/Musculoskeletal|Surgery/,/fracture|dislocation|replacement|arthritis|osteo|disc|spondyl|scoliosis|orthopedic/i],
+["msk","Musculoskeletal Rehab","Evidence-based management of back, neck, shoulder, knee and tendon problems.","#FFB547","hand",/Musculoskeletal|Differential/,/tendin|impingement|plantar|patellofemoral|whiplash|tmj|fibromyalgia|quervain|low back|neck pain|frozen|tennis/i],
+["exercise","Exercise Therapy","ROM, strength, stretching, PNF, balance, relaxation and exercise prescription.","#3DDC97","runner",/Therapeutic Exercises|Health & Wellness/,/exercise prescription|posture correction|balance & coordination|relaxation|suspension|motor learning/i],
+["electro","Electrotherapy & Physical Agents","Heat, cold, TENS, IFT, ultrasound, laser, FES, shockwave and the physics behind them.","#4FD1FF","wave",/Physical Agents|Medical Physics/,/hydrotherapy|traction|biofeedback|electrodiagnosis/i],
+["sports","Sports Rehabilitation","Sports injuries, taping, plyometrics, concussion and criteria-based return to play.","#FF6FB5","runner",/Sports Physical/,/acl|menisc|ankle sprain|hamstring|rotator cuff|sports|plyometric|taping|groin|return-to-play|concussion|patellar tend/i],
+["pain","Pain Science","Pain neuroscience, central sensitization, fear-avoidance and modern pain management.","#FF6B6B","neuron",null,/pain|sensiti|fear-avoid|analges|opioid|tens|fibromyalgia|nsaid/i],
+["gait","Gait & Mobility","The gait cycle, pathological gait, prosthetics, orthoses, balance and falls.","#8B7CFF","steps",/Prosthetics/,/gait|walk|balance|fall|transfer|prosthe|orthos/i],
+["paeds","Paediatrics","Development, cerebral palsy, Down syndrome, spina bifida, DMD and club foot.","#B5F36B","baby",/Paediatric|Clinical Practice VI/,/cerebral palsy|autism|down syndrome|developmental|pediatric|paediatric/i],
+["geri","Geriatrics","Osteoporosis, falls, frailty, sarcopenia, dementia and hip fracture rehab.","#FFB547","elder",/Geriatric/,/osteoporosis|fall|frailty|sarcopenia|dementia|hip fracture/i],
+["women","Women's Health","Pregnancy, postpartum, pelvic floor, continence, menopause and breast cancer rehab.","#FF6FB5","women",/Gynecology/,/pregnan|postpartum|pelvic|women|menopause|breast|incontinence|diastasis/i],
+["cardio","Cardiopulmonary","Chest physiotherapy, ICU, ventilation, ABGs, cardiac and pulmonary rehab.","#FF6B6B","lungs",/Cardiopulmonary|Physiology II/,/copd|asthma|pneumonia|heart|cardiac|pulmonary|lung|chest|icu|ventilat|abg|bronch|cabg|arterial disease/i],
+["integ","Integumentary","Pressure ulcers, burns, scars, diabetic foot and lymphoedema.","#FFB547","hand",/Integumentary/,/lymph|wound|burn|scar|ulcer/i],
+["imaging","Medical Imaging","X-ray, MRI, CT and ultrasound: how to read them and when to ask for them.","#4FD1FF","xray",/Radiology/,/x-ray|imaging|mri|ct scan|ultrasound imaging/i],
+["manual","Manual Therapy","Maitland, Mulligan, MET, soft tissue techniques and manipulation safety.","#8B7CFF","hand",/Manual Therapy/,/manual therapy|mobiliz|mulligan|manipulation|muscle energy/i],
+["assessment","Patient Assessment","History, examination, goniometry, MMT, red flags, ICF and clinical reasoning.","#3DDC97","steth",/Supervised Clinical Practice|Clinical Decision/,/assessment|goniometry|muscle testing|vital signs|red flags|reasoning|icf|smart/i],
+["special","Special Tests & Differential Diagnosis","Every key orthopaedic and neuro test, plus differential diagnosis by region.","#FFB547","steth",/Differential Diagnosis/,/special tests|differential|referred pain/i],
+["ebp","Research & Evidence-Based Practice","PICO, study designs, biostatistics, critical appraisal, writing and presenting research.","#B5F36B","flask",/Evidence-Based|Research|Biostatistics|Scientific Inquiry|Technical Writing/],
+["practical","Practicals, Viva & OSPE","Clinical rotations, OSCE/OSPE stations, viva preparation and emergency skills.","#FF6FB5","chat",/Clinical Practice|Emergency/,/viva|ospe|osce|rotation|logbook|case presentation|cpr|first aid/i],
+["professional","Professional Practice","Ethics, communication, behaviour, sociology, scope of practice and clinic management.","#8B7CFF","scale",/Professional Practice|Communication|Islamic|Sociology|Behavioral|Community Medicine/],
+["foundations","Foundations","English, Pakistan studies and computing skills for clinicians.","#4FD1FF","book",/Functional English|Pakistan Studies|Introduction to Computer/]
+].map(([k,name,blurb,color,art,sn,rx,extra])=>({k,name,blurb,color,art,sn,rx,extra}));
+function discTopics(d){const set=new Set();SUBJECTS.forEach(s=>{if(d.sn&&d.sn.test(s.name))s.topics.forEach(t=>set.add(t))});if(d.rx)allTitles().forEach(t=>{if(d.rx.test(t))set.add(t)});if(d.extra==="lib-anat")Object.values(ANATOMY_LIB).flat().forEach(t=>set.add(t));return[...set]}
+function discOf(k){return DISC.find(d=>d.k===k)}
+const DISC_ROUTE={"cases":"cases"};
+
+/* ---------------- Hero: holographic particle human ---------------- */
+function heroBody(host,tagHost){if(!window.THREE){host.innerHTML=ill("runner");return null}
+ let W=host.clientWidth||600,H=host.clientHeight||600;const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(W,H);host.appendChild(R.domElement);
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,W/H,.1,100);cam.position.set(0,.05,8.4);
+ const G=new THREE.Group();scene.add(G);
+ const P=[],C=[],SZ=[],SD=[];const rnd=Math.random;
+ const push=(x,y,z,s)=>{P.push(x,y,z);SZ.push(s||1);SD.push(rnd()*6.28)};
+ const ell=(cx,cy,cz,rx,ry,rz,n,s)=>{for(let i=0;i<n;i++){const u=rnd()*2-1,a=rnd()*6.283,q=Math.sqrt(1-u*u);push(cx+rx*q*Math.cos(a),cy+ry*u,cz+rz*q*Math.sin(a),s)}};
+ const cap=(a,b,r1,r2,n,s)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...d),dz=d.map(v=>v/L);let ux=[dz[1],-dz[0],0];const ul=Math.hypot(...ux)||1;ux=ux.map(v=>v/ul);if(ul<.01)ux=[1,0,0];const vx=[dz[1]*ux[2]-dz[2]*ux[1],dz[2]*ux[0]-dz[0]*ux[2],dz[0]*ux[1]-dz[1]*ux[0]];
+  for(let i=0;i<n;i++){const t=rnd(),r=r1+(r2-r1)*t,an=rnd()*6.283,c=Math.cos(an)*r,s2=Math.sin(an)*r;push(a[0]+d[0]*t+ux[0]*c+vx[0]*s2,a[1]+d[1]*t+ux[1]*c+vx[1]*s2,a[2]+d[2]*t+ux[2]*c+vx[2]*s2,s)}};
+ const k=1.45;
+ ell(0,1.72*k,0,.23*k,.29*k,.26*k,1300);cap([0,1.36*k,0],[0,1.5*k,0],.1*k,.09*k,220);
+ ell(0,.98*k,0,.43*k,.48*k,.23*k,2300);ell(0,.46*k,0,.35*k,.32*k,.2*k,1300);ell(0,.13*k,0,.37*k,.19*k,.21*k,800);
+ [-1,1].forEach(sg=>{ell(sg*.47*k,1.28*k,0,.14*k,.12*k,.13*k,320);cap([sg*.52*k,1.24*k,0],[sg*.62*k,.6*k,0],.1*k,.075*k,640);cap([sg*.62*k,.6*k,0],[sg*.69*k,.03*k,.05*k],.072*k,.05*k,560);ell(sg*.71*k,-.14*k,.06*k,.055*k,.12*k,.035*k,240);
+  cap([sg*.19*k,.06*k,0],[sg*.22*k,-.95*k,0],.155*k,.1*k,1050);cap([sg*.22*k,-.95*k,0],[sg*.22*k,-1.86*k,0],.095*k,.062*k,820);ell(sg*.22*k,-1.94*k,.1*k,.07*k,.04*k,.15*k,220)});
+ const nOuter=P.length/3;
+ for(let i=0;i<520;i++){const y=(.08+rnd()*1.42)*k;push((rnd()-.5)*.03,y,-.13*k+(rnd()-.5)*.03,1.6)}
+ ell(.07*k,1.0*k,.08*k,.075*k,.085*k,.065*k,420,1.4);ell(0,1.77*k,0,.17*k,.16*k,.19*k,520,1.2);
+ const nAll=P.length/3;
+ const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.Float32BufferAttribute(P,3));geo.setAttribute("size",new THREE.Float32BufferAttribute(SZ,1));geo.setAttribute("seed",new THREE.Float32BufferAttribute(SD,1));
+ const kind=new Float32Array(nAll);for(let i=nOuter;i<nOuter+520;i++)kind[i]=1;for(let i=nOuter+520;i<nOuter+940;i++)kind[i]=2;for(let i=nOuter+940;i<nAll;i++)kind[i]=3;geo.setAttribute("kind",new THREE.BufferAttribute(kind,1));
+ const U={uT:{value:0},uScan:{value:0},uPix:{value:R.getPixelRatio()},uLight:{value:pTheme()==="light"?1:0},uIntro:{value:0}};
+ const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:pTheme()==="light"?THREE.NormalBlending:THREE.AdditiveBlending,
+  vertexShader:`attribute float size;attribute float seed;attribute float kind;uniform float uT,uScan,uPix,uIntro;varying float vS;varying float vK;varying float vY;
+  void main(){vec3 p=position;float w=sin(uT*1.3+seed)*.012;p+=normalize(p+vec3(.0001))*w;p*=mix(1.6,1.0,smoothstep(0.,1.,uIntro));p.y+=(1.-uIntro)*(seed-3.)*.15;
+   vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;vS=smoothstep(.22,0.,abs(position.y-uScan));vK=kind;vY=position.y;
+   gl_PointSize=size*(1.8+vS*2.6)*uPix*(9./-mv.z);}`,
+  fragmentShader:`uniform float uLight;varying float vS;varying float vK;varying float vY;
+  void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;float a=smoothstep(.5,.0,d);
+   float t=clamp((vY+2.9)/5.6,0.,1.);vec3 sky=uLight>.5?vec3(.02,.45,.72):vec3(.31,.82,1.);vec3 iris=uLight>.5?vec3(.33,.26,.84):vec3(.55,.49,1.);vec3 rose=uLight>.5?vec3(.83,.19,.5):vec3(1.,.44,.71);
+   vec3 col=t<.5?mix(rose,iris,t*2.):mix(iris,sky,(t-.5)*2.);if(vK>.5&&vK<1.5)col=sky;if(vK>1.5&&vK<2.5)col=rose;if(vK>2.5)col=iris;
+   col=mix(col,uLight>.5?vec3(.0):vec3(1.),vS*.65);gl_FragColor=vec4(col,a*(uLight>.5?.55:.8)*(vK>.5?1.:.85));}`});
+ const pts=new THREE.Points(geo,mat);G.add(pts);
+ /* scan ring + floor */
+ const ringG=new THREE.RingGeometry(1.05,1.08,96);const ringM=new THREE.MeshBasicMaterial({color:pTheme()==="light"?0x5442D6:0x4FD1FF,transparent:true,opacity:.55,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false});const ring=new THREE.Mesh(ringG,ringM);ring.rotation.x=Math.PI/2;G.add(ring);
+ const fl=[];for(let i=0;i<900;i++){const r=Math.sqrt(rnd())*2.6,a=rnd()*6.283;fl.push(Math.cos(a)*r,-2.95,Math.sin(a)*r)}const flG=new THREE.BufferGeometry();flG.setAttribute("position",new THREE.Float32BufferAttribute(fl,3));const flM=new THREE.PointsMaterial({size:.02,color:pTheme()==="light"?0x5B6173:0x8B7CFF,transparent:true,opacity:.5,depthWrite:false});G.add(new THREE.Points(flG,flM));
+ /* tags */
+ const TAGS=[["Cerebral cortex",0,1.77*k,.2*k],["SA node · 60–100 bpm",.09*k,1.02*k,.15*k],["Rotator cuff · SITS",.5*k,1.3*k,.05*k],["L4–L5 · disc",0,.32*k,-.2*k],["ACL · Lachman 20–30°",.22*k,-.95*k,.13*k],["Achilles · Thompson test",-.22*k,-1.75*k,-.08*k]];
+ tagHost.innerHTML=TAGS.map(t=>`<div class="hx-tag"><i></i><span>${esc(t[0])}</span></div>`).join("");const tagEls=[...tagHost.children];
+ /* interaction */
+ let rotY=-.35,vel=.0022,drag=false,lx=0,mx=0,my=0;const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;if(rm)vel=0;
+ const cv=R.domElement;cv.addEventListener("pointerdown",e=>{drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener("pointerup",()=>drag=false);cv.addEventListener("pointercancel",()=>drag=false);
+ cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;if(drag){vel=(e.clientX-lx)*.0009;rotY+=(e.clientX-lx)*.008;lx=e.clientX}});
+ let raf=0,vis=true,t0=performance.now();const ioH=new IntersectionObserver(es=>{vis=es[0].isIntersecting});ioH.observe(host);
+ const v3=new THREE.Vector3();
+ function frame(now){raf=requestAnimationFrame(frame);if(!vis||document.hidden)return;const t=(now-t0)/1000;U.uT.value=t;U.uIntro.value=Math.min(1,t/1.8);
+  if(!drag){rotY+=vel;vel+=(.0022-vel)*.02;if(rm)vel=0}G.rotation.y=rotY;G.rotation.x+=((my*.12)-G.rotation.x)*.05;cam.position.x+=(mx*.6-cam.position.x)*.05;cam.lookAt(0,0,0);
+  const sy=Math.sin(t*.55)*2.7;U.uScan.value=sy;ring.position.y=sy;const wd=Math.max(.45,1.15-Math.abs(sy)*.12);ring.scale.set(wd,wd,wd);
+  R.render(scene,cam);
+  TAGS.forEach((tg,i)=>{v3.set(tg[1],tg[2],tg[3]);G.localToWorld(v3);const front=v3.z>-.05;v3.project(cam);const el=tagEls[i];if(!el)return;el.style.left=((v3.x*.5+.5)*W)+"px";el.style.top=((-v3.y*.5+.5)*H)+"px";el.style.opacity=(front&&U.uIntro.value>.9)?(i%2===Math.floor(t/4)%2?1:.35):0})}
+ raf=requestAnimationFrame(frame);
+ const ro=new ResizeObserver(()=>{W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;R.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix()});ro.observe(host);
+ return{kill(){cancelAnimationFrame(raf);ro.disconnect();ioH.disconnect();geo.dispose();mat.dispose();R.dispose();R.domElement.remove()},retheme(){const l=pTheme()==="light";U.uLight.value=l?1:0;mat.blending=l?THREE.NormalBlending:THREE.AdditiveBlending;mat.needsUpdate=true;ringM.color.set(l?0x5442D6:0x4FD1FF);flM.color.set(l?0x5B6173:0x8B7CFF)}}}
+function pKillHero(){if(PX.hero){try{PX.hero.kill()}catch(e){}PX.hero=null}}
+
+/* ---------------- shared bits ---------------- */
+const arrow='<span class="arr">→</span>';
+function ringSVG(p,label,c){const r=46,cc=2*Math.PI*r,o=cc*(1-Math.max(0,Math.min(1,p)));return`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="${c||"var(--cyan)"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${cc}" stroke-dashoffset="${o}" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 1.2s"/><text x="60" y="58" text-anchor="middle" font-family="Inter Tight,Inter" font-weight="650" font-size="24" fill="var(--ink)">${Math.round(p*100)}%</text><text x="60" y="78" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" fill="var(--mute)" letter-spacing="1">${label}</text></svg>`}
+function trunc(s,n){return s.length>n?s.slice(0,n-1)+"…":s}
+
+/* ---------------- HOME ---------------- */
+function vHome(){setNav("home");pFull(false);pKillHero();
+ const st=stats(),done=Object.keys(S.done).length,nL=Object.keys(T).length,due=dueCards().length,L=level();
+ const totalTopics=new Set(SUBJECTS.flatMap(s=>s.topics)).size;
+ const yt=SUBJECTS.filter(s=>s.year===S.year).flatMap(s=>s.topics.map(topicIdFor)),yd=yt.filter(id=>S.done[id]).length;
+ const d7=[...Array(7)].map((_,i)=>addDays(today(),i-6)),mx=Math.max(30,...d7.map(d=>S.time[d]||0));
+ const last=S.lastTopic&&getTopic(S.lastTopic);
+ const cases=Object.keys(T).filter(id=>T[id].clinical&&T[id].clinical.presentation&&T[id].mcqs&&T[id].mcqs.length);const cid=cases[Math.floor(Math.random()*cases.length)]||"",ct=T[cid];
+ const semSubs=sem=>SUBJECTS.filter(s=>s.sem===sem);
+ view().innerHTML=`<div class="home">
+ <section class="hx">
+  <div class="hx-copy">
+   <a class="hx-badge" href="#hub"><b>NEW</b> Study Hub, OSCE stations &amp; mock papers ${arrow}</a>
+   <h1>Master the human body. <span class="serif gt">Then learn to heal it.</span></h1>
+   <p class="hx-sub">The complete Doctor of Physical Therapy curriculum, rebuilt as a visual experience: interactive 3D anatomy, ${nL} expert-structured lessons, clinical cases, virtual labs and exam training — free, offline-ready, in English and Roman Urdu.</p>
+   <div class="hx-cta"><a class="btn pri lg" href="${last?"#topic-"+S.lastTopic:"#subjects"}">${last?"Continue: "+esc(trunc(last.title,22)):"Start learning"} ${arrow}</a><a class="btn lg" href="#body">Explore the 3D body</a></div>
+   <div class="hx-meta"><div><b>${nL}</b>lessons</div><div><b>${SUBJECTS.length}</b>subjects</div><div><b>10</b>semesters</div><div><b>Rs 0</b>forever free</div></div>
+  </div>
+  <div class="hx-stage" id="hxStage"><div id="hxTags"></div><span class="hx-hint">Drag to rotate</span></div>
+  <div class="hx-scroll"><i></i>Scroll</div>
+ </section>
+ <div class="marq" aria-label="Disciplines"><div class="marq-t">${[...DISC,...DISC].map(d=>`<a href="#d-${d.k}">${esc(d.name)}</a>`).join("")}</div></div>
+
+ <div class="nums">${[[nL,"Lessons, each with 15+ learning formats"],[totalTopics,"Curriculum topics mapped to HEC"],[DISC.length,"Disciplines & specialties"],[OSCE.length,"OSCE stations with checklists"],[SPECIAL_TESTS.length,"Special tests in quick reference"],["100%","Works offline, no paid keys"]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+
+ <div class="shead"><div><span class="eyebrow">Knowledge map</span><h2 style="margin-top:14px">Every discipline. <span class="serif">Connected.</span></h2></div><p>Physiotherapy isn't a list of subjects — it's a network. Pick any node to see how it links to the rest of your training, then dive straight into its lessons.</p></div>
+ <div class="const"><div class="const-map" id="cmap"></div><div class="const-side"><div class="const-card" id="ccard"></div></div></div>
+
+ <div class="shead"><div><span class="eyebrow">Learning journey</span><h2 style="margin-top:14px">Five years, <span class="serif">one clear path.</span></h2></div><div><p>From your first anatomy lecture to your final research project. Your progress lights up the path as you go.</p><div class="jr-nav" style="margin-top:18px"><button class="ibtn" id="jrL" aria-label="Previous">←</button><button class="ibtn" id="jrR" aria-label="Next">→</button></div></div></div>
+ <div class="jr"><div class="jr-track" id="jrT">${[1,2,3,4,5,6,7,8,9,10].map(sem=>{const ss=semSubs(sem),ids=ss.flatMap(s=>s.topics.map(topicIdFor)),dn=ids.filter(i=>S.done[i]).length,p=ids.length?dn/ids.length:0,cur=Math.ceil(sem/2)===S.year;
+  return`<a class="jr-step ${p>=1?"done":cur?"cur":""}" href="#subjects"><span class="jr-n">Semester ${String(sem).padStart(2,"0")} · ${YEARS[Math.ceil(sem/2)]}</span><h3>${esc(ss.filter(s=>!/English|Pakistan|Islamic|Computer|Sociology|Communication|Technical/.test(s.name)).slice(0,2).map(s=>s.name.replace(/ & Therapeutics| Physical Therapy/,"")).join(" & ")||ss[0].name)}</h3><ul>${ss.slice(0,4).map(s=>`<li style="--c:${s.color}">${esc(s.name)}</li>`).join("")}</ul><div class="row small mute"><span>${ids.length} topics</span><span class="grow"></span><span class="mono">${Math.round(p*100)}%</span></div><div class="bar" style="margin-top:8px"><i style="width:${p*100}%"></i></div></a>`}).join("")}</div></div>
+
+ <div class="shead"><div><span class="eyebrow">The platform</span><h2 style="margin-top:14px">Learn it, see it, <span class="serif">practise it.</span></h2></div><p>Purpose-built tools for every stage — from understanding a structure in 3D to passing a timed OSCE station.</p></div>
+ <div class="bento">
+  <a class="bx b-a" href="#body"><div class="fig3" id="bxBody"></div><div class="copy"><span class="k">Interactive 3D</span><h3 style="font-size:clamp(28px,3vw,42px);margin-top:10px">A body you can take apart.</h3><p>Peel back skin, isolate muscles, nerves and organs, and read clinical notes for every structure.</p></div></a>
+  <a class="bx b-b" href="#lab"><div class="art">${ill("wave","#FF6FB5","#8B7CFF")}</div><span class="k">Virtual labs</span><h3>Simulate before you touch a patient.</h3><p>Nerve conduction, gait, levers, ECG and electrotherapy parameter labs.</p></a>
+  <button class="bx b-c" data-cmdk style="text-align:left;font:inherit;cursor:pointer"><span class="k">Instant search</span><h3>Press <span class="mono" style="padding:2px 8px;border:1px solid var(--line2);border-radius:8px;font-size:.7em">⌘ K</span> to find anything.</h3><p>Topics, notes, flashcards, quizzes and 3D structures.</p></button>
+  <a class="bx b-d" href="#cases"><div class="art" style="opacity:.8">${ill("steth","#4FD1FF","#3DDC97")}</div><span class="k">Case bank</span><h3>${cases.length} clinical cases.</h3><p>Diagnose, answer, then compare with the model plan.</p></a>
+  <a class="bx b-e" href="#osce"><div class="art">${ill("chat","#FFB547","#FF6FB5")}</div><span class="k">OSCE & OSPE</span><h3>Timed stations, real checklists.</h3><p>${OSCE.length} stations with examiner checklists and common mistakes.</p></a>
+  <a class="bx b-f" href="#paper"><div class="art">${ill("book","#8B7CFF","#4FD1FF")}</div><span class="k">Mock papers</span><h3>University-style papers in one click.</h3><p>MCQs auto-marked, short and long answers with model points.</p></a>
+  <a class="bx b-g" href="#ref"><span class="k">Clinical quick reference</span><h3>Special tests, cut-offs, red flags & dosage.</h3></a>
+  <a class="bx b-h" href="#teach"><span class="k">For teachers</span><h3>Share a class quiz as a single link.</h3></a>
+ </div>
+
+ ${ct?`<div class="shead"><div><span class="eyebrow">Clinical case spotlight</span><h2 style="margin-top:14px">Think like a <span class="serif">clinician.</span></h2></div><p>A new real-world scenario every visit. Commit to a diagnosis before you reveal the answer.</p></div>
+ <div class="case"><div class="case-l"><span class="chip">${esc(subjectOf(ct.title).name)}</span><blockquote>“${esc(ct.clinical.presentation)}”</blockquote><span class="small mute">Patient presentation</span></div>
+ <div class="case-r" id="caseR"></div></div>`:""}
+
+ <div class="shead"><div><span class="eyebrow">AI tutor</span><h2 style="margin-top:14px">A professor who <span class="serif">never sleeps.</span></h2></div><p>Ask in English or Roman Urdu. Answers, scenarios, mnemonics and full viva practice — free, private and offline.</p></div>
+ <div class="aisec"><div><ul class="feat-list"><li><span class="fi">◎</span><div><b>Answers from ${nL} structured lessons</b>Every reply links back to the full lesson.</div></li><li><span class="fi">◇</span><div><b>Viva simulator with scoring</b>Six questions, marked out of 10, with model answers.</div></li><li><span class="fi">✦</span><div><b>Free forever, no API keys</b>Runs in your browser — on supported devices it can also use on-device AI.</div></li></ul><a class="btn pri" href="#ai">Open the AI tutor ${arrow}</a></div>
+ <div class="aiwin"><div class="aiwin-top"><i></i><i></i><i></i><span style="margin-left:8px">tutor — offline</span></div><div class="aiwin-body" id="aiDemo"></div></div></div>
+
+ <div class="shead"><div><span class="eyebrow">Your dashboard</span><h2 style="margin-top:14px">Progress you can <span class="serif">see.</span></h2></div><p>Streaks, accuracy, mastery and spaced-repetition reviews — saved on this device, no account needed.</p></div>
+ <div class="dash">
+  <div class="d1"><div class="rings">${ringSVG(yt.length?yd/yt.length:0,"YEAR "+S.year)}<div><div class="stat"><b>${yd}/${yt.length}</b><span>${YEARS[S.year]} topics done</span></div></div></div></div>
+  <div class="d2"><div class="row" style="margin-bottom:14px"><b>This week</b><span class="grow"></span><span class="small mute mono">${Math.round(d7.reduce((a,d)=>a+(S.time[d]||0),0)/60)} min studied</span></div><div class="bars">${d7.map(d=>`<div><i style="height:${Math.max(4,(S.time[d]||0)/mx*100)}%"></i><span>${new Date(d).toLocaleDateString("en",{weekday:"short"})}</span></div>`).join("")}</div></div>
+  <div class="d3"><div class="stat"><b>${Math.round(st.acc*100)}%</b><span>MCQ accuracy · ${st.att} answered</span></div><div class="bar" style="margin-top:14px"><i style="width:${st.acc*100}%"></i></div></div>
+  <div class="d4"><div class="stat"><b>${S.streak} <span style="font-size:.5em">days</span></b><span>Study streak · Level ${L.n}, ${S.xp} XP</span></div><div class="lvbar" style="margin-top:14px"><i style="width:${L.pct}%"></i></div></div>
+  <a class="d5 glass" href="#review" style="border-radius:var(--r3)"><div class="stat"><b>${due}</b><span>Flashcards due for review today ${arrow}</span></div></a>
+ </div>
+
+ <div class="shead"><div><span class="eyebrow">Journal</span><h2 style="margin-top:14px">Read, reflect, <span class="serif">get better.</span></h2></div><p>Guides on exams, clinical skills, research and careers in physiotherapy.</p></div>
+ <div class="posts">${POSTS.slice(0,4).map((p,i)=>i===0?`<a class="post-f" href="#post-${p.s}"><div class="cov">${postCover(p,true)}</div><span class="post-meta">${p.cat} · ${p.min} min read</span><h3 style="margin-top:12px">${esc(p.t)}</h3><p class="mute" style="max-width:52ch">${esc(p.d)}</p></a>`:`<a class="post-i" href="#post-${p.s}"><div class="cov">${postCover(p)}</div><div><span class="post-meta">${p.cat} · ${p.min} min</span><h4 style="margin-top:6px">${esc(p.t)}</h4></div></a>`).join("")}</div>
+
+ <div class="shead"><div><span class="eyebrow">Independent · Free</span><h2 style="margin-top:14px">Built for every <span class="serif">DPT student.</span></h2></div><p>DPT Visual Academy is an independent, free project. Faculty and students are invited to contribute lessons, cases and corrections.</p></div>
+ <div class="founder"><div class="avatar">SH</div><div><span class="eyebrow">Founder & developer</span><h3 style="font-size:32px;margin:10px 0 6px;letter-spacing:-.04em">Syed Hassan</h3><p class="mute" style="max-width:60ch;margin:0 0 16px">Designed and built DPT Visual Academy to make world-class, visual physiotherapy education free for every student.</p><div class="row"><a class="btn sm" href="#faculty">Faculty & contributors ${arrow}</a><a class="btn sm" href="#community">Join the community</a></div></div></div>
+
+ <div class="ctab"><span class="eyebrow">Start today · free forever</span><h2 style="margin:18px 0">Your DPT, <span class="serif gt">visualised.</span></h2><p class="mute" style="max-width:50ch;margin:0 auto 28px">Pick your semester and start with the topic you're studying this week.</p><div class="row" style="justify-content:center"><a class="btn pri lg" href="#subjects">Browse the curriculum ${arrow}</a><a class="btn lg" href="#explore">Explore disciplines</a></div></div>
+ </div>`;
+ /* hero */
+ const stg=$("#hxStage");PX.hero=heroBody(stg,$("#hxTags"));
+ /* bento 3D */
+ setTimeout(()=>{const b=$("#bxBody");if(b&&window.THREE)try{viewer(b,"body",{compact:true})}catch(e){}},400);
+ /* journey arrows */
+ const jt=$("#jrT");$("#jrL").onclick=()=>jt.scrollBy({left:-360,behavior:"smooth"});$("#jrR").onclick=()=>jt.scrollBy({left:360,behavior:"smooth"});
+ /* constellation */
+ constellation($("#cmap"),$("#ccard"));
+ /* case */
+ if(ct){const box=$("#caseR");let step=0;const m=ct.mcqs.find(x=>x.k!=="Concept")||ct.mcqs[0];
+  const draw=()=>{box.innerHTML=`<div class="case-steps">${[0,1,2].map(i=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div>`+(step===0?`<span class="eyebrow">Step 1 · Commit</span><h3 style="font-size:26px;margin:14px 0">What is the most likely problem?</h3><textarea id="hcx" rows="3" style="width:100%" placeholder="Type your working diagnosis…"></textarea><div class="row" style="margin-top:14px"><button class="btn pri" id="hcn">Reveal diagnosis ${arrow}</button></div>`:step===1?`<span class="eyebrow">Step 2 · Check</span><h3 style="font-size:26px;margin:14px 0">${esc(ct.clinical.issue)}</h3><p class="mute">Topic: <a href="#topic-${cid}">${esc(ct.title)}</a></p><div class="mcq"><p style="font-weight:600">${esc(m.q)}</p>${m.o.map((o,j)=>`<button class="opt" data-j="${j}">${"ABCD"[j]}. ${esc(o)}</button>`).join("")}<div class="exp" hidden id="hce"></div></div>`:`<span class="eyebrow">Step 3 · Manage</span><h3 style="font-size:26px;margin:14px 0">Physiotherapy plan</h3><p style="color:var(--ink2)">${esc(ct.clinical.rehab)}</p><div class="row" style="margin-top:16px"><a class="btn pri" href="#case-${cid}">Solve the full case ${arrow}</a><a class="btn" href="#cases">Open the case bank</a></div>`);
+   const n=$("#hcn");if(n)n.onclick=()=>{step=1;draw()};box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;box.querySelectorAll(".opt").forEach(x=>x.disabled=true);box.querySelectorAll(".opt")[m.a].classList.add("ok");if(j!==m.a)b.classList.add("no");const e=$("#hce");e.hidden=false;e.textContent=m.e;setTimeout(()=>{const nb=document.createElement("button");nb.className="btn pri";nb.style.marginTop="14px";nb.innerHTML="See the plan "+arrow;nb.onclick=()=>{step=2;draw()};box.appendChild(nb)},300)})};draw()}
+ /* AI demo (real offline answer, typed) */
+ aiDemo($("#aiDemo"))}
+function aiDemo(box){const qs=["ACL injury special tests","Mnemonic for rotator cuff","Erb's palsy kya hai"];let qi=0,alive=true;const self=box;
+ const run=()=>{if(!document.body.contains(self)||!alive)return;const q=qs[qi++%qs.length];const r=offlineAnswer(q,"","pro");const ans=r.text.split("\n").filter(Boolean).slice(0,3).join("\n").slice(0,300);
+  box.innerHTML=`<div class="msg u">${esc(q)}</div><div class="msg a typing" id="aiT"></div>`;const el=box.querySelector("#aiT");let i=0;const iv=setInterval(()=>{if(!document.body.contains(el)){clearInterval(iv);return}i+=3;el.textContent=ans.slice(0,i);if(i>=ans.length){clearInterval(iv);el.classList.remove("typing");setTimeout(run,3500)}},18)};
+ setTimeout(run,600)}
+
+/* ---------------- constellation (SVG knowledge map) ---------------- */
+function constellation(host,card){const cx=500,cy=500,inner=DISC.slice(0,10),outer=DISC.slice(10);
+ const pos={};inner.forEach((d,i)=>{const a=i/inner.length*Math.PI*2-Math.PI/2;pos[d.k]=[cx+Math.cos(a)*215,cy+Math.sin(a)*215]});outer.forEach((d,i)=>{const a=(i+.5)/outer.length*Math.PI*2-Math.PI/2;pos[d.k]=[cx+Math.cos(a)*385,cy+Math.sin(a)*385]});
+ const edges=[];inner.forEach(d=>edges.push(["c",d.k]));outer.forEach((d,i)=>{let best=null,bd=1e9;inner.forEach(e=>{const dd=Math.hypot(pos[d.k][0]-pos[e.k][0],pos[d.k][1]-pos[e.k][1]);if(dd<bd){bd=dd;best=e.k}});edges.push([best,d.k]);const nx=outer[(i+1)%outer.length];edges.push([d.k,nx.k])});
+ const P=k=>k==="c"?[cx,cy]:pos[k];
+ host.innerHTML=`<svg viewBox="0 0 1000 1000" role="img" aria-label="Map of physiotherapy disciplines"><defs><radialGradient id="cg"><stop offset="0" stop-color="#8B7CFF" stop-opacity=".5"/><stop offset="1" stop-color="#8B7CFF" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="500" cy="500" r="215" fill="none" stroke="var(--line)" stroke-dasharray="2 6"/><circle cx="500" cy="500" r="385" fill="none" stroke="var(--line)" stroke-dasharray="2 6"/>
+ ${edges.map(([a,b])=>`<line class="edge" data-a="${a}" data-b="${b}" x1="${P(a)[0]}" y1="${P(a)[1]}" x2="${P(b)[0]}" y2="${P(b)[1]}"/>`).join("")}
+ <circle cx="500" cy="500" r="110" fill="url(#cg)"/><circle cx="500" cy="500" r="46" fill="var(--ink)"/><text x="500" y="507" text-anchor="middle" font-family="Inter Tight" font-weight="700" font-size="20" fill="var(--bg)">DPT</text>
+ ${DISC.map(d=>{const[x,y]=pos[d.k],n=discTopics(d).length,r=7+Math.min(10,n/6),right=x>=cx;return`<g class="node" data-k="${d.k}" tabindex="0" role="button" aria-label="${esc(d.name)}"><circle cx="${x}" cy="${y}" r="${r+10}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${d.color}" fill-opacity=".9"/><circle cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="${d.color}" stroke-opacity=".35"/><text x="${x+(right?r+10:-r-10)}" y="${y+4}" text-anchor="${right?"start":"end"}">${esc(trunc(d.name.replace(/ & .*/,""),20))}</text></g>`}).join("")}</svg>`;
+ const show=k=>{const d=discOf(k),ts=discTopics(d);host.querySelectorAll(".node").forEach(n=>n.classList.toggle("on",n.dataset.k===k));host.querySelectorAll(".edge").forEach(e=>e.classList.toggle("on",e.dataset.a===k||e.dataset.b===k||(e.dataset.a==="c"&&e.dataset.b===k)));
+  card.innerHTML=`<div class="ill">${ill(d.art,d.color,"#8B7CFF")}</div><span class="eyebrow">${ts.length} topics</span><h3>${esc(d.name)}</h3><p class="mute" style="margin:0">${esc(d.blurb)}</p><ul>${ts.slice(0,5).map(t=>`<li><a href="#topic-${topicIdFor(t)}"><span>${esc(t)}</span><span class="mute">→</span></a></li>`).join("")}</ul><a class="btn pri" href="#d-${d.k}" style="align-self:flex-start;margin-top:auto">Open ${esc(d.name.split(" ")[0])} ${arrow}</a>`};
+ host.querySelectorAll(".node").forEach(n=>{n.addEventListener("mouseenter",()=>show(n.dataset.k));n.addEventListener("click",()=>{show(n.dataset.k)});n.addEventListener("keydown",e=>{if(e.key==="Enter")location.hash="d-"+n.dataset.k})});
+ show("neurology")}
+
+/* ---------------- EXPLORE (disciplines index) ---------------- */
+function vExplore(){setNav("explore");pFull(false);
+ view().innerHTML=`<section class="phero"><span class="eyebrow">Disciplines</span><h1 style="margin-top:16px">${DISC.length} disciplines. <span class="serif gt">One body of knowledge.</span></h1><p>Every major and minor area of the DPT programme — from anatomy to OSPE preparation — with knowledge maps, learning paths, cases and quizzes.</p></section>
+ <div class="xidx"><div class="xlist">${DISC.map((d,i)=>`<a href="#d-${d.k}" data-k="${d.k}"><span>${String(i+1).padStart(2,"0")}</span><b>${esc(d.name)}</b><span>${discTopics(d).length} topics</span></a>`).join("")}</div><div class="xprev" id="xprev"></div></div>`;
+ const pv=$("#xprev"),show=k=>{const d=discOf(k),ts=discTopics(d);document.querySelectorAll(".xlist a").forEach(a=>a.classList.toggle("on",a.dataset.k===k));pv.innerHTML=`<div class="ill" style="background:radial-gradient(circle at 50% 50%,${d.color}22,transparent 70%)">${ill(d.art,d.color,"#8B7CFF")}</div><div class="in"><span class="eyebrow">${ts.length} topics</span><h3 style="font-size:30px;margin:10px 0;letter-spacing:-.04em">${esc(d.name)}</h3><p class="mute">${esc(d.blurb)}</p><div class="row" style="margin-top:14px">${ts.slice(0,6).map(t=>`<a class="chip n" href="#topic-${topicIdFor(t)}" style="text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:12px">${esc(trunc(t,26))}</a>`).join("")}</div></div>`};
+ document.querySelectorAll(".xlist a").forEach(a=>a.addEventListener("mouseenter",()=>show(a.dataset.k)));show(DISC[0].k)}
+
+/* ---------------- DISCIPLINE page ---------------- */
+function vDisc(k){const d=discOf(k);if(!d)return vExplore();setNav("explore");pFull(false);
+ const ts=discTopics(d),ids=ts.map(topicIdFor),dn=ids.filter(i=>S.done[i]).length,p=ids.length?dn/ids.length:0;
+ const bySub={};ts.forEach(t=>{const s=subjectOf(t);(bySub[s.id]=bySub[s.id]||{s,t:[]}).t.push(t)});const groups=Object.values(bySub).sort((a,b)=>a.s.sem-b.s.sem);
+ const ordered=groups.flatMap(g=>g.t);const cases=ordered.map(t=>({t,id:topicIdFor(t),L:getTopic(topicIdFor(t))})).filter(x=>x.L&&x.L.clinical&&x.L.clinical.presentation).slice(0,10);
+ const rel=DISC.filter(x=>x.k!==k).map(x=>({x,n:discTopics(x).filter(t=>ts.includes(t)).length})).filter(o=>o.n>0).sort((a,b)=>b.n-a.n).slice(0,6);
+ view().innerHTML=`<div class="crumbs"><a href="#explore">Disciplines</a><span>/</span><span>${esc(d.name)}</span></div>
+ <section class="dhero" style="--c:${d.color}"><div><span class="eyebrow" style="color:${d.color}">Discipline · ${ts.length} topics</span><h1 style="margin-top:16px">${esc(d.name)}</h1><p class="hx-sub" style="margin:22px 0 28px">${esc(d.blurb)}</p>
+  <div class="row"><a class="btn pri lg" href="#topic-${ids[ids.findIndex(i=>!S.done[i])]||ids[0]}">${dn?"Continue path":"Start the path"} ${arrow}</a><button class="btn lg" id="dQuiz">Test yourself</button></div>
+  <div class="hx-meta"><div><b>${Math.round(p*100)}%</b>complete</div><div><b>${groups.length}</b>subjects</div><div><b>${cases.length}</b>cases</div></div></div>
+  <div class="ill">${ill(d.art,d.color,"#8B7CFF")}</div></section>
+ <div id="dPlay"></div>
+ <div class="shead" style="margin-top:80px"><div><span class="eyebrow">Knowledge map</span><h2 style="margin-top:14px">How it all <span class="serif">fits together.</span></h2></div><p>Each colour is a subject; every node opens a full lesson. Completed topics glow green.</p></div>
+ <div class="kmap" id="kmap"></div>
+ <div class="shead"><div><span class="eyebrow">Learning journey</span><h2 style="margin-top:14px">Your path, <span class="serif">step by step.</span></h2></div><p>Ordered by semester so foundations come before clinical application.</p></div>
+ <div class="path" style="--c:${d.color}">${ordered.map((t,i)=>{const id=topicIdFor(t),L=getTopic(id);return`<a href="#topic-${id}" class="${S.done[id]?"done":""}"><span class="st">${S.done[id]?"✓":String(i+1).padStart(2,"0")}</span><div><b>${esc(t)}</b><small>${esc(subjectOf(t).name)}${L?" · "+esc(trunc(L.oneLine,90)):""}</small></div><span class="mute">→</span></a>`}).join("")}</div>
+ ${cases.length?`<div class="shead"><div><span class="eyebrow">Clinical cases</span><h2 style="margin-top:14px">From theory <span class="serif">to the bedside.</span></h2></div><p>Real-style presentations drawn from this discipline. Solve them in the case bank.</p></div>
+ <div class="hscroll">${cases.map(c=>`<a class="glass card" href="#case-${c.id}" style="display:flex;flex-direction:column;gap:12px"><span class="chip">${esc(trunc(c.L.title,30))}</span><p style="font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.3;margin:0">“${esc(c.L.clinical.presentation)}”</p><span class="small mute" style="margin-top:auto">Solve case →</span></a>`).join("")}</div>`:""}
+ <div class="shead"><div><span class="eyebrow">Evidence</span><h2 style="margin-top:14px">Research <span class="serif">highlights.</span></h2></div><p>Go beyond the lesson: search trusted evidence databases for this discipline.</p></div>
+ <div class="res"><a href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(d.name.replace(/&/g," ")+" physiotherapy")}" target="_blank" rel="noopener"><b>PubMed</b><span>Latest peer-reviewed studies on ${esc(d.name)}.</span><em>Search ↗</em></a><a href="https://search.pedro.org.au/search" target="_blank" rel="noopener"><b>PEDro</b><span>Physiotherapy Evidence Database: trials, reviews and guidelines.</span><em>Open ↗</em></a><a href="https://www.physio-pedia.com/index.php?search=${encodeURIComponent(d.name.split(" ")[0])}" target="_blank" rel="noopener"><b>Physiopedia</b><span>Free, community-written physiotherapy encyclopedia.</span><em>Read ↗</em></a><a href="#d-ebp"><b>Learn to appraise</b><span>PICO, levels of evidence and critical appraisal lessons.</span><em>Start →</em></a></div>
+ ${rel.length?`<div class="shead"><div><span class="eyebrow">Connected</span><h2 style="margin-top:14px">Related <span class="serif">disciplines.</span></h2></div><p>Disciplines that share topics with ${esc(d.name)}.</p></div><div class="row">${rel.map(o=>`<a class="btn" href="#d-${o.x.k}"><span style="width:8px;height:8px;border-radius:50%;background:${o.x.color}"></span>${esc(o.x.name)} <span class="mute mono small">${o.n}</span></a>`).join("")}</div>`:""}`;
+ kmap($("#kmap"),d,groups);
+ $("#dQuiz").onclick=()=>{const qs=shuffle(pool(i=>ids.includes(i))).slice(0,10);if(!qs.length){toast("No questions yet");return}play($("#dPlay"),qs,{perQ:30,title:d.name+" · quick test"});$("#dPlay").scrollIntoView({behavior:"smooth",block:"start"})}}
+function kmap(host,d,groups){const all=groups.flatMap(g=>g.t.map(t=>({t,s:g.s})));const n=all.length,W=1000,H=n>36?820:n>18?700:560,cx=W/2,cy=H/2;
+ const rings=n>36?[170,290,380]:n>18?[180,300]:[200];const per=rings.map((r,i)=>Math.round(n*r/rings.reduce((a,b)=>a+b,0)));per[per.length-1]=n-per.slice(0,-1).reduce((a,b)=>a+b,0);
+ let idx=0;const nodes=[];rings.forEach((r,ri)=>{const m=per[ri];for(let j=0;j<m;j++){const a=j/m*Math.PI*2-Math.PI/2+ri*.2;nodes.push({...all[idx++],x:cx+Math.cos(a)*r*1.35,y:cy+Math.sin(a)*r*(H/W)*1.6})}});
+ const sc=[...new Set(groups.map(g=>g.s.id))];
+ host.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><g opacity=".7">${nodes.map(o=>`<line x1="${cx}" y1="${cy}" x2="${o.x}" y2="${o.y}" stroke="${o.s.color}" stroke-opacity=".18"/>`).join("")}</g>
+ <circle cx="${cx}" cy="${cy}" r="70" fill="${d.color}" fill-opacity=".12"/><circle cx="${cx}" cy="${cy}" r="44" fill="${d.color}"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-family="Inter Tight" font-weight="700" font-size="14" fill="#05060A">${esc(trunc(d.name.split(" ")[0],12))}</text>
+ ${nodes.map(o=>{const id=topicIdFor(o.t),done=S.done[id],right=o.x>=cx;return`<a href="#topic-${id}"><circle cx="${o.x}" cy="${o.y}" r="${done?8:6}" fill="${done?"var(--ok)":o.s.color}" stroke="var(--bg)" stroke-width="2"/><text x="${o.x+(right?12:-12)}" y="${o.y+4}" text-anchor="${right?"start":"end"}">${esc(trunc(o.t,24))}</text></a>`}).join("")}</svg>
+ <div class="row" style="padding:14px 18px;border-top:1px solid var(--line)">${groups.map(g=>`<span class="small" style="display:inline-flex;align-items:center;gap:6px;margin-right:10px"><span style="width:8px;height:8px;border-radius:50%;background:${g.s.color}"></span>${esc(g.s.name)}</span>`).join("")}</div>`}
+
+/* ---------------- CURRICULUM journey ---------------- */
+function vSubjects(){setNav("subjects");pFull(false);const tot=SUBJECTS.flatMap(s=>s.topics).length,dn=SUBJECTS.flatMap(s=>s.topics.map(topicIdFor)).filter(i=>S.done[i]).length;
+ view().innerHTML=`<section class="phero"><span class="eyebrow">Curriculum · HEC DPT</span><h1 style="margin-top:16px">Ten semesters. <span class="serif gt">${tot} topics.</span></h1><p>The complete five-year Doctor of Physical Therapy programme. Every subject, every topic, with your progress tracked as you learn.</p>
+ <div class="row" style="margin-top:26px"><div style="flex:1 1 280px;max-width:420px"><div class="row small mute" style="margin-bottom:8px"><span>Overall progress</span><span class="grow"></span><span class="mono">${dn}/${tot}</span></div><div class="bar"><i style="width:${tot?dn/tot*100:0}%"></i></div></div><a class="btn" href="#check">Topic checklist</a><a class="btn" href="#explore">Browse by discipline</a></div></section>
+ <div class="cj">${[1,2,3,4,5].map(y=>`<div class="cj-year" id="yr${y}"><div class="yl"><span class="eyebrow">Year ${y}</span><h3 style="margin-top:12px">${["","Foundations","Systems","Clinical sciences","Specialties","Practice & research"][y]}</h3></div><div>${[y*2-1,y*2].map(sem=>`<div class="cj-sem"><h4>Semester ${sem}</h4>${SUBJECTS.filter(s=>s.sem===sem).map(s=>{const p=subjProgress(s);return`<a class="cj-row" href="#subject-${s.id}" style="--c:${s.color}"><span class="sw"></span><div><b>${esc(s.name)}</b><small>${s.topics.length} topics</small></div><div class="bar"><i style="width:${p}%"></i></div><span class="pc">${p}%</span></a>`}).join("")}</div>`).join("")}</div></div>`).join("")}</div>`}
+
+/* ---------------- SUBJECT page ---------------- */
+function vSubject(id){const s=SUBJECTS.find(x=>x.id===id);if(!s)return vSubjects();setNav("subjects");pFull(false);
+ const p=subjProgress(s),ids=s.topics.map(topicIdFor),done=ids.filter(i=>S.done[i]).length,acc=S.subjAcc[s.id];
+ const disc=DISC.filter(d=>d.sn&&d.sn.test(s.name));
+ view().innerHTML=`<div class="crumbs"><a href="#subjects">Curriculum</a><span>/</span><a href="#subjects">${SEMS[s.sem]}</a><span>/</span><span>${esc(s.name)}</span></div>
+ <section class="shero" style="--c:${s.color}"><div><span class="eyebrow">${SEMS[s.sem]} · ${YEARS[s.year]}</span><h1 style="margin-top:14px">${esc(s.name)}</h1><div class="row" style="margin-top:18px">${disc.map(d=>`<a class="chip n" href="#d-${d.k}" style="text-transform:none;letter-spacing:0;font-family:var(--sans);font-size:12.5px">${esc(d.name)}</a>`).join("")}</div></div>
+ <div class="rings">${ringSVG(p/100,"COMPLETE",s.color)}<div class="stat"><b>${done}/${s.topics.length}</b><span>topics${acc&&acc.t?" · "+Math.round(acc.c/acc.t*100)+"% accuracy":""}</span></div></div></section>
+ <div class="row" style="margin:20px 0 0"><a class="btn pri" href="#topic-${ids[ids.findIndex(i=>!S.done[i])]||ids[0]}">${done?"Continue":"Start"} with ${esc(trunc(s.topics[ids.findIndex(i=>!S.done[i])]||s.topics[0],28))} ${arrow}</a><button class="btn" id="subQuiz">Practice test</button><a class="btn" href="#paper">Mock paper</a><a class="btn" href="https://www.youtube.com/results?search_query=${encodeURIComponent(s.name+" DPT lecture")}" target="_blank" rel="noopener">Lectures ↗</a></div>
+ <div id="subPlay" style="margin-top:14px"></div>
+ <div class="shead" style="margin-top:70px"><div><span class="eyebrow">Chapters</span><h2 style="margin-top:14px">${s.topics.length} topics, <span class="serif">in order.</span></h2></div><p>Each lesson includes 3D visuals, explanations, mnemonics, clinical application, flashcards, quizzes and exam questions.</p></div>
+ <div class="path" style="--c:${s.color}">${s.topics.map((t,i)=>{const tid=topicIdFor(t),L=getTopic(tid);return`<a href="#topic-${tid}" class="${S.done[tid]?"done":""}"><span class="st">${S.done[tid]?"✓":String(i+1).padStart(2,"0")}</span><div><b>${esc(t)}</b><small>${L?esc(trunc(L.oneLine,110)):"Your own topic"}</small></div><span class="mute">→</span></a>`}).join("")}</div>
+ <div class="sec"><h2>Add a topic from your syllabus</h2></div>
+ <form class="glass card row" id="addT"><label class="field" style="flex:1">Topic name<input id="newT" placeholder="e.g. Rotator Cuff Muscles" required></label><button class="btn pri" style="align-self:end">Add topic</button></form>`;
+ $("#subQuiz").onclick=()=>{play($("#subPlay"),shuffle(pool(i=>ids.includes(i))).slice(0,10),{perQ:30,title:s.name+" practice test"})};
+ $("#addT").onsubmit=e=>{e.preventDefault();const t=$("#newT").value.trim();if(!t)return;if(!s.topics.includes(t)){s.topics.push(t);(S.addedTopics[s.id]=S.addedTopics[s.id]||[]).push(t);save()}location.hash="topic-"+topicIdFor(t)}}
+
+/* ---------------- BLOG ---------------- */
+function postCover(p,big){const k=p.art;return`<div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,${p.c}44,transparent 60%),radial-gradient(circle at 20% 90%,#8B7CFF33,transparent 60%),var(--panel2)">${ill(k,p.c,"#8B7CFF")}</div>${big?'<div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--bg) 100%)"></div>':""}`}
+function vBlog(){setNav("blog");pFull(false);const cats=[...new Set(POSTS.map(p=>p.cat))];
+ view().innerHTML=`<section class="phero"><span class="eyebrow">Journal</span><h1 style="margin-top:16px">Ideas for <span class="serif gt">better physios.</span></h1><p>Practical guides on exams, clinical skills, evidence and careers — written for DPT students in Pakistan.</p><div class="row" style="margin-top:20px" id="bcat"><button class="btn sm pri" data-c="">All</button>${cats.map(c=>`<button class="btn sm" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div></section><div id="blist"></div>`;
+ const draw=c=>{const ps=POSTS.filter(p=>!c||p.cat===c);$("#blist").innerHTML=`<div class="posts">${ps.map((p,i)=>i===0?`<a class="post-f" href="#post-${p.s}"><div class="cov">${postCover(p,true)}</div><span class="post-meta">${p.cat} · ${p.min} min read</span><h3 style="margin-top:12px">${esc(p.t)}</h3><p class="mute" style="max-width:52ch">${esc(p.d)}</p></a>`:`<a class="post-i" href="#post-${p.s}"><div class="cov">${postCover(p)}</div><div><span class="post-meta">${p.cat} · ${p.min} min</span><h4 style="margin-top:6px">${esc(p.t)}</h4><p class="small mute" style="margin:6px 0 0">${esc(trunc(p.d,90))}</p></div></a>`).join("")}</div>`};
+ $("#bcat").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("#bcat").querySelectorAll("button").forEach(x=>x.classList.toggle("pri",x===b));draw(b.dataset.c)});draw("")}
+function vPost(sl){const p=POSTS.find(x=>x.s===sl);if(!p)return vBlog();setNav("blog");pFull(false);const i=POSTS.indexOf(p),nx=POSTS[(i+1)%POSTS.length];
+ view().innerHTML=`<div class="readbar"></div><article class="article"><div class="crumbs"><a href="#blog">Journal</a><span>/</span><span>${esc(p.cat)}</span></div><span class="post-meta">${p.cat} · ${p.min} min read · DPT Visual Academy editorial</span><h1 style="margin-top:16px">${esc(p.t)}</h1><p class="lead">${esc(p.d)}</p><div class="cover">${postCover(p)}</div>
+ <div class="body">${p.b.map(x=>x.startsWith("## ")?`<h2>${esc(x.slice(3))}</h2>`:x.startsWith("- ")?`<ul>${x.split("\n").map(l=>`<li>${esc(l.replace(/^- /,""))}</li>`).join("")}</ul>`:`<p>${esc(x)}</p>`).join("")}</div>
+ ${p.links?`<div class="row" style="margin-top:30px">${p.links.map(([n,h])=>`<a class="btn sm" href="${h}">${esc(n)} ${arrow}</a>`).join("")}</div>`:""}
+ <hr class="hr" style="margin:50px 0 30px"><a class="post-i" href="#post-${nx.s}"><div class="cov">${postCover(nx)}</div><div><span class="post-meta">Next article</span><h4 style="margin-top:6px">${esc(nx.t)}</h4></div></a></article>`}
+
+/* ---------------- FACULTY / COMMUNITY / RESOURCES ---------------- */
+const REPO="https://github.com/syedhassan1214/dpt-visual-academy";
+function vFaculty(){setNav("faculty");pFull(false);const roles=[["Anatomy & Kinesiology","bone","#4FD1FF"],["Neurological Physiotherapy","brain","#8B7CFF"],["Musculoskeletal & Sports","runner","#FF6FB5"],["Cardiopulmonary & ICU","lungs","#FF6B6B"],["Paediatrics & Women's Health","baby","#B5F36B"],["Research & Biostatistics","flask","#FFB547"]];
+ view().innerHTML=`<section class="phero"><span class="eyebrow">Faculty & contributors</span><h1 style="margin-top:16px">The people <span class="serif gt">behind the lessons.</span></h1><p>DPT Visual Academy is an independent, open project. Lessons are written to the HEC DPT curriculum; faculty and senior students are invited to review and improve them.</p></section>
+ <div class="founder"><div class="avatar">SH</div><div><span class="eyebrow">Founder · Design & development</span><h3 style="font-size:36px;margin:10px 0 6px;letter-spacing:-.045em">Syed Hassan</h3><p class="mute" style="max-width:62ch;margin:0">Designed and developed DPT Visual Academy: the platform, the 3D learning experience and the curriculum structure.</p></div></div>
+ <div class="shead"><div><span class="eyebrow">Faculty showcase</span><h2 style="margin-top:14px">Open <span class="serif">faculty seats.</span></h2></div><p>We list real people only. Each discipline below is looking for a qualified physiotherapy educator to review lessons and add cases.</p></div>
+ <div class="grid g3">${roles.map(([n,a,c])=>`<div class="glass" style="overflow:hidden"><div style="height:150px;border-bottom:1px solid var(--line);background:radial-gradient(circle at 50% 60%,${c}22,transparent 70%)">${ill(a,c,"#8B7CFF")}</div><div class="card"><span class="chip n">Seat open</span><h3 style="margin:12px 0 6px">${esc(n)}</h3><p class="small mute" style="margin:0 0 14px">Review lessons, add clinical cases and exam questions for this area.</p><a class="btn sm" href="${REPO}/issues/new?title=${encodeURIComponent("Faculty contributor: "+n)}" target="_blank" rel="noopener">Apply ↗</a></div></div>`).join("")}</div>
+ <div class="shead"><div><span class="eyebrow">Editorial standards</span><h2 style="margin-top:14px">How lessons <span class="serif">are made.</span></h2></div><p>Transparency about what this platform is — and isn't.</p></div>
+ <div class="grid g2">${[["Curriculum-first","Every topic maps to a subject in the HEC 10-semester DPT programme, ordered from foundations to clinical practice."],["One consistent format","Each lesson has the same 15+ learning formats so revision is predictable: one-liner, 60-second explanation, mnemonics, clinical application, MCQs and exam questions."],["Cross-check with your books","Lessons are study aids. Always confirm with your prescribed textbooks, teachers and clinical supervisors."],["Corrections welcome","Found an error? Report it publicly on GitHub and it will be fixed for everyone."]].map(([a,b])=>`<div class="glass card"><h3>${a}</h3><p class="mute" style="margin:8px 0 0">${b}</p></div>`).join("")}</div>
+ <div class="ctab"><h2 style="margin-bottom:18px">Teach thousands <span class="serif">of students.</span></h2><p class="mute" style="max-width:52ch;margin:0 auto 26px">Physiotherapy educators can contribute lessons, cases and corrections — credited by name.</p><a class="btn pri lg" href="${REPO}/issues/new?title=${encodeURIComponent("I want to contribute")}" target="_blank" rel="noopener">Become a contributor ↗</a></div>`}
+function vCommunity(){setNav("community");pFull(false);const site=location.href.split("#")[0];
+ view().innerHTML=`<section class="phero"><span class="eyebrow">Community</span><h1 style="margin-top:16px">Learn better <span class="serif gt">together.</span></h1><p>Study circles, class quizzes, leaderboards and a public place to ask for features, report errors and share your story.</p></section>
+ <div class="bento">
+  <a class="bx b-b" href="#teach" style="grid-column:span 3"><div class="art">${ill("chat","#4FD1FF","#8B7CFF")}</div><span class="k">Study circles</span><h3>Quiz your class with one link.</h3><p>Teachers and group leaders create a quiz, share it on WhatsApp and collect result codes.</p></a>
+  <a class="bx b-b" href="#ranks" style="grid-column:span 3"><div class="art">${ill("steps","#FFB547","#FF6FB5")}</div><span class="k">Leaderboard</span><h3>Climb the weekly ranks.</h3><p>XP from lessons, quizzes and reviews. Compete with friends.</p></a>
+  <a class="bx b-g" href="${REPO}/issues" target="_blank" rel="noopener"><span class="k">Public board ↗</span><h3>Ask for features, report errors.</h3></a>
+  <a class="bx b-h" href="https://wa.me/?text=${encodeURIComponent("Free visual DPT learning platform: "+site)}" target="_blank" rel="noopener"><span class="k">Share ↗</span><h3>Invite your batch on WhatsApp.</h3></a>
+ </div>
+ <div class="shead"><div><span class="eyebrow">Student stories</span><h2 style="margin-top:14px">Your story <span class="serif">belongs here.</span></h2></div><p>We only publish real stories, with permission. Passed a viva, an OSPE or a tough paper with help from this site? Tell us.</p></div>
+ <div class="case"><div class="case-l"><blockquote>“Share how you used DPT Visual Academy — what helped, what didn't, and what you want next.”</blockquote><span class="small mute">Stories are posted publicly on the project's GitHub board.</span></div><div class="case-r"><h3 style="font-size:24px;margin-bottom:10px">Submit your story</h3><p class="mute">Opens a public form. Write your name only if you're happy for it to be shown.</p><a class="btn pri" href="${REPO}/issues/new?title=${encodeURIComponent("Student story")}&labels=story" target="_blank" rel="noopener">Share my story ↗</a></div></div>`}
+function vResources(){setNav("resources");pFull(false);
+ const own=[["#ref","Clinical quick reference","41 special tests, outcome cut-offs, red flags, dosage tables and normal values.","Open"],["#handouts","Patient handouts","34 home exercises in English and Urdu. Pick, dose and print.","Build"],["#check","Topic checklist","Every topic of 10 semesters. Tick, filter and print.","Open"],["#paper","Mock paper generator","Timed university-style papers with printable answer keys.","Generate"],["#osce","OSCE checklists","26 practical stations with examiner checklists.","Practise"],["#review","Flashcard review","Spaced repetition across every lesson.","Review"],["#why","Concept cards","The 'why' behind every exam answer.","Study"],["#research","Research hub","Proposal outlines, literature planning and statistics.","Open"]];
+ const ext=[["https://www.physio-pedia.com","Physiopedia","Free physiotherapy encyclopedia."],["https://pedro.org.au","PEDro","Physiotherapy Evidence Database."],["https://radiopaedia.org","Radiopaedia","Open radiology reference and cases."],["https://pubmed.ncbi.nlm.nih.gov","PubMed","Biomedical literature search."],["https://www.kenhub.com","Kenhub","Anatomy articles and atlases."],["https://www.cochranelibrary.com","Cochrane Library","Systematic reviews."],["https://icd.who.int/dev11/l-icf/en","WHO ICF browser","International Classification of Functioning."],["https://www.world.physio","World Physiotherapy","The global professional body."]];
+ view().innerHTML=`<section class="phero"><span class="eyebrow">Resource library</span><h1 style="margin-top:16px">Notes, tools <span class="serif gt">&amp; references.</span></h1><p>Everything you need to revise, practise and look things up — inside the platform and from trusted free sources.</p></section>
+ <div class="res">${own.map(([h,a,b,c])=>`<a href="${h}"><b>${a}</b><span>${b}</span><em>${c} →</em></a>`).join("")}</div>
+ <div class="shead"><div><span class="eyebrow">Trusted, free</span><h2 style="margin-top:14px">External <span class="serif">references.</span></h2></div><p>Respected sources used by physiotherapists worldwide.</p></div>
+ <div class="res">${ext.map(([h,a,b])=>`<a href="${h}" target="_blank" rel="noopener"><b>${a}</b><span>${b}</span><em>Visit ↗</em></a>`).join("")}</div>`}
+
+/* ---------------- Journal content ---------------- */
+const POSTS=[
+{s:"viva-survival-guide",t:"The DPT viva survival guide",cat:"Exams",min:6,c:"#8B7CFF",art:"chat",d:"How examiners think, how to structure every answer, and what to do when your mind goes blank.",links:[["Viva preparation lesson","#topic-viva-preparation"],["Start a viva in the AI tutor","#ai"]],
+ b:["A viva is not a memory test. Examiners want to see three things: that you understand the topic, that you can reason clinically, and that you are safe. Everything you prepare should serve those three goals.","## Use one answer frame for everything","Most viva questions can be answered with the same structure: define it, classify it, explain the cause, describe the features, explain how you would assess it, and outline management. When a question feels huge, start with the definition — it buys you thinking time and shows clarity.","## Bring in a patient","The fastest way to sound like a clinician is to add a short example. Instead of listing the signs of Parkinson's disease, say: \"For example, a 65-year-old man with a resting tremor, shuffling gait and difficulty turning in bed.\" Examiners remember answers anchored in patients.","## Safety beats brilliance","If a question touches red flags, contraindications or precautions, mention them early. Saying \"I would first screen for cauda equina symptoms\" earns more credit than an elegant exercise plan delivered without screening.","## When you don't know","Say so honestly, then reason from basics: \"I'm not certain, but based on the anatomy I would expect…\". Guessing confidently and being wrong is far worse than reasoning carefully.","## Practise aloud, daily","Silent reading creates the illusion of knowledge. Pair up with a friend, take turns as examiner, and time yourselves. Ten minutes of spoken practice is worth an hour of re-reading notes.","- Prepare a 60-second answer for the 30 most common topics in each subject.\n- Revise special tests with positions and what a positive result means.\n- Know normal values: vital signs, ABGs, ROM.\n- Sleep the night before — fatigue destroys recall."]},
+{s:"read-a-chest-xray",t:"Reading a chest X-ray as a physiotherapist",cat:"Clinical skills",min:5,c:"#4FD1FF",art:"xray",d:"A systematic ABCDE approach that turns a confusing film into a clear treatment decision.",links:[["Chest X-ray lesson","#topic-chest-x-ray-for-physiotherapists"],["Radiology lab","#lab"]],
+ b:["You don't need to report X-rays like a radiologist. You need to recognise the findings that change what you do at the bedside: collapse, consolidation, effusion, pneumothorax, and the position of lines and drains.","## A — Airway","Is the trachea central? A trachea pulled towards one side suggests volume loss (collapse) on that side; pushed away suggests a large effusion or tension pneumothorax.","## B — Breathing","Compare the lung fields zone by zone. Consolidation looks white with air bronchograms; collapse shows white plus volume loss. A pneumothorax shows a lung edge with no markings beyond it — avoid positive-pressure techniques until it is drained.","## C — Cardiac","On a PA film, the heart should be less than half the width of the chest. An enlarged heart in a breathless patient may point to heart failure rather than sputum retention.","## D — Diaphragm","Look for blunted costophrenic angles (effusion) and raised hemidiaphragms (collapse, nerve palsy, post-op).","## E — Everything else","Check ribs for fractures, and identify tubes, drains and lines before you position or mobilise the patient.","## Turn findings into treatment","Lower lobe collapse: position with the affected side up, deep breathing, ACBT and early mobilisation. Consolidation without sputum: oxygen and mobilisation, airway clearance only if secretions are present. Effusion: refer — physiotherapy can't drain fluid."]},
+{s:"evidence-based-practice-pakistan",t:"Evidence-based practice in a Pakistani clinic",cat:"Research",min:5,c:"#B5F36B",art:"flask",d:"How to use research when you have limited time, limited access and a waiting room full of patients.",links:[["Levels of evidence","#topic-levels-of-evidence"],["PICO questions","#topic-pico-questions"]],
+ b:["Evidence-based practice means combining the best research with your clinical expertise and the patient's values. It doesn't mean reading journals all day.","## Start with a question","Turn uncertainty into a PICO question: in office workers with chronic low back pain (P), does a home exercise programme (I) compared with passive treatment (C) improve disability (O)? A clear question makes searching fast.","## Use pre-appraised sources first","Clinical practice guidelines and systematic reviews have already done the hard work. PEDro and the Cochrane Library are free and focused. Start there before individual trials.","## Read smart","For a trial, check four things: was allocation random and concealed, were assessors blinded, was follow-up adequate, and is the effect big enough to matter to patients? You can learn a lot in ten minutes.","## Adapt to your setting","A guideline written for well-resourced clinics may need adapting. If a patient can't attend three sessions a week, a well-explained home programme with regular WhatsApp check-ins may deliver most of the benefit.","## Measure your own outcomes","Use simple validated measures — NPRS, ODI, TUG — at the first and last visit. Your own data is the most persuasive evidence you will ever see.","- Ask one PICO question per week.\n- Keep a folder of guidelines for your top 10 conditions.\n- Join or start a monthly journal club."]},
+{s:"pain-is-not-damage",t:"Pain is not damage: explaining pain to patients",cat:"Clinical skills",min:4,c:"#FF6B6B",art:"neuron",d:"Modern pain science in plain language your patients will understand — and why it changes outcomes.",links:[["Pain neuroscience","#topic-pain-neuroscience"],["Fear-avoidance model","#topic-fear-avoidance-model"]],
+ b:["Many patients believe that pain means their body is being harmed. For acute injuries that is often true. For persistent pain, the nervous system frequently becomes over-protective, producing pain long after tissues have healed.","## An alarm, not a damage meter","A useful explanation: pain is like a smoke alarm. Normally it warns of a fire. In persistent pain the alarm becomes so sensitive that burning toast sets it off. The alarm is real — but it doesn't mean the house is burning down.","## Why it matters","Patients who fear that movement will damage them avoid activity, lose strength and become more sensitive. Explaining pain reduces fear, and lower fear predicts better recovery.","## How to say it","Use the patient's own words, avoid frightening language like \"your disc is crushed\" or \"bone on bone\", and explain scan findings in context: disc bulges are common in people with no pain at all.","## Pair education with movement","Education alone is not enough. Combine it with graded activity or graded exposure to the movements the patient fears — bending, lifting, prayer positions — so their confidence grows through experience.","- Ask what the patient believes is causing their pain.\n- Validate the pain as real.\n- Reframe hurt versus harm.\n- Start movement at a level that feels safe, then progress."]},
+{s:"ospe-strategy",t:"OSPE strategy: three minutes, one station",cat:"Exams",min:4,c:"#FFB547",art:"book",d:"Time management, station types and how to collect marks even when you're unsure.",links:[["OSPE stations guide","#topic-ospe-stations-guide"],["OSCE practice","#osce"]],
+ b:["OSPE stations are short and objective. Marks come from specific key points, so your strategy is to give those key points quickly and clearly.","## Know the station types","Physiotherapy OSPEs usually include identifying a bone or muscle, interpreting an X-ray, naming an electrotherapy device with parameters, identifying a special test from a photo, and interpreting data such as an ABG or spirometry.","## Read the question twice","Many marks are lost by answering a different question. If it asks for two contraindications, give two — not a paragraph about indications.","## Lead with the key point","Write the identification first (\"Left humerus, anterior view\"), then the details. If time runs out, you've already banked the main mark.","## Practise with images","Build an image bank: devices, X-rays, test positions, outcome forms. Flash through them with a timer set to three minutes per image.","- Answer what you know first.\n- Never leave a box blank.\n- Move on at the bell — the next station is a fresh start."]},
+{s:"exercise-dosage-simple",t:"Exercise dosage made simple",cat:"Clinical skills",min:5,c:"#3DDC97",art:"runner",d:"Sets, reps, load and progression — a practical guide to prescribing exercise that actually works.",links:[["Exercise prescription","#topic-exercise-prescription"],["Quick reference: dosage","#ref"]],
+ b:["Exercise is the most powerful tool in physiotherapy, but it only works at the right dose. Too little produces no change; too much causes flare-ups and drop-out.","## Match the dose to the goal","Strength: heavy loads, few reps (about 1–6), long rests. Hypertrophy: moderate loads, 6–12 reps. Endurance: light loads, 15+ reps. Beginners and older adults: 10–15 reps at a comfortable load, building technique first.","## Use effort, not just numbers","The RPE scale or reps-in-reserve keep exercise individual. A set should end with one to three good reps left in the tank for most rehab patients.","## Progress one variable at a time","Increase load, reps, sets, speed or complexity — but not all at once. A common rule is to progress when the patient completes the target comfortably for two sessions.","## Monitor the response","Pain during exercise up to about 3–4/10 that settles within 24 hours is usually acceptable for tendon and joint problems. Pain that lingers or increases the next day means the dose was too high.","## Make it doable","The best programme is the one the patient does. Three well-chosen exercises done daily beat ten done never."]},
+{s:"choosing-research-topic",t:"How to choose a DPT research topic you can finish",cat:"Research",min:4,c:"#B5F36B",art:"flask",d:"PICO, FINER and the practical questions that decide whether your thesis succeeds.",links:[["Choosing a research topic","#topic-choosing-a-research-topic"],["Research hub","#research"]],
+ b:["The biggest reason final-year projects struggle isn't statistics — it's an unrealistic topic. A good topic is narrow, measurable and doable in your time and setting.","## Start from a real problem","The best questions come from clinic: something you saw that puzzled you, or a treatment everyone uses without strong evidence.","## Frame it with PICO","Define the population, intervention, comparison and outcome. If you can't fill all four, the topic isn't ready.","## Test it with FINER","Is it Feasible, Interesting, Novel, Ethical and Relevant? Feasibility is usually the weak point: can you recruit enough participants, with validated tools, within your semester?","## Choose measurable outcomes","Use validated tools — NPRS, ODI, TUG, goniometry — that your setting already has. Fancy equipment you can't access will stall your project.","## Talk to your supervisor early","Bring two or three PICO-framed options, not a single idea. Supervisors help you shape questions; they can't rescue a topic that's too big."]},
+{s:"careers-after-dpt",t:"Careers after DPT: where physiotherapists work",cat:"Careers",min:5,c:"#FF6FB5",art:"steth",d:"Hospitals, sports teams, private practice, research and beyond — and how to prepare for each.",links:[["Professional practice","#d-professional"],["Clinic management","#topic-clinic-management"]],
+ b:["A DPT opens more doors than many students realise. The skills you build — assessment, reasoning, exercise and communication — transfer across settings.","## Hospitals and ICUs","Work in orthopaedic, neurological, cardiopulmonary and intensive care units. Strong skills in chest physiotherapy, early mobilisation and safety screening matter most.","## Private practice","Musculoskeletal and sports clinics reward strong manual skills, exercise prescription and communication. Business basics — scheduling, records, ethical marketing — become important quickly.","## Sports","Clubs and academies need physiotherapists for injury prevention, pitch-side care and return-to-play decisions. Courses in taping, first aid and strength training help.","## Specialist areas","Paediatrics, women's health, geriatrics, neurology and rehabilitation centres are growing fields that value postgraduate training.","## Academia and research","Teaching and research suit those who enjoy reading evidence and mentoring. An MS or PhD and publications open this path.","## Abroad","Many graduates pursue licensing in other countries. Start early: language tests, credential evaluations and licensing exams take time.","- Build a portfolio of cases and certificates.\n- Find a mentor in the area you like.\n- Keep learning: CPD never stops."]}];
+
+function setNav(r){document.querySelectorAll("#nav a, .dock a").forEach(a=>a.classList.toggle("on",a.dataset.r===r))}
+
+function vHub(){setNav("hub");pFull(false);const n=Object.keys(T).length,d=Object.keys(S.done).filter(k=>S.done[k]).length,cases=Object.keys(T).filter(id=>T[id].clinical&&T[id].clinical.presentation).length;
+ view().innerHTML=`<section class="phero"><span class="eyebrow">Study Hub · free · works offline</span><h1 style="margin-top:16px">Learn, practise <span class="serif gt">and teach.</span></h1><p>Eight purpose-built tools for students, teachers and clinicians — powered by ${n} lessons. You've completed ${d}.</p></section>
+ <div class="bento">
+  <a class="bx b-a" href="#cases" style="min-height:420px"><div class="art" style="opacity:.9">${ill("steth","#4FD1FF","#3DDC97")}</div><span class="k">Case bank</span><div class="copy" style="margin-top:auto"><h3 style="font-size:clamp(30px,3.4vw,46px);margin-top:10px">${cases} clinical cases.<br><span class="serif">Think, then reveal.</span></h3><p>Commit to a diagnosis, answer the questions, write your plan — then compare it with the model physiotherapy plan.</p></div></a>
+  <a class="bx b-b" href="#why"><div class="art">${ill("neuron","#FFB547","#FF6FB5")}</div><span class="k">Concept cards</span><h3>The “why” behind every answer.</h3><p>Understand reasoning, not just facts.</p></a>
+  <a class="bx b-c" href="#check"><span class="k">Topic checklist</span><h3>Every topic of 10 semesters.</h3></a>
+  <a class="bx b-d" href="#paper"><div class="art">${ill("book","#8B7CFF","#4FD1FF")}</div><span class="k">Mock papers</span><h3>University-style, timed, marked.</h3><p>Print with answer key.</p></a>
+  <a class="bx b-e" href="#osce"><div class="art">${ill("chat","#FF6FB5","#8B7CFF")}</div><span class="k">OSCE stations</span><h3>${OSCE.length} stations with checklists.</h3><p>8-minute timer and global rating.</p></a>
+  <a class="bx b-f" href="#teach"><div class="art">${ill("scale","#B5F36B","#4FD1FF")}</div><span class="k">Teacher mode</span><h3>One link. A whole class.</h3><p>Share on WhatsApp, collect result codes.</p></a>
+  <a class="bx b-g" href="#ref"><span class="k">Clinical quick reference</span><h3>${SPECIAL_TESTS.length} special tests, cut-offs, red flags & dosage.</h3></a>
+  <a class="bx b-h" href="#handouts"><span class="k">Patient handouts</span><h3>${EXER.length} home exercises in English & Urdu.</h3></a>
+ </div>
+ <div class="shead"><div><span class="eyebrow">Inside every lesson</span><h2 style="margin-top:14px">Print it. <span class="serif">Present it.</span></h2></div><p>Every topic has <b>Print / PDF</b> for clean notes and handouts, and <b>Present</b> for full-screen teaching slides with reveal-able quiz questions.</p></div>`}
+
+window.__dva={get SUBJECTS(){return SUBJECTS},DISC,discTopics,allTitles,getTopic,topicIdFor,POSTS,get T(){return T}};
+function route(){stopAnim();killViewers();pKillHero();if(window.pCloseK)pCloseK();pFull(false);const h=location.hash.slice(1)||"home";$("#q").value="";$("#sres").hidden=true;
  if(h.startsWith("topic-"))vTopic(h.slice(6));else if(h.startsWith("subject-"))vSubject(h.slice(8));
- else if(h.startsWith("case-"))vCase(h.slice(5));else if(h.startsWith("osce-"))vOsceSt(+h.slice(5));else if(h.startsWith("tq=")){if(!LESSONS_READY)view().innerHTML='<div class="glass card empty"><span class="spin"></span> Loading quiz…</div>';else vTQ(h.slice(3))}
- else({home:vHome,subjects:vSubjects,body:vBody,clinic:vLibrary,lab:vLab,ai:vAI,tutor:vAI,arena:vArena,exam:vExam,research:vResearch,ranks:vRanks,review:vReview,prefs:vPrefs,hub:vHub,cases:vCases,why:vWhy,check:vCheck,paper:vPaper,osce:vOsce,teach:vTeach,ref:vRef,handouts:vHandouts}[h]||vHome)();
+ else if(h.startsWith("d-"))vDisc(h.slice(2));else if(h.startsWith("post-"))vPost(h.slice(5));else if(h.startsWith("case-"))vCase(h.slice(5));else if(h.startsWith("osce-"))vOsceSt(+h.slice(5));else if(h.startsWith("tq=")){if(!LESSONS_READY)view().innerHTML='<div class="glass card empty"><span class="spin"></span> Loading quiz…</div>';else vTQ(h.slice(3))}
+ else({home:vHome,subjects:vSubjects,body:vBody,clinic:vLibrary,lab:vLab,ai:vAI,tutor:vAI,arena:vArena,exam:vExam,research:vResearch,ranks:vRanks,review:vReview,prefs:vPrefs,hub:vHub,explore:vExplore,blog:vBlog,faculty:vFaculty,community:vCommunity,resources:vResources,cases:vCases,why:vWhy,check:vCheck,paper:vPaper,osce:vOsce,teach:vTeach,ref:vRef,handouts:vHandouts}[h]||vHome)();
  window.scrollTo(0,0)}
 window.addEventListener("hashchange",()=>{if(!location.hash.startsWith("#topic-"))tab="overview";route()});
 Object.entries(S.addedTopics||{}).forEach(([sid,ts])=>{const s=SUBJECTS.find(x=>x.id===sid);if(s)ts.forEach(t=>{if(!s.topics.includes(t))s.topics.push(t)})});

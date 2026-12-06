@@ -1,5 +1,5 @@
 /* Network-first for the app itself so every visitor always gets the newest version; cache is only an offline fallback. */
-const C="dva-v8";const CORE=["./","index.html","manifest.json","icon.svg","lessons.json","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
+const C="dva-v9";const CORE=["./","index.html","manifest.json","icon.svg","lessons.json","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.hostname==="api.anthropic.com"||u.hostname.endsWith("googleapis.com")&&u.pathname.startsWith("/youtube")||u.hostname.includes("huggingface")||u.hostname.includes("mlc"))return;

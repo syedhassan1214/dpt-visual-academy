@@ -1,7 +1,7 @@
 /* Fast offline-first service worker.
    App files are served instantly from the cache and refreshed in the background.
    Each deploy bumps the cache name below, so the new version is downloaded once and then used. */
-const C="dva-v12";
+const C="dva-v13";
 const CORE=["./","index.html","manifest.json","icon.svg","lessons.json"];
 const LIB="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>fetch(u,{cache:"reload"}).then(r=>r.ok&&c.put(u,r))))).catch(()=>{}).then(()=>self.skipWaiting()))});

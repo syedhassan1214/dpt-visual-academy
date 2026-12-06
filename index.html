@@ -784,6 +784,23 @@ html.lite .glass,html.lite .bx,html.lite .card{transition:none}
 .v3poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:0;background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--cyan) 14%,transparent),transparent 70%);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;width:100%}
 .v3poster span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--grad);color:#fff;font-size:20px;box-shadow:0 10px 30px color-mix(in srgb,var(--pur) 40%,transparent)}
 .updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;padding:12px 18px;border-radius:99px;border:1px solid var(--line2);background:var(--ink);color:var(--bg);font:600 14px Inter,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.4);cursor:pointer}
+
+/* ---------- 3D viewer: clean mobile layout ---------- */
+.v3info{background:var(--bg2,#0A0C12)!important;z-index:6;padding-top:12px}
+.v3x{position:sticky;top:0;float:right;margin:-4px -6px 4px 8px;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--bg3,var(--bg2));color:var(--ink);font-size:18px;line-height:1;cursor:pointer;z-index:2}
+@media (pointer:coarse){.fig3 canvas{touch-action:pan-y}}
+@media (max-width:700px){
+ .v3ctl{left:0;right:0;top:8px;padding:0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+ .v3ctl::-webkit-scrollbar,.v3b::-webkit-scrollbar{display:none}
+ .v3ctl button,.v3b button{flex:none;padding:4px 11px;font-size:12px;min-height:30px}
+ .v3b{left:0;right:0;bottom:8px;padding:0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px}
+ .v3b label{flex:none;padding:4px 10px;font-size:12px}.v3b input[type=range]{width:90px}
+ .v3stat{bottom:48px;font-size:11.5px;padding:5px 12px}
+ .v3info{left:8px;right:8px;top:auto;bottom:8px;max-width:none;max-height:46%;font-size:13px;border-radius:16px;padding:12px 14px;box-shadow:0 -10px 40px rgba(0,0,0,.45)}
+ .v3info .row{gap:6px}.v3info .btn.sm{padding:6px 11px;font-size:12px;min-height:32px}
+ .lbl{font-size:10px!important;padding:2px 6px!important}
+ .fig3{height:clamp(380px,62vh,560px)}
+}
 </style>
 </head>
 <body>
@@ -1329,7 +1346,7 @@ function renderTab(id,t,subj){killViewers();clearInterval(revTimer);clearInterva
  if(tab==="overview"){b.innerHTML=`<div class="grid g2"><div style="display:flex;flex-direction:column;gap:16px"><div><h3 style="margin-bottom:8px">One-line explanation</h3><div class="oneline">${esc(t.oneLine)}</div></div>
   <div class="glass card"><div class="row"><h3 style="flex:1">60-second understanding</h3>${tts?'<button class="btn sm" id="spkQ">Listen</button>':""}</div><p style="margin:10px 0 0">${esc(quick(t))}</p></div>
   <div class="glass card"><h3>Learning objectives</h3><p class="small mute">By the end of this topic you should be able to:</p><ol>${objectives(t).map(o=>`<li style="margin:6px 0">${esc(o)}</li>`).join("")}</ol></div></div>
-  <div>${has3d(t)?`<div class="fig3" id="f3"></div><p class="small mute" style="margin-top:6px">Drag to rotate · pinch or scroll to zoom · tap a structure for details.</p>`:`<div class="glass card"><h3>Process visualization</h3><div style="margin-top:12px">${flowAnim(t.flow)}</div></div>`}</div></div>`;
+  <div>${has3d(t)?`<div class="fig3" id="f3"></div><p class="small mute" style="margin-top:6px">${matchMedia("(pointer:coarse)").matches?"Swipe sideways to rotate · scroll the page normally · pinch to zoom · tap a structure for details.":"Drag to rotate · pinch or scroll to zoom · tap a structure for details."}</p>`:`<div class="glass card"><h3>Process visualization</h3><div style="margin-top:12px">${flowAnim(t.flow)}</div></div>`}</div></div>`;
   {const sf=skelFocus(t.title);if(sf)viewer($("#f3"),"skeleton",{focus:sf});else if(t.model!=="none")viewer($("#f3"),t.model);else runFlow()}const sq=$("#spkQ");if(sq)sq.onclick=()=>tts.speak(quick(t)).catch(()=>{})}
  else if(tab==="visual"){const C=["#0EA5C6","#7C5CE6","#E0577A","#16A37A"];
   b.innerHTML=`${has3d(t)?`<div class="fig3" id="f3" style="height:clamp(380px,60vh,620px)"></div><p class="small mute" style="margin:6px 0 16px">Toggle layers at the top and use the controls at the bottom. Animations run live.</p>`:""}
@@ -1669,8 +1686,8 @@ function viewer(host,key,opt){opt=opt||{};if(!host)return null;
   if(!info){info=document.createElement("div");info.className="v3info";host.appendChild(info)}
   const inf=o.userData.info,nm=o.userData.name;const body=inf&&typeof inf==="object"?F.filter(([k])=>inf[k]).map(([k,l])=>`<div style="margin-top:7px"><b class="small" style="color:var(--cyan)">${l}</b><div>${esc(inf[k])}</div></div>`).join(""):`<div>${esc(inf||"")}</div>`;
   const q=encodeURIComponent(nm.replace(/^(Left|Right) /,"")+" anatomy physiotherapy");
-  info.innerHTML=`<b>${esc(nm)}</b><div class="small mute">${esc(o.userData.layer)}</div>${body}<div class="row" style="margin-top:10px"><a class="btn sm" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Related lectures</a><button class="btn sm" data-x="ask">Quiz me with AI</button><button class="btn sm" data-x="close">Show all</button></div>`;
-  info.querySelector('[data-x="close"]').onclick=unisolate;
+  info.innerHTML=`<button class="v3x" data-x="close" aria-label="Close">×</button><b>${esc(nm)}</b><div class="small mute">${esc(o.userData.layer)}</div>${body}<div class="row" style="margin-top:10px"><a class="btn sm" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">Related lectures</a><button class="btn sm" data-x="ask">Quiz me with AI</button><button class="btn sm" data-x="close">Show all</button></div>`;
+  info.querySelectorAll('[data-x="close"]').forEach(b=>b.onclick=unisolate);
   info.querySelector('[data-x="ask"]').onclick=()=>{pendingQ="Give me 3 quick MCQs (with answers at the end) on the "+nm.replace(/^(Left|Right) /,"")+": function, innervation, blood supply and clinical relevance.";location.hash="ai"}}
  function unisolate(){pickables.forEach(p=>{const b=p.userData.baseOp==null?1:p.userData.baseOp;p.material.opacity=b;p.material.depthWrite=b>=1});if(info){info.remove();info=null}}
  pickables.forEach(p=>{if(p.userData.baseOp==null)p.userData.baseOp=p.material.opacity});

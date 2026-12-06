@@ -1,8 +1,14 @@
-/* Network-first for the app itself so every visitor always gets the newest version; cache is only an offline fallback. */
-const C="dva-v10";const CORE=["./","index.html","manifest.json","icon.svg","lessons.json","https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener("fetch",e=>{const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.hostname==="api.anthropic.com"||u.hostname.endsWith("googleapis.com")&&u.pathname.startsWith("/youtube")||u.hostname.includes("huggingface")||u.hostname.includes("mlc"))return;
- const same=u.origin===location.origin,app=same&&(r.mode==="navigate"||/\.(html|json|js)$/.test(u.pathname)||u.pathname.endsWith("/"));
- if(app){e.respondWith(fetch(r,{cache:"no-store"}).then(res=>{if(res.ok){const cp=res.clone();caches.open(C).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(h=>h||caches.match("index.html"))));return}
- e.respondWith(caches.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok&&(same||u.hostname.includes("cdnjs")||u.hostname.includes("fonts")||u.hostname.includes("jsdelivr")))caches.open(C).then(c=>c.put(r,res.clone()));return res})))});
+/* Fast offline-first service worker.
+   App files are served instantly from the cache and refreshed in the background.
+   Each deploy bumps the cache name below, so the new version is downloaded once and then used. */
+const C="dva-v11";
+const CORE=["./","index.html","manifest.json","icon.svg","lessons.json"];
+const LIB="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>fetch(u,{cache:"reload"}).then(r=>r.ok&&c.put(u,r))))).catch(()=>{}).then(()=>self.skipWaiting()))});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=="dva-lib").map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET")return;const u=new URL(r.url);
+ const same=u.origin===location.origin;
+ if(same){const key=r.mode==="navigate"?"index.html":u.pathname.endsWith("/")?"./":r;
+  e.respondWith(caches.open(C).then(c=>c.match(key,{ignoreSearch:true}).then(hit=>{const net=fetch(r).then(res=>{if(res.ok&&!u.pathname.endsWith("sw.js"))c.put(key,res.clone());return res}).catch(()=>hit);if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net})));return}
+ if(u.hostname.includes("cdnjs")||u.hostname==="fonts.gstatic.com"||u.hostname==="fonts.googleapis.com"){
+  e.respondWith(caches.open("dva-lib").then(c=>c.match(r).then(hit=>hit||fetch(r).then(res=>{if(res.ok||res.type==="opaque")c.put(r,res.clone());return res}))))}});

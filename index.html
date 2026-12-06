@@ -10,8 +10,11 @@
 <meta property="og:description" content="Master the human body. Then learn to heal it. Free visual DPT learning platform.">
 <meta name="theme-color" content="#05060A">
 <link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<script>(function(){try{var d=document.documentElement,p=localStorage.getItem("dva-perf")||"auto",n=navigator,c=matchMedia("(pointer:coarse)").matches,w=innerWidth<820,lc=(n.hardwareConcurrency||8)<=4,lm=(n.deviceMemory||8)<=4,sd=n.connection&&n.connection.saveData;if(p==="fast"||(p==="auto"&&(c||w||lc||lm||sd)))d.classList.add("lite")}catch(e){}})()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
 <style>
 /* =====================================================================
    DPT VISUAL ACADEMY — Design System v2 ("Clinical Luminance")
@@ -764,6 +767,23 @@ html.rm .dr *,html.rm .draw path.ln{stroke-dashoffset:0!important}
 .rpdlg textarea,.rpdlg input{width:100%}
 .dermsvg .face{fill:color-mix(in srgb,var(--ink2) 25%,transparent);stroke:var(--line)}
 @media(max-width:700px){.tooltabs{display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;margin-left:-4px;padding:2px 4px 6px}.tooltabs a{flex:0 0 auto;padding:10px 14px}.tooltabs small{display:none}.citem{flex-direction:column;align-items:flex-start}.cres{flex-direction:column;align-items:flex-start;gap:8px}}
+
+/* ---------- Performance (lite) mode: phones, low-power devices, data saver ---------- */
+html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.lite .ambient,html.lite #px,html.lite .cglow{display:none!important}
+html.lite body{background:radial-gradient(120% 60% at 90% -10%,color-mix(in srgb,var(--pur) 16%,transparent),transparent 60%),radial-gradient(90% 50% at -10% 110%,color-mix(in srgb,var(--cyan) 10%,transparent),transparent 60%),var(--bg);background-attachment:scroll}
+html.lite .topbar{background:color-mix(in srgb,var(--bg) 96%,transparent)}
+html.lite .rail{background:var(--bg2,var(--bg))}
+html.lite .dock,html.lite .tabs,html.lite .menu,html.lite .notif,html.lite .cmdk>*{background:var(--bg3,var(--bg2))}
+html.lite .glass{background:var(--panel2);box-shadow:none}
+html.lite .lbl,html.lite .v3ctl button:not(.on),html.lite .v3b button:not(.on),html.lite .v3b label,html.lite .v3info,html.lite .hx-tag span{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+html.lite .glass:hover::after,html.lite .bx:hover::after,html.lite .omni::after{animation:none!important}
+html.lite .float{animation:none}
+html.lite .glass,html.lite .bx,html.lite .card{transition:none}
+.v3load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--ink2);font-size:14px}
+.v3poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:0;background:radial-gradient(60% 60% at 50% 45%,color-mix(in srgb,var(--cyan) 14%,transparent),transparent 70%);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;width:100%}
+.v3poster span{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--grad);color:#fff;font-size:20px;box-shadow:0 10px 30px color-mix(in srgb,var(--pur) 40%,transparent)}
+.updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;padding:12px 18px;border-radius:99px;border:1px solid var(--line2);background:var(--ink);color:var(--bg);font:600 14px Inter,sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.4);cursor:pointer}
 </style>
 </head>
 <body>
@@ -829,8 +849,14 @@ html.rm .dr *,html.rm .draw path.ln{stroke-dashoffset:0!important}
  <button data-menu aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>More</button>
 </nav>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <script>
+/* ---- performance helpers ---- */
+const LITE=()=>document.documentElement.classList.contains("lite");
+let _threeP=null;
+function loadThree(){if(window.THREE)return Promise.resolve();if(_threeP)return _threeP;_threeP=new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";s.async=true;s.crossOrigin="anonymous";s.onload=()=>window.THREE?res():rej();s.onerror=()=>{_threeP=null;rej()};document.head.appendChild(s)});return _threeP}
+const idle=(fn,t)=>("requestIdleCallback" in window)?requestIdleCallback(fn,{timeout:t||2500}):setTimeout(fn,t?Math.min(t,1200):600);
+let _sfont=false;function loadScriptFonts(){if(_sfont)return;_sfont=true;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap";document.head.appendChild(l)}
 {
 const COLORS=["#0EA5C6","#7C5CE6","#E0577A","#16A37A","#E08A1E","#3B82F6"];
 const SUBJECTS=[
@@ -1597,12 +1623,12 @@ function deckUI(){const d=$("#deck");if(!d)return;d.innerHTML=S.deck.length?`<p>
 const MODELS={skeleton:"Human Skeleton",body:"Full Human Body",arm:"Upper Limb & Brachial Plexus",knee:"Knee Joint & Ligaments",heart:"Heart — Cardiac Cycle",sarcomere:"Sarcomere — Sliding Filaments",brain:"Brain & Cranial Nerves",lever:"Lever Systems & Force Vectors"};
 let activeViewers=[],BODYSEX="male";
 function killViewers(){activeViewers.forEach(v=>v.destroy());activeViewers=[]}
-function viewer(host,key,opt){opt=opt||{};
- if(!window.THREE){host.innerHTML='<div class="empty">The 3D engine could not load. Check your connection and reload.</div>';return null}
+function viewer(host,key,opt){opt=opt||{};if(!host)return null;
+ if(!window.THREE){host.innerHTML='<div class="v3load"><span class="spin"></span>Loading 3D model…</div>';loadThree().then(()=>{if(host.isConnected){const v=viewer(host,key,opt);if(v&&opt.onReady)opt.onReady(v)}}).catch(()=>{if(host.isConnected)host.innerHTML='<div class="empty">The 3D engine could not load. Check your connection and tap to retry.</div>';host.onclick=()=>{host.onclick=null;viewer(host,key,opt)}});return null}
  S.seen3d[key]=1;checkBadges();save();
  host.innerHTML='<canvas aria-label="Interactive 3D model: '+esc(MODELS[key])+'. Drag to rotate, scroll or pinch to zoom, tap a structure for details." role="img"></canvas><div class="v3ctl"></div><div class="v3b"></div>';
  const cv=host.querySelector("canvas"),ctl=host.querySelector(".v3ctl"),bot=host.querySelector(".v3b");
- const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const lite=LITE(),R=new THREE.WebGLRenderer({canvas:cv,antialias:!lite||devicePixelRatio<2,alpha:true,powerPreference:lite?"low-power":"default"});R.setPixelRatio(Math.min(devicePixelRatio,lite?1.5:2));
  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,100);
  scene.add(new THREE.HemisphereLight(0xdfefff,0x1a2140,.9));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,6,5);scene.add(dl);const rl=new THREE.DirectionalLight(0x8be9ff,.4);rl.position.set(-5,2,-4);scene.add(rl);
  const root=new THREE.Group();scene.add(root);
@@ -1649,17 +1675,19 @@ function viewer(host,key,opt){opt=opt||{};
  function unisolate(){pickables.forEach(p=>{const b=p.userData.baseOp==null?1:p.userData.baseOp;p.material.opacity=b;p.material.depthWrite=b>=1});if(info){info.remove();info=null}}
  pickables.forEach(p=>{if(p.userData.baseOp==null)p.userData.baseOp=p.material.opacity});
  const fit=()=>{const a=cam.aspect,fv=cam.fov*Math.PI/180,fh=2*Math.atan(Math.tan(fv/2)*a);const top=opt.compact?0:Math.min(.35,(ctl.offsetHeight+bot.offsetHeight+40)/Math.max(1,host.clientHeight));home=fitR/Math.tan(Math.min(fv*(1-top),fh)/2)*1.08;tgtY=opt.compact?0:-fitR*top*.25;if(!userZoom)dist=home};
- const ro=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fit()});ro.observe(host);
- let raf;const t0=performance.now();const tmp=new THREE.Vector3();
- function loop(now){raf=requestAnimationFrame(loop);const t=Math.max(0,now-t0)/1000;if(auto)ry+=.003;
+ const ro=new ResizeObserver(()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();fit();busy=performance.now()+800});ro.observe(host);
+ let raf;const t0=performance.now();const tmp=new THREE.Vector3();let busy=performance.now()+2500,vis=true,lastF=0;const bump=()=>{busy=performance.now()+1200};
+ ["pointerdown","pointermove","wheel","touchmove","click","keydown"].forEach(ev=>host.addEventListener(ev,bump,{passive:true}));
+ const io3=new IntersectionObserver(es=>{vis=es[0].isIntersecting;if(vis)bump()});io3.observe(host);
+ function loop(now){raf=requestAnimationFrame(loop);if(!vis||document.hidden)return;if(!(auto||upd||now<busy))return;if(lite&&now-lastF<32)return;lastF=now;const t=Math.max(0,now-t0)/1000;if(auto)ry+=lite?.006:.003;
   cam.position.set(dist*Math.cos(rx)*Math.sin(ry),dist*Math.sin(rx)+tgtY,dist*Math.cos(rx)*Math.cos(ry));cam.lookAt(0,tgtY,0);
   if(upd)upd(t);R.render(scene,cam);const w=host.clientWidth,h=host.clientHeight,placed=[],topB=ctl.offsetTop+ctl.offsetHeight+6,botB=h-(bot.offsetHeight?bot.offsetHeight+18:6);
   labels.forEach(L=>{if(!showL||!L.obj.visible||(L.obj.parent&&!L.obj.parent.visible)||(L.obj.material&&L.obj.material.opacity<.5)){L.d.style.display="none";return}L.obj.getWorldPosition(tmp);tmp.add(L.off);tmp.project(cam);if(tmp.z>1){L.d.style.display="none";return}const lx=(tmp.x+1)/2*w,ly=(1-tmp.y)/2*h;L.d.style.display="block";if(!L.w){L.w=L.d.offsetWidth;L.h=L.d.offsetHeight}const r={x:lx-L.w/2-4,y:ly-L.h*1.2-3,w:L.w+8,h:L.h+6};if(r.y<topB||r.y+r.h>botB||r.x<0||r.x+r.w>w||placed.some(p=>r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y)){L.d.style.display="none";return}placed.push(r);L.d.style.left=lx+"px";L.d.style.top=ly+"px"})}
  raf=requestAnimationFrame(loop);
  const v={names:[...new Set(pickables.map(p=>p.userData.name))].filter(n=>n!=="Skin"),
-  focus(n){const o=pickables.find(p=>p.userData.name===n&&!p.userData.dead);if(o){if(!o.visible)setLayer(o.userData.layer,true);isolate(o)}},
-  showOnly(list){Object.keys(chips).forEach(n=>setLayer(n,list.includes(n)));unisolate()},
-  destroy(){cancelAnimationFrame(raf);ro.disconnect();R.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}};
+  focus(n){const o=pickables.find(p=>p.userData.name===n&&!p.userData.dead);if(o){if(!o.visible)setLayer(o.userData.layer,true);isolate(o)}bump()},
+  showOnly(list){Object.keys(chips).forEach(n=>setLayer(n,list.includes(n)));unisolate();bump()},
+  destroy(){cancelAnimationFrame(raf);ro.disconnect();io3.disconnect();R.dispose();scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}};
  activeViewers.push(v);return v}
 
 const BUILD={
@@ -1994,11 +2022,11 @@ function vBody(){setNav("body");killViewers();
  <div class="modes" id="sys">${SYSTEMS.map(([n],i)=>`<button data-i="${i}" class="${i===0?"on":""}">${n}</button>`).join("")}</div>
  <div class="fig3" id="bodyFig" style="height:clamp(480px,76vh,860px);margin-top:10px"></div>
  <p class="small mute" style="margin-top:6px">A simplified teaching model, not a scan. "Left" and "Right" mean the patient's sides.</p>`;
- const v=viewer($("#bodyFig"),"body");if(!v)return;
- v.names.slice().sort().forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;$("#find").appendChild(o)});
+ const setup=v=>{ v.names.slice().sort().forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;$("#find").appendChild(o)});
  $("#find").onchange=e=>{if(e.target.value)v.focus(e.target.value)};
  document.querySelectorAll("#sys button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#sys button").forEach(x=>x.classList.toggle("on",x===b));const l=SYSTEMS[+b.dataset.i][1];v.showOnly(l||["Skin","Muscles","Bones","Nerves","Arteries","Veins","Heart","Respiratory","Digestive","Urinary","Endocrine","Lymphatic","Reproductive"])});
- document.querySelectorAll("#sex button").forEach(b=>b.onclick=()=>{BODYSEX=b.dataset.s;vBody()})}
+ document.querySelectorAll("#sex button").forEach(b=>b.onclick=()=>{BODYSEX=b.dataset.s;vBody()})};
+ const v0=viewer($("#bodyFig"),"body",{onReady:setup});if(v0)setup(v0)}
 
 /* ---------- Library ---------- */
 function libChip(t){const id=topicIdFor(t),has=getTopic(id);return`<a class="chip ${has?"":"p"}" href="#topic-${id}" style="text-decoration:none;padding:8px 12px">${S.done[id]?"✓ ":""}${esc(t)}</a>`}
@@ -2221,11 +2249,12 @@ function vPrefs(){setNav("");killViewers();
  view().innerHTML=`<h1>Preferences</h1><div class="grid g2" style="margin-top:16px">
  <div class="glass card" style="display:none"><h3>AI outside claude.ai</h3><p class="small mute">${IN_CLAUDE?"You're inside Claude: the AI already works here and no key is needed.":"On GitHub Pages or any other host, the AI tutor and generators use your own Anthropic API key. It's stored only in this browser and sent only to api.anthropic.com. Use a personal key with a spending limit, and never share a page with your key in it."}</p><label class="field">Anthropic API key<input id="pk" type="password" placeholder="sk-ant-…" value="${esc(akey())}"></label><div class="row" style="margin-top:8px"><button class="btn pri" id="pkS">Save key</button><button class="btn" id="pkC">Remove</button></div></div>
  <div class="glass card" style="display:none"><h3>Automatic YouTube videos</h3><p class="small mute">With a free YouTube Data API v3 key, every topic fetches and embeds the best Hindi, Urdu, English, animation and practical videos, ranked by relevance. The key is stored only in this browser.${IN_CLAUDE?" (Embedding only works on the GitHub-hosted site.)":""}</p><label class="field">YouTube API key<input id="yk" type="password" value="${esc(ytkey())}"></label><div class="row" style="margin-top:8px"><button class="btn pri" id="ykS">Save key</button><button class="btn" id="ykC">Remove</button><button class="btn" id="vC">Refresh cached videos</button></div></div>
+ <div class="glass card"><h3>Performance mode</h3><p class="small mute">"Fast" turns off blur, floating particles and other heavy effects so the site stays smooth on phones and older laptops. "Auto" picks Fast on phones and low-power devices.</p><div class="modes" id="perfM">${["auto","fast","full"].map(m=>`<button data-m="${m}" class="${(localStorage.getItem("dva-perf")||"auto")===m?"on":""}">${{auto:"Auto",fast:"Fast",full:"Full effects"}[m]}</button>`).join("")}</div><p class="small mute" style="margin-top:8px">Currently: <b>${LITE()?"Fast":"Full effects"}</b></p></div>
  <div class="glass card"><h3>Your data</h3><p class="small mute">Progress saves in this browser${db?" and to your claude.ai account":""}. Export it to move to another device.</p><div class="row"><button class="btn" id="ex">Copy progress backup</button><button class="btn" id="imB">Import backup</button><button class="btn" id="rs">Reset all progress</button></div><textarea id="imT" rows="3" style="width:100%;margin-top:8px;border-radius:12px;padding:10px;background:var(--panel2);border:1px solid var(--line)" placeholder="Paste a backup here, then press Import" hidden></textarea><div id="rsC"></div></div>
  <div class="glass card"><h3>Install as an app</h3><p class="small mute">On the GitHub-hosted site, use your browser's "Install app" or "Add to Home screen". DPT Visual Academy then opens full-screen and keeps working offline for the lessons you've opened.</p></div></div>`;
  $("#pkS").onclick=()=>{lsSet("dva-ak",$("#pk").value.trim());toast("API key saved in this browser")};$("#pkC").onclick=()=>{lsSet("dva-ak","");$("#pk").value="";toast("Removed")};
  $("#ykS").onclick=()=>{lsSet("dva-yt",$("#yk").value.trim());toast("YouTube key saved")};$("#ykC").onclick=()=>{lsSet("dva-yt","");$("#yk").value="";toast("Removed")};$("#vC").onclick=()=>{S.vids={};save();toast("Video cache cleared")};
- $("#ex").onclick=()=>navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast("Backup copied")).catch(()=>toast("Copy isn't allowed here"));
+ document.querySelectorAll("#perfM [data-m]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("dva-perf",b.dataset.m)}catch(e){}toast("Applying…");setTimeout(()=>location.reload(),300)});$("#ex").onclick=()=>navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast("Backup copied")).catch(()=>toast("Copy isn't allowed here"));
  $("#imB").onclick=()=>{const t=$("#imT");if(t.hidden){t.hidden=false;return}try{S=Object.assign({},blank,JSON.parse(t.value));save();paintTop();toast("Progress imported")}catch(e){toast("That backup isn't valid")}};
  $("#rs").onclick=()=>{$("#rsC").innerHTML=`<p style="margin-top:10px"><b>Reset everything?</b> This can't be undone.</p><button class="btn" id="rsY" style="border-color:var(--bad);color:var(--bad)">Yes, reset</button>`;$("#rsY").onclick=()=>{S=Object.assign({},blank);save();paintTop();toast("Progress reset");location.hash="home"}}}
 
@@ -2240,7 +2269,7 @@ function searchAll(q){q=q.toLowerCase();const out=[];const add=(type,title,sub,h
 $("#q").addEventListener("input",e=>{const v=e.target.value.trim(),r=$("#sres");if(v.length<2){r.hidden=true;return}const hits=searchAll(v);
  r.innerHTML=hits.map(h=>`<a href="${h.href}"><span class="chip ${h.type==="Topic"||h.type==="Subject"?"":"p"}" style="margin-right:6px">${esc(h.type)}</span><b>${esc(h.title)}</b><div class="small mute">${esc(h.sub)}</div></a>`).join("")+`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(v+" physiotherapy")}" target="_blank" rel="noopener"><span class="chip p" style="margin-right:6px">Videos</span><b>Lectures on “${esc(v)}”</b></a><a href="https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(v+" physiotherapy")}" target="_blank" rel="noopener"><span class="chip p" style="margin-right:6px">Research</span><b>PubMed articles on “${esc(v)}”</b></a><a href="#ai" id="askAI"><span class="chip" style="margin-right:6px">AI</span><b>Ask the AI tutor: “${esc(v)}”</b></a>`;r.hidden=false;const a=$("#askAI");if(a)a.onclick=()=>{pendingQ=v}});
 $("#q").addEventListener("blur",()=>setTimeout(()=>$("#sres").hidden=true,250));
-$("#lang").onchange=e=>{S.lang=e.target.value;S.usedLang[S.lang]=1;checkBadges();save();if(location.hash.startsWith("#topic-")){tab="explain"}route()};
+$("#lang").onchange=e=>{S.lang=e.target.value;if(/urdu|hindi/.test(S.lang))loadScriptFonts();S.usedLang[S.lang]=1;checkBadges();save();if(location.hash.startsWith("#topic-")){tab="explain"}route()};
 
 /* ======================= ROUTER ======================= */
 /* ======================= STUDY HUB DATA ======================= */
@@ -2568,7 +2597,7 @@ function pToggleTheme(){const t=pTheme()==="dark"?"light":"dark";document.docume
  window.pReveal=()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const els=$("#view").querySelectorAll(".rvx, #view > .glass, #view > .grid > *, #view > .sec, .bento > *, .jr-step, .nums > div, .shead, .posts > *, .res > a, .dash > *, .path > a, .cj-year, .xlist > a, .grid.g3 > .glass, .grid.g2 > .glass");let i=0;els.forEach(el=>{if(el.classList.contains("rv")||el.closest(".fig3"))return;const r=el.getBoundingClientRect();if(r.top<innerHeight*0.92)return;el.classList.add("rv");el.style.setProperty("--d",(i++%6)*0.06+"s");io.observe(el)})};
  new MutationObserver(()=>{clearTimeout(window.__rvT);window.__rvT=setTimeout(pReveal,30)}).observe($("#view"),{childList:true});
  /* service worker: always take the newest version */
- if("serviceWorker" in navigator&&!IN_CLAUDE){let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded)return;reloaded=true;location.reload()});navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}
+ if("serviceWorker" in navigator&&!IN_CLAUDE){let reloaded=false,had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded||!had)return;reloaded=true;if(performance.now()<6000){location.reload();return}const b=document.createElement("button");b.className="updbar";b.textContent="A new version is ready — tap to update";b.onclick=()=>location.reload();document.body.appendChild(b)});navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}
 })();
 function pFull(on){$("#main").classList.toggle("full",!!on)}
 
@@ -2642,7 +2671,7 @@ const DISC_ROUTE={"cases":"cases"};
 
 /* ---------------- Hero: holographic particle human ---------------- */
 function heroBody(host,tagHost){if(!window.THREE){host.innerHTML=ill("runner");return null}
- let W=host.clientWidth||600,H=host.clientHeight||600;const R=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.setSize(W,H);host.appendChild(R.domElement);
+ let W=host.clientWidth||600,H=host.clientHeight||600;const lite=LITE(),R=new THREE.WebGLRenderer({antialias:!lite,alpha:true,powerPreference:lite?"low-power":"high-performance"});R.setPixelRatio(Math.min(lite?1.25:2,devicePixelRatio||1));let lastF=0;R.setSize(W,H);host.appendChild(R.domElement);
  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,W/H,.1,100);cam.position.set(0,.05,8.4);
  const G=new THREE.Group();scene.add(G);
  const P=[],C=[],SZ=[],SD=[];const rnd=Math.random;
@@ -2685,7 +2714,7 @@ function heroBody(host,tagHost){if(!window.THREE){host.innerHTML=ill("runner");r
  cv.addEventListener("pointermove",e=>{const r=cv.getBoundingClientRect();mx=(e.clientX-r.left)/r.width-.5;my=(e.clientY-r.top)/r.height-.5;if(drag){vel=(e.clientX-lx)*.0009;rotY+=(e.clientX-lx)*.008;lx=e.clientX}});
  let raf=0,vis=true,t0=performance.now();const ioH=new IntersectionObserver(es=>{vis=es[0].isIntersecting});ioH.observe(host);
  const v3=new THREE.Vector3();
- function frame(now){raf=requestAnimationFrame(frame);if(!vis||document.hidden)return;const t=(now-t0)/1000;U.uT.value=t;U.uIntro.value=Math.min(1,t/1.8);
+ function frame(now){raf=requestAnimationFrame(frame);if(!vis||document.hidden)return;if(lite&&now-lastF<32)return;lastF=now;const t=(now-t0)/1000;U.uT.value=t;U.uIntro.value=Math.min(1,t/1.8);
   if(!drag){rotY+=vel;vel+=(.0022-vel)*.02;if(rm)vel=0}G.rotation.y=rotY;G.rotation.x+=((my*.12)-G.rotation.x)*.05;cam.position.x+=(mx*.6-cam.position.x)*.05;cam.lookAt(0,0,0);
   const sy=Math.sin(t*.55)*2.7;U.uScan.value=sy;ring.position.y=sy;const wd=Math.max(.45,1.15-Math.abs(sy)*.12);ring.scale.set(wd,wd,wd);
   R.render(scene,cam);
@@ -2770,9 +2799,9 @@ function vHome(){setNav("home");pFull(false);pKillHero();
  <div class="ctab"><span class="eyebrow">Start today · free forever</span><h2 style="margin:18px 0">Your DPT, <span class="serif gt">visualised.</span></h2><p class="mute" style="max-width:50ch;margin:0 auto 28px">Pick your semester and start with the topic you're studying this week.</p><div class="row" style="justify-content:center"><a class="btn pri lg" href="#subjects">Browse the curriculum ${arrow}</a><a class="btn lg" href="#explore">Explore disciplines</a></div></div>
  </div>`;
  /* hero */
- const stg=$("#hxStage");PX.hero=heroBody(stg,$("#hxTags"));
+ const stg=$("#hxStage");PX.hero=heroBody(stg,$("#hxTags"));if(!PX.hero)idle(()=>loadThree().then(()=>{if(stg.isConnected&&!PX.hero){stg.innerHTML="";PX.hero=heroBody(stg,$("#hxTags"))}}).catch(()=>{}),LITE()?2500:800);
  /* bento 3D */
- setTimeout(()=>{const b=$("#bxBody");if(b&&window.THREE)try{viewer(b,"body",{compact:true})}catch(e){}},400);
+ {const b=$("#bxBody");if(b){if(LITE()){b.innerHTML='<button class="v3poster" type="button"><span>▶</span>Tap to open the 3D body</button>';b.querySelector("button").onclick=()=>viewer(b,"body",{compact:true})}else idle(()=>{if(b.isConnected)try{viewer(b,"body",{compact:true})}catch(e){}},1500)}}
  /* journey arrows */
  const jt=$("#jrT");$("#jrL").onclick=()=>jt.scrollBy({left:-360,behavior:"smooth"});$("#jrR").onclick=()=>jt.scrollBy({left:360,behavior:"smooth"});
  /* constellation */
@@ -2967,16 +2996,16 @@ function pOpenNotif(){const p=$("#notif"),rs=pReadSet(),list=pNotifs();$("#notif
  $("#notifAll").onclick=()=>{localStorage.setItem("dva-nread",JSON.stringify(pNotifs().map(x=>x.id)));pOpenNotif();pPaintBell()};addEventListener("keydown",e=>{if(e.key==="Escape")p.hidden=true});setTimeout(pPaintBell,600)})();
 
 /* ---- particles (lightweight, paused when hidden / reduced motion) ---- */
-(function(){const c=$("#px");if(!c)return;const x=c.getContext("2d");let W,H,P=[],mx=-1e4,my=-1e4,dpr=Math.min(2,devicePixelRatio||1);
+(function(){const c=$("#px");if(!c)return;if(LITE()){c.remove();const g=$(".cglow");if(g)g.remove();return}const x=c.getContext("2d");let W,H,P=[],mx=-1e4,my=-1e4,dpr=Math.min(1.5,devicePixelRatio||1),lastF=0;
  const rs=()=>{W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;c.style.width=W+"px";c.style.height=H+"px";x.setTransform(dpr,0,0,dpr,0,0);P=Array.from({length:Math.min(70,Math.round(W*H/24000))},()=>({x:Math.random()*W,y:Math.random()*H,z:.3+Math.random()*.7,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18}))};rs();addEventListener("resize",rs);
  addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;const g=$(".cglow");if(g)g.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`},{passive:true});
- const fr=()=>{requestAnimationFrame(fr);if(document.hidden||RM()){x.clearRect(0,0,W,H);return}const light=pTheme()==="light";x.clearRect(0,0,W,H);
+ const fr=now=>{requestAnimationFrame(fr);if(document.hidden||RM()){x.clearRect(0,0,W,H);return}if(now-lastF<32)return;lastF=now;const light=pTheme()==="light";x.clearRect(0,0,W,H);
   for(const p of P){p.x+=p.vx*p.z;p.y+=p.vy*p.z;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;const dx=p.x-mx,dy=p.y-my,dd=dx*dx+dy*dy;if(dd<16000){p.x+=dx*.012;p.y+=dy*.012}}
   for(let i=0;i<P.length;i++){const a=P[i];x.fillStyle=light?`rgba(84,66,214,${.25*a.z})`:`rgba(120,200,255,${.55*a.z})`;x.beginPath();x.arc(a.x,a.y,1.3*a.z,0,6.29);x.fill();
-   for(let j=i+1;j<P.length;j++){const b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){x.strokeStyle=light?`rgba(84,66,214,${(1-d/120)*.08})`:`rgba(139,124,255,${(1-d/120)*.16})`;x.lineWidth=.6;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}}};fr()})();
+   for(let j=i+1;j<P.length;j++){const b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<120){x.strokeStyle=light?`rgba(84,66,214,${(1-d/120)*.08})`:`rgba(139,124,255,${(1-d/120)*.16})`;x.lineWidth=.6;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}}};requestAnimationFrame(fr)})();
 
 /* ---- magnetic buttons + ripple ---- */
-addEventListener("pointermove",e=>{if(RM())return;const b=e.target.closest&&e.target.closest(".btn.pri,.btn.lg,.ibtn,.mag");document.querySelectorAll(".magon").forEach(o=>{if(o!==b){o.style.transform="";o.classList.remove("magon")}});if(!b)return;const r=b.getBoundingClientRect();b.classList.add("magon");b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`},{passive:true});
+addEventListener("pointermove",e=>{if(RM()||LITE())return;const b=e.target.closest&&e.target.closest(".btn.pri,.btn.lg,.ibtn,.mag");document.querySelectorAll(".magon").forEach(o=>{if(o!==b){o.style.transform="";o.classList.remove("magon")}});if(!b)return;const r=b.getBoundingClientRect();b.classList.add("magon");b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.18}px,${(e.clientY-r.top-r.height/2)*.28}px)`},{passive:true});
 addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".btn,.tabs button,.modes button,.opt");if(!b||RM())return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),rp=document.createElement("span");rp.className="ripple";rp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;if(getComputedStyle(b).position==="static")b.style.position="relative";b.style.overflow="hidden";b.appendChild(rp);setTimeout(()=>rp.remove(),650)},{passive:true});
 
 /* ---- animated numbers ---- */
@@ -3284,7 +3313,7 @@ function vTools(sub){setNav("tools");killViewers();sub=sub||"derm";if(sub==="han
  <div class="tooltabs">${TOOLS_TABS.map(([k,n,d])=>`<a href="#tools-${k}" class="${k===sub?"on":""}"><b>${n}</b><small>${d}</small></a>`).join("")}</div><div id="toolBox" style="margin-top:18px"></div>`;
  ({derm:toolDerm,calc:toolCalc,gonio:toolGonio,sim:toolSim}[sub]||toolDerm)($("#toolBox"))}
 
-function route(){stopAnim();killViewers();pKillHero();if(window.pCloseK)pCloseK();pFull(false);const h=location.hash.slice(1)||"home";$("#q").value="";$("#sres").hidden=true;
+function route(){if(/urdu|hindi/.test(S.lang)||/^#(handouts|ai)/.test(location.hash))loadScriptFonts();stopAnim();killViewers();pKillHero();if(window.pCloseK)pCloseK();pFull(false);const h=location.hash.slice(1)||"home";$("#q").value="";$("#sres").hidden=true;
  if(h.startsWith("topic-"))vTopic(h.slice(6));else if(h.startsWith("subject-"))vSubject(h.slice(8));
  else if(h.startsWith("d-"))vDisc(h.slice(2));else if(h.startsWith("post-"))vPost(h.slice(5));else if(h.startsWith("case-"))vCase(h.slice(5));else if(h.startsWith("osce-"))vOsceSt(+h.slice(5));else if(h.startsWith("tools-"))vTools(h.slice(6));
  else({home:vHome,subjects:vSubjects,body:vBody,clinic:vLibrary,lab:vLab,ai:vAI,tutor:vAI,arena:vArena,exam:vExam,research:vResearch,ranks:vRanks,review:vReview,prefs:vPrefs,hub:vHub,dashboard:vDashboard,explore:vExplore,blog:vBlog,faculty:vFaculty,community:vCommunity,resources:vResources,cases:vCases,why:vWhy,check:vCheck,paper:vPaper,osce:vOsce,ref:vRef,handouts:vHandouts,tools:()=>vTools("derm")}[h]||vHome)();
@@ -3297,12 +3326,6 @@ fetch("lessons.json").then(r=>r.json()).then(L=>{Object.entries(L).forEach(([k,v
 /* study time */
 let lastAct=Date.now();["pointerdown","keydown","scroll","wheel"].forEach(ev=>addEventListener(ev,()=>lastAct=Date.now(),{passive:true}));
 setInterval(()=>{if(document.visibilityState==="visible"&&Date.now()-lastAct<120000){const d=today();S.time[d]=(S.time[d]||0)+15;if(S.time[d]%120===0)save();else try{localStorage.setItem("dva-state",JSON.stringify(S))}catch(e){}}},15000);
-
-/* neural background */
-(()=>{const c=$("#bgnet");if(!c)return;const x=c.getContext("2d");let W,H,P=[];const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
- const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:Math.min(55,Math.round(W*H/32000))},()=>({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25}))};rs();addEventListener("resize",rs);
- const fr=()=>{if(!rm)requestAnimationFrame(fr);if(document.hidden)return;x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
-  for(let i=0;i<P.length;i++){const a=P[i];x.fillStyle="rgba(45,212,240,.5)";x.beginPath();x.arc(a.x,a.y,1.6,0,6.3);x.fill();for(let j=i+1;j<P.length;j++){const b=P[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<140){x.strokeStyle=`rgba(139,92,246,${(1-d/140)*.25})`;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}}};fr()})();
 
 /* PWA (GitHub-hosted only) */
 if(!IN_CLAUDE&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
